@@ -1,1 +1,23 @@
-export default function robots(){return {rules:{userAgent:'*',allow:'/',disallow:'/dashboard/'},sitemap:`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/sitemap.xml`};}
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_APP_URL || 'https://linkusaha.vercel.app';
+
+export default function robots() {
+  return {
+    rules: [
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: [
+          '/dashboard/',
+          '/login',
+          '/register',
+          '/forgot-password',
+          '/reset-password',
+        ],
+      },
+    ],
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
+  };
+}

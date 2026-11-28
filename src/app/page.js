@@ -20,6 +20,26 @@ import {
   ChevronDown,
 } from 'lucide-react';
 
+
+export const metadata = {
+  title: 'Buat Website UMKM Sendiri dengan Mudah',
+  description:
+    'LinkUsaha membantu UMKM memiliki website usaha sendiri. Tampilkan profil, produk, lokasi, dan terima pesanan pelanggan langsung melalui WhatsApp mulai Rp10.000 per bulan.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'LinkUsaha - Website Usaha Sendiri, Tanpa Ribet',
+    description:
+      'Buat website UMKM sendiri, tampilkan produk, dan terima pesanan melalui WhatsApp.',
+    url: '/',
+    siteName: 'LinkUsaha',
+    locale: 'id_ID',
+    type: 'website',
+  },
+};
+
+
 const showcases = [
   {
     name: 'Kedai Senja',
