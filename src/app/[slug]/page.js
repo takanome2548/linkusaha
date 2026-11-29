@@ -9,6 +9,10 @@ const appUrl = (
   process.env.NEXT_PUBLIC_APP_URL || 'https://linkusaha.vercel.app'
 ).replace(/\/+$/, '');
 
+// ==========================================
+// SEO METADATA
+// ==========================================
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const supabase = await createClient();
@@ -87,10 +91,16 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// ==========================================
+// PUBLIC BUSINESS STOREFRONT
+// ==========================================
+
 export default async function BusinessStorefront({ params }) {
   const { slug } = await params;
   const supabase = await createClient();
 
+  // Hanya bisnis yang memenuhi syarat publik
+  // yang tersedia melalui business_storefronts.
   const { data: business, error: businessError } = await supabase
     .from('business_storefronts')
     .select('*')
@@ -101,6 +111,7 @@ export default async function BusinessStorefront({ params }) {
     notFound();
   }
 
+  // Ambil produk aktif dan pengaturan keranjang.
   const [
     { data: products, error: productsError },
     { data: settings },
@@ -124,6 +135,7 @@ export default async function BusinessStorefront({ params }) {
     throw new Error('Gagal memuat produk website.');
   }
 
+  // URL publik Supabase Storage.
   const publicUrl = (path) =>
     path
       ? supabase.storage
@@ -137,16 +149,84 @@ export default async function BusinessStorefront({ params }) {
     logo_url: publicUrl(business.logo_path),
   };
 
+  // ==========================================
+  // STRUCTURED DATA: BUSINESS
+  // ==========================================
+
+  const localBusinessSchema = {
+    '@context': 'https://schema.org',
+
+    '@type': business.address
+      ? 'LocalBusiness'
+      : 'Organization',
+
+    '@id': `${appUrl}/${slug}#business`,
+
+    name: business.name,
+
+    url: `${appUrl}/${slug}`,
+
+    ...(business.description && {
+      description: business.description,
+    }),
+
+    ...(business.category && {
+      knowsAbout: business.category,
+    }),
+
+    ...(safeBusiness.cover_url || safeBusiness.logo_url
+      ? {
+          image: safeBusiness.cover_url || safeBusiness.logo_url,
+        }
+      : {}),
+
+    ...(business.whatsapp && {
+      telephone: String(business.whatsapp),
+    }),
+
+    ...(business.address && {
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: business.address,
+        addressCountry: 'ID',
+      },
+    }),
+
+    ...(business.maps && {
+      hasMap: business.maps,
+    }),
+  };
+
+  // ==========================================
+  // PREPARE PRODUCTS
+  // ==========================================
+
   const safeProducts = (products || []).map((product) => ({
     ...product,
     image_url: publicUrl(product.image_path),
   }));
 
+  // ==========================================
+  // RENDER STOREFRONT
+  // ==========================================
+
   return (
-    <StorefrontClient
-      business={safeBusiness}
-      products={safeProducts}
-      cartEnabled={Boolean(settings?.cart_enabled)}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(localBusinessSchema).replace(
+            /</g,
+            '\\u003c'
+          ),
+        }}
+      />
+
+      <StorefrontClient
+        business={safeBusiness}
+        products={safeProducts}
+        cartEnabled={Boolean(settings?.cart_enabled)}
+      />
+    </>
   );
 }
