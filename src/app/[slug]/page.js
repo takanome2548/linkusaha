@@ -206,6 +206,35 @@ export default async function BusinessStorefront({ params }) {
     image_url: publicUrl(product.image_path),
   }));
 
+
+const productListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  '@id': `${appUrl}/${slug}#product-list`,
+  name: `Produk ${business.name}`,
+  itemListElement: safeProducts.map((product, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'Product',
+      '@id': `${appUrl}/${slug}#product-${product.id}`,
+      name: product.name,
+      description: product.description,
+      ...(product.image_url && {
+        image: product.image_url,
+      }),
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'IDR',
+        price: String(product.price),
+        availability: product.is_available
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock',
+      },
+    },
+  })),
+};
+
   // ==========================================
   // RENDER STOREFRONT
   // ==========================================
@@ -221,6 +250,15 @@ export default async function BusinessStorefront({ params }) {
           ),
         }}
       />
+       <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(productListSchema).replace(
+          /</g,
+          '\\u003c'
+        ),
+      }}
+    />
 
       <StorefrontClient
         business={safeBusiness}
