@@ -66,11 +66,13 @@ export const metadata = {
       follow: true,
     },
   },
+  
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="id">
+      <meta name="google-site-verification" content="HMRewUcypy6_6p66RLpO-dThw2WfjTm4OppEmYnLdFw" />
       <body>
         <Provider>{children}</Provider>
       </body>
