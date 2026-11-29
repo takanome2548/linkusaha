@@ -10,11 +10,20 @@ import {
   MessageCircle,
   MapPin,
   Clock,
-  Instagram,
-  Facebook,
   ArrowUpRight,
   CheckCircle2,
 } from 'lucide-react';
+
+import {
+  FaInstagram,
+  FaFacebook,
+  FaTiktok,
+} from 'react-icons/fa';
+
+import {
+  SiShopee,
+  SiTokopedia,
+} from 'react-icons/si';
 
 import {
   buildCartMessage,
@@ -538,15 +547,91 @@ export function StorefrontClient({
               </div>
 
               <div className="store-hero-trust">
-                <span
-                  className="store-hero-trust-icon"
-                  style={{ background: theme.primary }}
-                >
-                  <CheckCircle2 size={15} />
-                </span>
+  <span
+    className="store-hero-trust-icon"
+    style={{ background: theme.primary }}
+  >
+    <CheckCircle2 size={15} />
+  </span>
 
-                Pemesanan mudah dan langsung melalui WhatsApp
-              </div>
+  Pemesanan mudah dan langsung melalui WhatsApp
+</div>
+
+{(business.instagram_url ||
+  business.facebook_url ||
+  business.tiktok_url ||
+  business.shopee_url ||
+  business.tokopedia_url) && (
+  <div
+    className="store-hero-social-links"
+    aria-label="Media sosial dan marketplace"
+  >
+    {business.instagram_url && (
+      <a
+        href={business.instagram_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="store-hero-social-link"
+        aria-label="Instagram"
+        title="Instagram"
+      >
+        <FaInstagram />
+      </a>
+    )}
+
+    {business.facebook_url && (
+      <a
+        href={business.facebook_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="store-hero-social-link"
+        aria-label="Facebook"
+        title="Facebook"
+      >
+        <FaFacebook />
+      </a>
+    )}
+
+    {business.tiktok_url && (
+      <a
+        href={business.tiktok_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="store-hero-social-link"
+        aria-label="TikTok"
+        title="TikTok"
+      >
+        <FaTiktok />
+      </a>
+    )}
+
+    {business.shopee_url && (
+      <a
+        href={business.shopee_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="store-hero-social-link"
+        aria-label="Shopee"
+        title="Shopee"
+      >
+        <SiShopee />
+      </a>
+    )}
+
+    {business.tokopedia_url && (
+      <a
+        href={business.tokopedia_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="store-hero-social-link"
+        aria-label="Tokopedia"
+        title="Tokopedia"
+      >
+        <SiTokopedia />
+      </a>
+    )}
+  </div>
+)}
             </div>
 
             <div className="store-hero-visual">
@@ -969,56 +1054,6 @@ export function StorefrontClient({
                       <span>{business.address}</span>
                     </div>
                   </div>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* SOCIAL MEDIA */}
-        {(business.instagram_url || business.facebook_url) && (
-          <section className="store-social">
-            <div className="container">
-              <span
-                className="eyebrow"
-                style={{ color: theme.text }}
-              >
-                TERHUBUNG DENGAN KAMI
-              </span>
-
-              <h2>Ikuti aktivitas kami</h2>
-
-              <p className="store-social-description">
-                Temukan informasi dan kabar terbaru dari {business.name}.
-              </p>
-
-              <div className="store-social-links">
-                {business.instagram_url && (
-                  <a
-                    href={business.instagram_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="store-social-link"
-                    style={{ color: theme.text }}
-                  >
-                    <Instagram size={19} />
-                    Instagram
-                    <ArrowUpRight size={15} />
-                  </a>
-                )}
-
-                {business.facebook_url && (
-                  <a
-                    href={business.facebook_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="store-social-link"
-                    style={{ color: theme.text }}
-                  >
-                    <Facebook size={19} />
-                    Facebook
-                    <ArrowUpRight size={15} />
-                  </a>
                 )}
               </div>
             </div>

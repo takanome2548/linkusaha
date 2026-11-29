@@ -75,6 +75,9 @@ export async function saveBusiness(formData) {
     google_maps_url: maps || null,
     instagram_url: safeSocial(formData.get('instagram_url')),
     facebook_url: safeSocial(formData.get('facebook_url')),
+    tiktok_url: safeSocial(formData.get('tiktok_url')),
+shopee_url: safeSocial(formData.get('shopee_url')),
+tokopedia_url: safeSocial(formData.get('tokopedia_url')),
     additional_contact:
       String(formData.get('additional_contact') || '').trim() || null,
     opening_hours: {

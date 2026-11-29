@@ -209,6 +209,39 @@ export default async function SettingsPage({ searchParams }) {
                   placeholder="https://facebook.com/..."
                 />
               </div>
+              
+              <div className="field">
+  <label htmlFor="business-tiktok">TikTok</label>
+  <input
+    id="business-tiktok"
+    name="tiktok_url"
+    type="url"
+    defaultValue={business.tiktok_url || ''}
+    placeholder="https://tiktok.com/@username"
+  />
+</div>
+
+<div className="field">
+  <label htmlFor="business-shopee">Toko Shopee</label>
+  <input
+    id="business-shopee"
+    name="shopee_url"
+    type="url"
+    defaultValue={business.shopee_url || ''}
+    placeholder="https://shopee.co.id/..."
+  />
+</div>
+
+<div className="field">
+  <label htmlFor="business-tokopedia">Toko Tokopedia</label>
+  <input
+    id="business-tokopedia"
+    name="tokopedia_url"
+    type="url"
+    defaultValue={business.tokopedia_url || ''}
+    placeholder="https://www.tokopedia.com/..."
+  />
+</div>
 
               <div className="field settings-field-full">
                 <label htmlFor="business-contact">Kontak tambahan</label>

@@ -4382,29 +4382,37 @@
 }
 
 .store-map-wrapper {
-  grid-column: 1 / -1;
+  grid-column: auto;
+  min-width: 0;
+  min-height: 340px;
   overflow: hidden;
-  border: 1px solid #e9eee9;
+  border: 1px solid var(--store-border);
   border-radius: 17px;
-  background: #fff;
+  background: #f5f7f5;
+  box-shadow: 0 8px 25px rgba(20, 40, 30, 0.045);
 }
 
 .store-map-wrapper iframe {
   display: block;
   width: 100%;
-  height: 320px;
+  height: 100%;
+  min-height: 340px;
+  border: 0;
 }
 
-.store-map-wrapper .store-map-button {
-  width: 100%;
-  border-radius: 0;
-  justify-content: center;
+.store-map-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 13px 16px;
+  color: #68766d;
+  font-size: 11px;
+  line-height: 1.6;
 }
 
-@media (max-width: 600px) {
-  .store-map-wrapper iframe {
-    height: 260px;
-  }
+.store-map-caption span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
@@ -5329,6 +5337,20 @@
 }
 
 /* MOBILE */
+@media (max-width: 650px) {
+  .store-information-layout {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .store-map-wrapper {
+    min-height: 235px;
+  }
+
+  .store-map-wrapper iframe {
+    min-height: 235px;
+  }
+}
 
 @media (max-width: 650px) {
   .storefront .container {
@@ -5960,4 +5982,60 @@
 .dashboard-stat-link:focus-visible {
   outline: 2px solid #16845b;
   outline-offset: 3px;
+}
+
+/* =========================================
+   HERO SOCIAL LINKS
+========================================= */
+
+.store-hero-social-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.store-hero-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--store-text);
+  font-size: 19px;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.store-hero-social-link:hover {
+  transform: translateY(-3px);
+  border-color: var(--store-primary);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.09);
+}
+
+.store-hero-social-link:focus-visible {
+  outline: 2px solid var(--store-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .store-hero-social-links {
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .store-hero-social-link {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
 }
