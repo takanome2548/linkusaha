@@ -27,29 +27,29 @@ export const metadata = {
     'digitalisasi UMKM',
   ],
 
-  authors: [
-    {
-      name: 'LinkUsaha',
-    },
-  ],
+  authors: [{ name: 'LinkUsaha' }],
+
+  verification: {
+    google: 'HMRewUcypy6_6p66RLpO-dThw2WfjTm4OppEmYnLdFw',
+  },
 
   openGraph: {
-  type: 'website',
-  locale: 'id_ID',
-  url: '/',
-  siteName: 'LinkUsaha',
-  title: 'LinkUsaha — Website Usaha Sendiri, Tanpa Ribet',
-  description:
-    'Buat website usaha sendiri. Tampilkan produk dan terima pesanan langsung melalui WhatsApp.',
-  images: [
-    {
-      url: '/opengraph-image.png',
-      width: 1200,
-      height: 630,
-      alt: 'LinkUsaha - Website usaha sendiri, tanpa harus ribet',
-    },
-  ],
-},
+    type: 'website',
+    locale: 'id_ID',
+    url: '/',
+    siteName: 'LinkUsaha',
+    title: 'LinkUsaha — Website Usaha Sendiri, Tanpa Ribet',
+    description:
+      'Buat website usaha sendiri. Tampilkan produk dan terima pesanan langsung melalui WhatsApp.',
+    images: [
+      {
+        url: '/opengraph-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'LinkUsaha - Website usaha sendiri, tanpa harus ribet',
+      },
+    ],
+  },
 
   twitter: {
     card: 'summary_large_image',
@@ -66,13 +66,11 @@ export const metadata = {
       follow: true,
     },
   },
-  
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="id">
-      <meta name="google-site-verification" content="HMRewUcypy6_6p66RLpO-dThw2WfjTm4OppEmYnLdFw" />
       <body>
         <Provider>{children}</Provider>
       </body>
