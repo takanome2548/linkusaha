@@ -6039,3 +6039,82 @@
     border-radius: 10px;
   }
 }
+
+/* =====================================================
+   LINKUSAHA — GLOBAL RESPONSIVE SAFETY FIX
+   Tidak menghapus styling halaman yang sudah ada.
+===================================================== */
+
+/* Hindari overflow horizontal seluruh aplikasi */
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+/* Elemen media tidak boleh melewati parent */
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+/* Elemen form tetap mengikuti lebar parent */
+input,
+textarea,
+select {
+  max-width: 100%;
+}
+
+/* Mencegah konten flex/grid memaksa layar melebar */
+.dashboard-shell,
+.dash-main,
+.storefront,
+.storefront main,
+.storefront section,
+.storefront .container {
+  min-width: 0;
+}
+
+/* Keranjang tetap berada di atas konten */
+.cart-fab {
+  z-index: 100;
+}
+
+.cart-panel {
+  z-index: 200;
+}
+
+.cart-content {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* HP */
+@media (max-width: 600px) {
+  .container {
+    max-width: 100%;
+  }
+
+  .cart-content {
+    width: 100%;
+    padding: 20px 16px;
+  }
+}
+
+/* HP sangat kecil */
+@media (max-width: 360px) {
+  .cart-content {
+    padding: 18px 13px;
+  }
+}

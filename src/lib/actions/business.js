@@ -20,6 +20,22 @@ const themes = [
   'rose',
 ];
 
+// ======================================================
+// HELPER: VALIDASI LINK SOSIAL MEDIA
+// ======================================================
+
+function safeSocial(value) {
+  const text = String(value || '').trim();
+
+  if (!text) return null;
+
+  return isSafeHttpUrl(text) ? text : null;
+}
+
+// ======================================================
+// SIMPAN INFORMASI BISNIS
+// ======================================================
+
 export async function saveBusiness(formData) {
   const supabase = await createClient();
 
@@ -29,17 +45,33 @@ export async function saveBusiness(formData) {
 
   if (!user) redirect('/login');
 
-  const { data: existing } = await supabase
+  // Ambil data bisnis yang sudah ada.
+  const { data: existing, error: existingError } = await supabase
     .from('businesses')
     .select('id, logo_path, cover_path')
     .eq('owner_id', user.id)
     .maybeSingle();
 
+  if (existingError) {
+    redirect(
+      `/dashboard?error=${encodeURIComponent(existingError.message)}`
+    );
+  }
+
+  // Ambil dan validasi input.
   const name = String(formData.get('name') || '').trim();
   const slug = slugify(formData.get('slug') || name);
-  const whatsapp = String(formData.get('whatsapp_number') || '').replace(/\D/g, '');
-  const theme = String(formData.get('theme') || 'ocean-blue');
-  const maps = String(formData.get('google_maps_url') || '').trim();
+  const whatsapp = String(
+    formData.get('whatsapp_number') || ''
+  ).replace(/\D/g, '');
+
+  const theme = String(
+    formData.get('theme') || 'ocean-blue'
+  );
+
+  const maps = String(
+    formData.get('google_maps_url') || ''
+  ).trim();
 
   if (
     name.length < 2 ||
@@ -52,7 +84,9 @@ export async function saveBusiness(formData) {
   }
 
   if (!/^(?:62|0|8)\d{8,14}$/.test(whatsapp)) {
-    redirect('/dashboard?error=Masukkan nomor WhatsApp yang valid.');
+    redirect(
+      '/dashboard?error=Masukkan nomor WhatsApp yang valid.'
+    );
   }
 
   if (!themes.includes(theme)) {
@@ -65,28 +99,58 @@ export async function saveBusiness(formData) {
     );
   }
 
+  // Payload informasi bisnis.
+  // updated_at tidak perlu dikirim karena sudah ditangani trigger database.
   const payload = {
     name,
     slug,
-    category: String(formData.get('category') || 'Lainnya'),
-    description: String(formData.get('description') || '').trim(),
+    category: String(
+      formData.get('category') || 'Lainnya'
+    ),
+    description: String(
+      formData.get('description') || ''
+    ).trim(),
     whatsapp_number: whatsapp,
-    address: String(formData.get('address') || '').trim(),
+    address: String(
+      formData.get('address') || ''
+    ).trim(),
     google_maps_url: maps || null,
-    instagram_url: safeSocial(formData.get('instagram_url')),
-    facebook_url: safeSocial(formData.get('facebook_url')),
-    tiktok_url: safeSocial(formData.get('tiktok_url')),
-shopee_url: safeSocial(formData.get('shopee_url')),
-tokopedia_url: safeSocial(formData.get('tokopedia_url')),
+
+    instagram_url: safeSocial(
+      formData.get('instagram_url')
+    ),
+
+    facebook_url: safeSocial(
+      formData.get('facebook_url')
+    ),
+
+    tiktok_url: safeSocial(
+      formData.get('tiktok_url')
+    ),
+
+    shopee_url: safeSocial(
+      formData.get('shopee_url')
+    ),
+
+    tokopedia_url: safeSocial(
+      formData.get('tokopedia_url')
+    ),
+
     additional_contact:
-      String(formData.get('additional_contact') || '').trim() || null,
+      String(
+        formData.get('additional_contact') || ''
+      ).trim() || null,
+
     opening_hours: {
-      display: String(formData.get('opening_hours') || '').trim(),
+      display: String(
+        formData.get('opening_hours') || ''
+      ).trim(),
     },
+
     theme,
-    updated_at: new Date().toISOString(),
   };
 
+  // Simpan atau perbarui bisnis.
   const result = existing
     ? await supabase
         .from('businesses')
@@ -109,10 +173,16 @@ tokopedia_url: safeSocial(formData.get('tokopedia_url')),
         ? 'Alamat website sudah digunakan. Coba nama lain.'
         : result.error.message;
 
-    redirect(`/dashboard?error=${encodeURIComponent(message)}`);
+    redirect(
+      `/dashboard?error=${encodeURIComponent(message)}`
+    );
   }
 
   const businessId = result.data.id;
+
+  // ====================================================
+  // UPLOAD LOGO DAN COVER
+  // ====================================================
 
   const imageFiles = [
     ['logo', 'logo_path'],
@@ -139,7 +209,9 @@ tokopedia_url: safeSocial(formData.get('tokopedia_url')),
         );
       }
 
-      const bytes = Buffer.from(await file.arrayBuffer());
+      const bytes = Buffer.from(
+        await file.arrayBuffer()
+      );
 
       if (!isValidImageSignature(bytes, file.type)) {
         redirect(
@@ -147,7 +219,8 @@ tokopedia_url: safeSocial(formData.get('tokopedia_url')),
         );
       }
 
-      const path = `${businessId}/business/${field}-${randomUUID()}.${mime}`;
+      const path =
+        `${businessId}/business/${field}-${randomUUID()}.${mime}`;
 
       const { error: uploadError } = await supabase.storage
         .from('business-assets')
@@ -162,9 +235,12 @@ tokopedia_url: safeSocial(formData.get('tokopedia_url')),
         );
       }
 
+      // Simpan lokasi gambar ke database.
       const { error: updateError } = await supabase
         .from('businesses')
-        .update({ [column]: path })
+        .update({
+          [column]: path,
+        })
         .eq('id', businessId);
 
       if (updateError) {
@@ -173,6 +249,7 @@ tokopedia_url: safeSocial(formData.get('tokopedia_url')),
         );
       }
 
+      // Hapus gambar lama setelah gambar baru berhasil disimpan.
       const oldPath = existing?.[column];
 
       if (oldPath && oldPath !== path) {
@@ -183,22 +260,20 @@ tokopedia_url: safeSocial(formData.get('tokopedia_url')),
     }
   }
 
+  // Perbarui cache halaman.
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/pengaturan');
   revalidatePath(`/${slug}`);
 
-  redirect('/dashboard?message=Informasi usaha berhasil disimpan.');
+  redirect(
+    '/dashboard?message=Informasi usaha berhasil disimpan.'
+  );
 }
 
-function safeSocial(value) {
-  const text = String(value || '').trim();
+// ======================================================
+// PUBLIKASI WEBSITE PEMILIK BISNIS
+// ======================================================
 
-  if (!text) return null;
-
-  return isSafeHttpUrl(text) ? text : null;
-}
-
-// PUBLIKASI WEBSITE
 export async function updatePublication(formData) {
   const supabase = await createClient();
 
@@ -208,79 +283,63 @@ export async function updatePublication(formData) {
 
   if (!user) redirect('/login');
 
-  const status = String(formData.get('status') || '');
+  const status = String(
+    formData.get('status') || ''
+  );
 
+  // Validasi status publikasi.
   if (!['draft', 'published', 'unpublished'].includes(status)) {
-    redirect('/dashboard?error=Status publikasi tidak valid.');
+    redirect(
+      '/dashboard?error=Status publikasi tidak valid.'
+    );
   }
 
   // Pastikan bisnis merupakan milik pengguna.
-  const { data: business, error: businessError } = await supabase
+  const {
+    data: business,
+    error: businessError,
+  } = await supabase
     .from('businesses')
     .select('id, slug')
     .eq('owner_id', user.id)
     .maybeSingle();
 
   if (businessError || !business) {
-    redirect('/dashboard?error=Data bisnis tidak ditemukan.');
+    redirect(
+      '/dashboard?error=Data bisnis tidak ditemukan.'
+    );
   }
 
-  // Pemeriksaan langganan hanya diperlukan saat publikasi.
-  if (status === 'published') {
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (profileError) {
-      redirect('/dashboard?error=Gagal memeriksa akun.');
+  // Perubahan status dilakukan melalui RPC.
+  // Validasi hak akses dan langganan dilakukan di database.
+  const { error } = await supabase.rpc(
+    'set_business_publication_status',
+    {
+      target_business_id: business.id,
+      new_status: status,
     }
-
-    const isSuperAdmin = profile?.role === 'super_admin';
-
-    if (!isSuperAdmin) {
-      const { data: subscription, error: subscriptionError } =
-        await supabase
-          .from('subscriptions')
-          .select('status, expires_at')
-          .eq('business_id', business.id)
-          .maybeSingle();
-
-      if (subscriptionError) {
-        redirect('/dashboard?error=Gagal memeriksa langganan.');
-      }
-
-      const isSubscriptionActive =
-        subscription?.status === 'active' &&
-        subscription?.expires_at &&
-        new Date(subscription.expires_at).getTime() > Date.now();
-
-      if (!isSubscriptionActive) {
-        redirect('/dashboard/langganan');
-      }
-    }
-  }
-
-  // Perbarui status publikasi.
-  const { error } = await supabase
-    .from('businesses')
-    .update({
-      publication_status: status,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', business.id)
-    .eq('owner_id', user.id);
+  );
 
   if (error) {
+    // Jika langganan belum aktif, arahkan ke halaman langganan.
+    if (
+      error.message?.includes(
+        'ACTIVE_SUBSCRIPTION_REQUIRED'
+      )
+    ) {
+      redirect('/dashboard/langganan');
+    }
+
     redirect(
       `/dashboard?error=${encodeURIComponent(error.message)}`
     );
   }
 
+  // Perbarui cache.
   revalidatePath('/dashboard');
   revalidatePath(`/${business.slug}`);
 
+  // Pesan berdasarkan status.
   if (status === 'published') {
     redirect(
       '/dashboard?message=Website berhasil dipublikasikan.'
@@ -298,7 +357,10 @@ export async function updatePublication(formData) {
   );
 }
 
+// ======================================================
 // PENGATURAN BISNIS
+// ======================================================
+
 export async function saveBusinessSettings(formData) {
   const supabase = await createClient();
 
@@ -308,16 +370,21 @@ export async function saveBusinessSettings(formData) {
 
   if (!user) redirect('/login');
 
+  // Ambil bisnis milik pengguna.
   const { data: business } = await supabase
     .from('businesses')
     .select('id, slug')
     .eq('owner_id', user.id)
     .single();
 
-  if (!business) redirect('/dashboard');
+  if (!business) {
+    redirect('/dashboard');
+  }
 
-  const cartEnabled = formData.get('cart_enabled') === 'on';
+  const cartEnabled =
+    formData.get('cart_enabled') === 'on';
 
+  // Simpan pengaturan keranjang.
   const { error } = await supabase
     .from('business_settings')
     .upsert(
@@ -344,7 +411,10 @@ export async function saveBusinessSettings(formData) {
   );
 }
 
+// ======================================================
 // ADMIN: PUBLIKASI WEBSITE MILIK PENGGUNA
+// ======================================================
+
 export async function adminUpdatePublication(formData) {
   const supabase = await createClient();
 
@@ -354,6 +424,7 @@ export async function adminUpdatePublication(formData) {
 
   if (!user) redirect('/login');
 
+  // Pemeriksaan role admin.
   const { data: profile } = await supabase
     .from('profiles')
     .select('role')
@@ -364,23 +435,46 @@ export async function adminUpdatePublication(formData) {
     redirect('/dashboard');
   }
 
-  const businessId = String(formData.get('business_id') || '');
-  const status = String(formData.get('status') || '');
+  const businessId = String(
+    formData.get('business_id') || ''
+  );
 
+  const status = String(
+    formData.get('status') || ''
+  );
+
+  // Validasi input.
   if (
     !/^[0-9a-f-]{36}$/i.test(businessId) ||
     !['draft', 'published', 'unpublished'].includes(status)
   ) {
-    redirect('/dashboard/admin?error=Permintaan tidak valid.');
+    redirect(
+      '/dashboard/admin?error=Permintaan tidak valid.'
+    );
   }
 
-  const { error } = await supabase
+  // Ambil slug bisnis untuk memperbarui cache.
+  const { data: business } = await supabase
     .from('businesses')
-    .update({
-      publication_status: status,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', businessId);
+    .select('id, slug')
+    .eq('id', businessId)
+    .maybeSingle();
+
+  if (!business) {
+    redirect(
+      '/dashboard/admin?error=Data bisnis tidak ditemukan.'
+    );
+  }
+
+  // Gunakan RPC yang sama dengan pemilik bisnis.
+  // Database akan memvalidasi role dan status langganan.
+  const { error } = await supabase.rpc(
+    'set_business_publication_status',
+    {
+      target_business_id: businessId,
+      new_status: status,
+    }
+  );
 
   if (error) {
     redirect(
@@ -388,7 +482,10 @@ export async function adminUpdatePublication(formData) {
     );
   }
 
+  // Perbarui cache halaman admin dan storefront.
   revalidatePath('/dashboard/admin');
+  revalidatePath('/dashboard/admin/bisnis');
+  revalidatePath(`/${business.slug}`);
 
   redirect(
     '/dashboard/admin?message=Status website berhasil diperbarui.'

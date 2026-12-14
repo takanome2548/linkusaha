@@ -100,7 +100,7 @@ export default async function BusinessStorefront({ params }) {
   const supabase = await createClient();
 
   // Hanya bisnis yang memenuhi syarat publik
-  // yang tersedia melalui business_storefronts.
+  // tersedia melalui business_storefronts.
   const { data: business, error: businessError } = await supabase
     .from('business_storefronts')
     .select('*')
@@ -111,7 +111,37 @@ export default async function BusinessStorefront({ params }) {
     notFound();
   }
 
-  // Ambil produk aktif dan pengaturan keranjang.
+  // ==========================================
+  // AMBIL KONFIGURASI WEBSITE YANG DIPUBLIKASIKAN
+  // ==========================================
+
+  const {
+    data: publishedConfig,
+    error: configError,
+  } = await supabase.rpc('get_published_website_config', {
+    target_business_id: business.id,
+  });
+
+  if (configError) {
+    console.error('Gagal mengambil konfigurasi website:', configError);
+    throw new Error('Gagal memuat konfigurasi website.');
+  }
+
+  if (
+    !publishedConfig ||
+    !publishedConfig.design ||
+    !publishedConfig.content
+  ) {
+    notFound();
+  }
+
+  const designConfig = publishedConfig.design;
+  const contentConfig = publishedConfig.content;
+
+  // ==========================================
+  // AMBIL PRODUK DAN PENGATURAN KERANJANG
+  // ==========================================
+
   const [
     { data: products, error: productsError },
     { data: settings },
@@ -135,7 +165,10 @@ export default async function BusinessStorefront({ params }) {
     throw new Error('Gagal memuat produk website.');
   }
 
-  // URL publik Supabase Storage.
+  // ==========================================
+  // URL PUBLIK SUPABASE STORAGE
+  // ==========================================
+
   const publicUrl = (path) =>
     path
       ? supabase.storage
@@ -143,11 +176,29 @@ export default async function BusinessStorefront({ params }) {
           .getPublicUrl(path).data.publicUrl
       : null;
 
+  // ==========================================
+  // NORMALISASI DATA BISNIS
+  // ==========================================
+
   const safeBusiness = {
     ...business,
+
     cover_url: publicUrl(business.cover_path),
     logo_url: publicUrl(business.logo_path),
+
+    // Nama field yang digunakan komponen storefront.
+    whatsapp: business.whatsapp_number,
+    maps: business.google_maps_url,
   };
+
+  // ==========================================
+  // PREPARE PRODUCTS
+  // ==========================================
+
+  const safeProducts = (products || []).map((product) => ({
+    ...product,
+    image_url: publicUrl(product.image_path),
+  }));
 
   // ==========================================
   // STRUCTURED DATA: BUSINESS
@@ -180,8 +231,8 @@ export default async function BusinessStorefront({ params }) {
         }
       : {}),
 
-    ...(business.whatsapp && {
-      telephone: String(business.whatsapp),
+    ...(business.whatsapp_number && {
+      telephone: String(business.whatsapp_number),
     }),
 
     ...(business.address && {
@@ -192,48 +243,50 @@ export default async function BusinessStorefront({ params }) {
       },
     }),
 
-    ...(business.maps && {
-      hasMap: business.maps,
+    ...(business.google_maps_url && {
+      hasMap: business.google_maps_url,
     }),
   };
 
   // ==========================================
-  // PREPARE PRODUCTS
+  // STRUCTURED DATA: PRODUCTS
   // ==========================================
 
-  const safeProducts = (products || []).map((product) => ({
-    ...product,
-    image_url: publicUrl(product.image_path),
-  }));
+  const productListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': `${appUrl}/${slug}#product-list`,
+    name: `Produk ${business.name}`,
 
+    itemListElement: safeProducts.map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
 
-const productListSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  '@id': `${appUrl}/${slug}#product-list`,
-  name: `Produk ${business.name}`,
-  itemListElement: safeProducts.map((product, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    item: {
-      '@type': 'Product',
-      '@id': `${appUrl}/${slug}#product-${product.id}`,
-      name: product.name,
-      description: product.description,
-      ...(product.image_url && {
-        image: product.image_url,
-      }),
-      offers: {
-        '@type': 'Offer',
-        priceCurrency: 'IDR',
-        price: String(product.price),
-        availability: product.is_available
-          ? 'https://schema.org/InStock'
-          : 'https://schema.org/OutOfStock',
+      item: {
+        '@type': 'Product',
+        '@id': `${appUrl}/${slug}#product-${product.id}`,
+        name: product.name,
+
+        ...(product.description && {
+          description: product.description,
+        }),
+
+        ...(product.image_url && {
+          image: product.image_url,
+        }),
+
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'IDR',
+          price: String(product.price),
+
+          availability: product.is_available
+            ? 'https://schema.org/InStock'
+            : 'https://schema.org/OutOfStock',
+        },
       },
-    },
-  })),
-};
+    })),
+  };
 
   // ==========================================
   // RENDER STOREFRONT
@@ -250,20 +303,23 @@ const productListSchema = {
           ),
         }}
       />
-       <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(productListSchema).replace(
-          /</g,
-          '\\u003c'
-        ),
-      }}
-    />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productListSchema).replace(
+            /</g,
+            '\\u003c'
+          ),
+        }}
+      />
 
       <StorefrontClient
         business={safeBusiness}
         products={safeProducts}
         cartEnabled={Boolean(settings?.cart_enabled)}
+        designConfig={designConfig}
+        contentConfig={contentConfig}
       />
     </>
   );

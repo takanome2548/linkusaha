@@ -1,0 +1,751 @@
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.introIcon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #16845b;
+  background: #edf7f0;
+  border-radius: 11px;
+}
+
+.intro strong {
+  display: block;
+  color: #25352c;
+  font-size: 13px;
+}
+
+.intro p {
+  margin: 5px 0 0;
+  color: #7b887f;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.categoryList {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 3px;
+  scrollbar-width: thin;
+}
+
+.category,
+.categoryActive {
+  flex-shrink: 0;
+  padding: 8px 13px;
+  border: 1px solid #e5ebe6;
+  border-radius: 20px;
+  background: #fff;
+  color: #66736a;
+  font-size: 11px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.category:hover {
+  border-color: #9bcab0;
+  color: #16845b;
+}
+
+.categoryActive {
+  color: #fff;
+  background: #16845b;
+  border-color: #16845b;
+  font-weight: 700;
+}
+
+.categoryDescription {
+  margin-top: -9px;
+  color: #87928a;
+  font-size: 10px;
+}
+
+.templateGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.templateCard {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e5ebe6;
+  border-radius: 11px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color .2s,
+    box-shadow .2s,
+    transform .2s;
+}
+
+.templateCard:hover {
+  border-color: #9bcab0;
+  box-shadow: 0 5px 16px #17211d10;
+  transform: translateY(-2px);
+}
+
+.templateSelected {
+  border: 2px solid #16845b;
+  box-shadow: 0 0 0 2px #16845b12;
+}
+
+.thumbnail {
+  position: relative;
+  height: 125px;
+  overflow: hidden;
+  background: #f3f6f3;
+}
+
+.thumbnailHeader {
+  height: 19px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 9px;
+  background: #fff;
+  position: relative;
+}
+
+.thumbnailHeader > span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #c7d2ca;
+}
+
+.miniBrand {
+  position: absolute;
+  right: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.miniBrand i {
+  width: 23px;
+  height: 3px;
+  border-radius: 4px;
+  background: #aebbb1;
+}
+
+.miniBrand i:last-child {
+  width: 15px;
+}
+
+.thumbnailBody {
+  padding: 9px;
+}
+
+.thumbnailHero {
+  display: grid;
+  grid-template-columns: 1fr .8fr;
+  gap: 7px;
+  height: 62px;
+  padding: 8px;
+  border-radius: 5px;
+  background: #e5eee7;
+  overflow: hidden;
+}
+
+.thumbnailText {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.thumbnailText span {
+  height: 4px;
+  width: 90%;
+  border-radius: 5px;
+  background: #9bb8a3;
+}
+
+.thumbnailText span:nth-child(2) {
+  width: 65%;
+}
+
+.thumbnailText span:nth-child(3) {
+  width: 40%;
+  height: 8px;
+  background: #16845b;
+}
+
+.thumbnailText span:nth-child(4) {
+  display: none;
+}
+
+.thumbnailImage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #c4d9ca;
+}
+
+.thumbnailImage i {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  right: 10px;
+  bottom: 5px;
+  border-radius: 50%;
+  background: #a7c5ad;
+}
+
+.thumbnailImage i:nth-child(2) {
+  width: 36px;
+  height: 36px;
+  right: 22px;
+  bottom: -12px;
+  background: #b8d0bd;
+}
+
+.thumbnailImage i:nth-child(3) {
+  width: 13px;
+  height: 13px;
+  right: 30px;
+  top: 8px;
+  background: #dce9df;
+}
+
+.thumbnailProducts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.thumbnailProducts span {
+  height: 22px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e9eeea;
+}
+
+.thumbnailProducts span i {
+  display: block;
+  width: 60%;
+  height: 4px;
+  margin: 13px 0 0 5px;
+  border-radius: 4px;
+  background: #c4d2c7;
+}
+
+/* ==========================================
+   MODERN FRESH
+========================================== */
+
+.thumbnail[data-template='modern-01'] {
+  background: #f0f5f0;
+}
+
+.thumbnail[data-template='modern-01'] .thumbnailHero {
+  background: #e1eee4;
+  border-radius: 9px;
+}
+
+.thumbnail[data-template='modern-01'] .thumbnailImage {
+  border-radius: 9px;
+  background: #bdd8c4;
+}
+
+.thumbnail[data-template='modern-01'] .thumbnailText span:nth-child(3) {
+  background: #16845b;
+}
+
+/* ==========================================
+   MODERN SHOWCASE
+========================================== */
+
+.thumbnail[data-template='modern-02'] {
+  background: #e8ece8;
+}
+
+.thumbnail[data-template='modern-02'] .thumbnailHeader {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  right: 14px;
+  top: 22px;
+  height: 16px;
+  border-radius: 4px;
+  background: #ffffffed;
+}
+
+.thumbnail[data-template='modern-02'] .thumbnailBody {
+  padding: 0;
+}
+
+.thumbnail[data-template='modern-02'] .thumbnailHero {
+  height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 13px;
+  border-radius: 0;
+  background: linear-gradient(135deg, #c6d7c9, #91aa98);
+}
+
+.thumbnail[data-template='modern-02'] .thumbnailText {
+  z-index: 1;
+  gap: 5px;
+}
+
+.thumbnail[data-template='modern-02'] .thumbnailText span {
+  background: #fff;
+}
+
+.thumbnail[data-template='modern-02'] .thumbnailText span:nth-child(1) {
+  width: 70%;
+  height: 7px;
+}
+
+.thumbnail[data-template='modern-02'] .thumbnailText span:nth-child(2) {
+  width: 45%;
+  background: #e4eee5;
+}
+
+.thumbnail[data-template='modern-02'] .thumbnailImage {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  background: linear-gradient(120deg, #9bb5a0, #d5e0d6);
+}
+
+.thumbnail[data-template='modern-02'] .thumbnailProducts {
+  margin: 5px 9px;
+}
+
+/* ==========================================
+   ELEGANT CLASSIC
+========================================== */
+
+.thumbnail[data-template='elegant-01'] {
+  background: #f5f0e9;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailHeader {
+  justify-content: center;
+  background: #f5f0e9;
+}
+
+.thumbnail[data-template='elegant-01'] .miniBrand {
+  display: none;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailBody {
+  padding: 4px 15px;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  background: #eee4d7;
+  border-radius: 0;
+  text-align: center;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailText {
+  align-items: center;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailText span {
+  background: #b5a28c;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailText span:nth-child(1) {
+  width: 55%;
+  height: 6px;
+  background: #806c57;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailText span:nth-child(3) {
+  background: #a78d6c;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailImage {
+  display: none;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailProducts {
+  gap: 7px;
+}
+
+.thumbnail[data-template='elegant-01'] .thumbnailProducts span {
+  background: #e5d9c9;
+  border-radius: 0;
+}
+
+/* ==========================================
+   ELEGANT BOUTIQUE
+========================================== */
+
+.thumbnail[data-template='elegant-02'] {
+  background: #f7f3ef;
+}
+
+.thumbnail[data-template='elegant-02'] .thumbnailHeader {
+  background: #f7f3ef;
+}
+
+.thumbnail[data-template='elegant-02'] .thumbnailHero {
+  grid-template-columns: .8fr 1fr;
+  background: transparent;
+  padding: 3px;
+}
+
+.thumbnail[data-template='elegant-02'] .thumbnailText span {
+  background: #c3b5a7;
+}
+
+.thumbnail[data-template='elegant-02'] .thumbnailText span:nth-child(1) {
+  width: 95%;
+  height: 7px;
+  background: #76695e;
+}
+
+.thumbnail[data-template='elegant-02'] .thumbnailText span:nth-child(3) {
+  background: #a58c77;
+}
+
+.thumbnail[data-template='elegant-02'] .thumbnailImage {
+  border-radius: 2px;
+  background: #d9c9b8;
+}
+
+.thumbnail[data-template='elegant-02'] .thumbnailProducts span {
+  background: #eee5dc;
+  border-radius: 2px;
+}
+
+/* ==========================================
+   MINIMAL CLEAN
+========================================== */
+
+.thumbnail[data-template='minimal-01'] {
+  background: #fff;
+}
+
+.thumbnail[data-template='minimal-01'] .thumbnailHeader {
+  background: #fff;
+}
+
+.thumbnail[data-template='minimal-01'] .thumbnailHero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 65px;
+  background: #fff;
+}
+
+.thumbnail[data-template='minimal-01'] .thumbnailText {
+  width: 80%;
+  align-items: center;
+  gap: 6px;
+}
+
+.thumbnail[data-template='minimal-01'] .thumbnailText span {
+  background: #d4d9d5;
+}
+
+.thumbnail[data-template='minimal-01'] .thumbnailText span:nth-child(1) {
+  width: 65%;
+  height: 7px;
+  background: #68756e;
+}
+
+.thumbnail[data-template='minimal-01'] .thumbnailText span:nth-child(3) {
+  background: #9ca9a0;
+}
+
+.thumbnail[data-template='minimal-01'] .thumbnailImage {
+  display: none;
+}
+
+.thumbnail[data-template='minimal-01'] .thumbnailProducts span {
+  background: #f0f2f0;
+  border: 1px solid #edf0ed;
+}
+
+/* ==========================================
+   MINIMAL PRODUCT
+========================================== */
+
+.thumbnail[data-template='minimal-02'] {
+  background: #f8f9f8;
+}
+
+.thumbnail[data-template='minimal-02'] .thumbnailHero {
+  grid-template-columns: .65fr 1fr;
+  height: 66px;
+  background: #f0f2f0;
+}
+
+.thumbnail[data-template='minimal-02'] .thumbnailText span {
+  background: #b7c0b9;
+}
+
+.thumbnail[data-template='minimal-02'] .thumbnailText span:nth-child(1) {
+  width: 85%;
+  height: 6px;
+  background: #526057;
+}
+
+.thumbnail[data-template='minimal-02'] .thumbnailImage {
+  background: #d9e0da;
+}
+
+.thumbnail[data-template='minimal-02'] .thumbnailProducts {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.thumbnail[data-template='minimal-02'] .thumbnailProducts span {
+  height: 18px;
+  background: #e6ebe7;
+}
+
+/* ==========================================
+   CREATIVE POP
+========================================== */
+
+.thumbnail[data-template='creative-01'] {
+  background: #fff3e7;
+}
+
+.thumbnail[data-template='creative-01'] .thumbnailHeader {
+  background: #fff3e7;
+}
+
+.thumbnail[data-template='creative-01'] .thumbnailHero {
+  background: #ffe0c5;
+  border-radius: 15px 4px 15px 4px;
+  transform: rotate(-1deg);
+}
+
+.thumbnail[data-template='creative-01'] .thumbnailText span {
+  background: #d6a27b;
+}
+
+.thumbnail[data-template='creative-01'] .thumbnailText span:nth-child(1) {
+  width: 95%;
+  height: 7px;
+  background: #b55c32;
+}
+
+.thumbnail[data-template='creative-01'] .thumbnailText span:nth-child(3) {
+  background: #df812e;
+}
+
+.thumbnail[data-template='creative-01'] .thumbnailImage {
+  border-radius: 45% 15% 45% 15%;
+  background: #f3b58c;
+}
+
+.thumbnail[data-template='creative-01'] .thumbnailProducts span:nth-child(1) {
+  background: #f5d3b9;
+}
+
+.thumbnail[data-template='creative-01'] .thumbnailProducts span:nth-child(2) {
+  background: #f0c4b6;
+}
+
+.thumbnail[data-template='creative-01'] .thumbnailProducts span:nth-child(3) {
+  background: #e9d8a9;
+}
+
+/* ==========================================
+   CREATIVE STORY
+========================================== */
+
+.thumbnail[data-template='creative-02'] {
+  background: #e9e6df;
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailHeader {
+  position: absolute;
+  z-index: 2;
+  top: 22px;
+  left: 14px;
+  right: 14px;
+  height: 15px;
+  border-radius: 3px;
+  background: #ffffffdc;
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailBody {
+  padding: 0;
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailHero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 91px;
+  padding: 12px;
+  border-radius: 0;
+  background: linear-gradient(140deg, #c7bca9, #837968);
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailText {
+  position: relative;
+  z-index: 1;
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailText span {
+  background: #fff;
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailText span:nth-child(1) {
+  width: 95%;
+  height: 8px;
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailText span:nth-child(2) {
+  width: 65%;
+  background: #e8e2d8;
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailImage {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  background: linear-gradient(120deg, #b5a895, #d6c8b5);
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailImage i {
+  background: #e3d8c7;
+}
+
+.thumbnail[data-template='creative-02'] .thumbnailProducts {
+  margin: 5px 9px;
+}
+
+/* ==========================================
+   BADGES
+========================================== */
+
+.featured {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  color: #8a6123;
+  background: #fff5df;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.selectedCheck {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 4;
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #16845b;
+  box-shadow: 0 2px 6px #0002;
+}
+
+.templateInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+}
+
+.templateInfo strong {
+  color: #29392f;
+  font-size: 11px;
+}
+
+.templateInfo span {
+  min-height: 30px;
+  color: #7d8981;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.selectionInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px;
+  border-radius: 8px;
+  color: #577563;
+  background: #f0f7f2;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.selectionInfo svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #16845b;
+}
+
+.emptyState {
+  padding: 20px 12px;
+  border: 1px dashed #dce5de;
+  border-radius: 9px;
+  color: #7b887f;
+  text-align: center;
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .templateGrid {
+    gap: 9px;
+  }
+
+  .thumbnail {
+    height: 105px;
+  }
+
+  .thumbnailHero {
+    height: 50px;
+  }
+
+  .templateInfo {
+    padding: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .templateCard,
+  .category,
+  .categoryActive {
+    transition: none;
+  }
+}

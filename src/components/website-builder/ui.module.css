@@ -1,0 +1,316 @@
+
+/* ==========================================
+   LinkUsaha Website Builder UI Components
+   ========================================== */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: var(--lu-font-body, 'DM Sans', sans-serif);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease,
+    transform 160ms ease, box-shadow 160ms ease;
+}
+
+.button:focus-visible,
+.input:focus-visible {
+  outline: 3px solid rgba(22, 132, 91, 0.2);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primary {
+  color: white;
+  background: #16845b;
+}
+
+.primary:hover:not(:disabled) {
+  background: #106b49;
+}
+
+.secondary {
+  color: #26352d;
+  background: white;
+  border-color: #e2e9e4;
+}
+
+.secondary:hover:not(:disabled) {
+  background: #f5f8f6;
+}
+
+.ghost {
+  color: #526158;
+  background: transparent;
+}
+
+.ghost:hover:not(:disabled) {
+  background: #f0f5f1;
+}
+
+.danger {
+  color: white;
+  background: #dc4c4c;
+}
+
+.danger:hover:not(:disabled) {
+  background: #c83b3b;
+}
+
+.sm {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.md {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.lg {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+/* CARD */
+
+.card {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e7ece8;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(23, 33, 29, 0.035);
+}
+
+.padding-sm {
+  padding: 12px;
+}
+
+.padding-md {
+  padding: 18px;
+}
+
+.padding-lg {
+  padding: 24px;
+}
+
+/* BADGE */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-sm {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.badge-md {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.badge-neutral {
+  color: #59665e;
+  background: #eef2ef;
+}
+
+.badge-success {
+  color: #137448;
+  background: #e7f5ec;
+}
+
+.badge-warning {
+  color: #9b5a13;
+  background: #fff3df;
+}
+
+.badge-danger {
+  color: #b83333;
+  background: #fdecec;
+}
+
+.badge-info {
+  color: #2166a4;
+  background: #eaf3fc;
+}
+
+/* FIELD */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.label {
+  color: #26352d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.required {
+  margin-left: 4px;
+  color: #dc4c4c;
+}
+
+.description {
+  color: #7a8780;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.error {
+  color: #c83b3b;
+  font-size: 12px;
+}
+
+/* INPUT */
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+  color: #17211d;
+  background: #ffffff;
+  border: 1px solid #dfe7e1;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.input::placeholder {
+  color: #a0aaa3;
+}
+
+.input:focus {
+  border-color: #16845b;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(22, 132, 91, 0.1);
+}
+
+.input:disabled {
+  color: #8b9690;
+  background: #f2f5f3;
+  cursor: not-allowed;
+}
+
+/* TOGGLE */
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.toggleText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: #26352d;
+  font-size: 13px;
+}
+
+.toggleText small {
+  color: #7a8780;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.toggleInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.toggleTrack {
+  display: flex;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 3px;
+  background: #d9e1db;
+  border-radius: 999px;
+  transition: background 160ms ease;
+}
+
+.toggleThumb {
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  transition: transform 160ms ease;
+}
+
+.toggleInput:checked + .toggleTrack {
+  background: #16845b;
+}
+
+.toggleInput:checked + .toggleTrack .toggleThumb {
+  transform: translateX(18px);
+}
+
+.toggleInput:focus-visible + .toggleTrack {
+  outline: 3px solid rgba(22, 132, 91, 0.2);
+  outline-offset: 3px;
+}
+
+.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* LOADING */
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: lu-spin 700ms linear infinite;
+}
+
+@keyframes lu-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .input,
+  .toggleTrack,
+  .toggleThumb {
+    transition: none;
+  }
+
+  .spinner {
+    animation: none;
+  }
+}

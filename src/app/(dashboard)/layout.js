@@ -14,6 +14,7 @@ import {
   Store,
   TrendingUp,
   UsersRound,
+  Globe,
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
@@ -65,6 +66,11 @@ export default async function DashboardLayout({ children }) {
       href: '/dashboard/pratinjau',
       label: 'Pratinjau',
       icon: Eye,
+    },
+    {
+      href: '/dashboard/desain-website',
+      label: 'Desain Website',
+      icon: Globe,
     },
     {
       href: '/dashboard/produk',
