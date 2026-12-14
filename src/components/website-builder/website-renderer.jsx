@@ -63,6 +63,52 @@ function getValue(...values) {
   );
 }
 
+// ==========================================
+// SUPABASE STORAGE IMAGE URL
+// ==========================================
+
+function getStorageImageUrl(value) {
+  if (!value) return '';
+
+  const imagePath = String(value).trim();
+
+  if (
+    imagePath.startsWith('https://') ||
+    imagePath.startsWith('http://') ||
+    imagePath.startsWith('data:') ||
+    imagePath.startsWith('blob:')
+  ) {
+    return imagePath;
+  }
+
+  const supabaseUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  if (!supabaseUrl) return '';
+
+  let path = imagePath.replace(/^\/+/, '');
+
+  if (path.startsWith('business-assets/')) {
+    path = path.substring('business-assets/'.length);
+  }
+
+  // Path yang sudah berbentuk URL storage relatif
+  if (path.startsWith('storage/v1/object/public/business-assets/')) {
+    return `${supabaseUrl.replace(/\/+$/, '')}/${path}`;
+  }
+
+  const encodedPath = path
+    .split('/')
+    .map((part) => encodeURIComponent(part))
+    .join('/');
+
+  return `${supabaseUrl.replace(/\/+$/, '')}/storage/v1/object/public/business-assets/${encodedPath}`;
+}
+
+// ==========================================
+// WHATSAPP
+// ==========================================
+
 function getWhatsAppUrl(number, message = '') {
   const phone = String(number || '').replace(/\D/g, '');
 
@@ -77,6 +123,10 @@ function getWhatsAppUrl(number, message = '') {
   )}`;
 }
 
+// ==========================================
+// CURRENCY
+// ==========================================
+
 function formatCurrency(value) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -85,18 +135,32 @@ function formatCurrency(value) {
   }).format(Number(value) || 0);
 }
 
+// ==========================================
+// PRODUCT IMAGE
+// ==========================================
+
 function getImage(item) {
   if (!item) return '';
 
-  return getValue(
-    item.image_url,
-    item.imageUrl,
-    item.photo_url,
-    item.photo,
-    item.image,
-    item.cover_url
+  return getStorageImageUrl(
+    getValue(
+      item.image_url,
+      item.imageUrl,
+      item.image_path,
+      item.imagePath,
+      item.photo_url,
+      item.photo_path,
+      item.photo,
+      item.image,
+      item.cover_url,
+      item.storage_path
+    )
   );
 }
+
+// ==========================================
+// SECTIONS
+// ==========================================
 
 function getSections(designConfig) {
   if (!Array.isArray(designConfig?.sections)) return [];
@@ -126,10 +190,16 @@ export default function WebsiteRenderer({
   const theme =
     themes[designConfig?.themeId] || themes['fresh-green'];
 
-  // Konten yang disimpan di editor diprioritaskan.
-  // Data bisnis dari database menjadi fallback.
+  // ========================================
+  // BUSINESS DATA
+  // ========================================
+
   const businessData = {
-    name: getValue(contentBusiness.name, business.name, 'Nama Usaha'),
+    name: getValue(
+      contentBusiness.name,
+      business.name,
+      'Nama Usaha'
+    ),
 
     tagline: getValue(
       contentBusiness.tagline,
@@ -141,14 +211,20 @@ export default function WebsiteRenderer({
       business.description
     ),
 
-    logo: getValue(
-      contentBusiness.logo,
-      business.logo_url
+    logo: getStorageImageUrl(
+      getValue(
+        contentBusiness.logo,
+        business.logo_url,
+        business.logo_path
+      )
     ),
 
-    cover: getValue(
-      contentBusiness.cover,
-      business.cover_url
+    cover: getStorageImageUrl(
+      getValue(
+        contentBusiness.cover,
+        business.cover_url,
+        business.cover_path
+      )
     ),
 
     whatsapp: getValue(
@@ -187,7 +263,13 @@ export default function WebsiteRenderer({
 
   const visibleSections = getSections(designConfig);
 
-  const activeProducts = (Array.isArray(products) ? products : [])
+  // ========================================
+  // ACTIVE PRODUCTS
+  // ========================================
+
+  const activeProducts = (
+    Array.isArray(products) ? products : []
+  )
     .filter((product) => product.is_active !== false)
     .filter((product) => product.isActive !== false);
 
@@ -195,6 +277,10 @@ export default function WebsiteRenderer({
     businessData.whatsapp,
     `Halo ${businessData.name}, saya ingin bertanya mengenai produk Anda.`
   );
+
+  // ========================================
+  // ORDER HANDLERS
+  // ========================================
 
   const handleOrder = (product) => {
     if (previewMode) return;
@@ -233,8 +319,6 @@ export default function WebsiteRenderer({
     const sectionId = section.id;
     const presetId = section.presetId || '';
 
-    // Jangan masukkan key ke dalam commonProps.
-    // React mengharuskan key dipasang langsung pada JSX.
     const commonProps = {
       'data-section': sectionId,
       'data-section-preset': presetId,
@@ -441,7 +525,14 @@ export default function WebsiteRenderer({
                     >
                       <div className={styles.productImage}>
                         {image ? (
-                          <img src={image} alt={product.name} />
+                          <img
+                            src={image}
+                            alt={product.name || 'Foto produk'}
+                            loading="lazy"
+                            onError={(event) => {
+                              event.currentTarget.style.display = 'none';
+                            }}
+                          />
                         ) : (
                           <ShoppingBag size={34} />
                         )}
@@ -568,7 +659,9 @@ export default function WebsiteRenderer({
               <div className={styles.galleryGrid}>
                 {images.map((item, index) => {
                   const image =
-                    typeof item === 'string' ? item : getImage(item);
+                    typeof item === 'string'
+                      ? getStorageImageUrl(item)
+                      : getImage(item);
 
                   if (!image) return null;
 
@@ -580,6 +673,7 @@ export default function WebsiteRenderer({
                       <img
                         src={image}
                         alt={`Galeri ${index + 1}`}
+                        loading="lazy"
                       />
                     </div>
                   );

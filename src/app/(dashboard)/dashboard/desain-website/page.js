@@ -37,6 +37,7 @@ import {
 import TemplatePicker from '@/components/website-builder/template-picker';
 import { useWebsiteDraft } from '@/lib/website-builder/use-website-draft';
 import WebsiteRenderer from '@/components/website-builder/website-renderer';
+
 import {
   changeTemplate,
   changeTheme,
@@ -106,17 +107,6 @@ const headerPresetMap = {
 };
 
 // ==========================================
-// HELPERS
-// ==========================================
-
-const currency = (value) =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(Number(value) || 0);
-
-// ==========================================
 // EDITOR FIELD
 // ==========================================
 
@@ -150,6 +140,344 @@ function EditorField({
         />
       )}
     </label>
+  );
+}
+
+// ==========================================
+// PRESET VISUAL THUMBNAIL
+// ==========================================
+
+function PresetThumbnail({ sectionId, presetId }) {
+  const presetName = String(presetId || '').toLowerCase();
+
+  const palettes = {
+    header: ['#7895a5', '#dce7ec'],
+    hero: ['#2879c7', '#dceaf7'],
+    about: ['#9caa91', '#e2e9dd'],
+    products: ['#8eac9c', '#dce8df'],
+    categories: ['#b39acb', '#eee5f5'],
+    gallery: ['#c29b83', '#f1e1d7'],
+    testimonials: ['#b9a27f', '#eee4d3'],
+    location: ['#8fa9ba', '#dfeaf0'],
+    contact: ['#bc8b91', '#f3e1e4'],
+    footer: ['#738b83', '#dce5e0'],
+  };
+
+  let palette = palettes[sectionId] || ['#9aa9a0', '#e4eae6'];
+
+  if (sectionId === 'hero') {
+    if (presetName.includes('full')) {
+      palette = ['#747e88', '#c1c9d0'];
+    } else if (presetName.includes('center')) {
+      palette = ['#b8a48f', '#e8ded2'];
+    } else if (presetName.includes('product')) {
+      palette = ['#a7b9a1', '#dce6d8'];
+    } else if (presetName.includes('shape')) {
+      palette = ['#a78acb', '#e1d5f0'];
+    } else if (presetName.includes('layer')) {
+      palette = ['#8e9ebc', '#d4dced'];
+    } else if (presetName.includes('editorial')) {
+      palette = ['#ad927c', '#eadfd4'];
+    }
+  }
+
+  if (sectionId === 'products') {
+    if (presetName.includes('editorial')) {
+      palette = ['#b9a48d', '#e9ded0'];
+    } else if (presetName.includes('minimal')) {
+      palette = ['#aab7c8', '#e2e8f0'];
+    } else if (presetName.includes('simple')) {
+      palette = ['#a5b99b', '#e3ebde'];
+    } else if (presetName.includes('compact')) {
+      palette = ['#b5a0c8', '#e9e0f0'];
+    } else if (presetName.includes('masonry')) {
+      palette = ['#c59d8c', '#f0dfd7'];
+    } else if (presetName.includes('colorful')) {
+      palette = ['#d49b70', '#f4e1c9'];
+    }
+  }
+
+  const isFull =
+    presetName.includes('full') ||
+    presetName.includes('overlay');
+
+  const isCentered =
+    presetName.includes('center') ||
+    presetName.includes('minimal');
+
+  const isMasonry = presetName.includes('masonry');
+
+  const baseStyle = {
+    width: '100%',
+    height: 86,
+    padding: 7,
+    overflow: 'hidden',
+    borderRadius: 7,
+    background: palette[1],
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    gap: 5,
+    position: 'relative',
+    boxSizing: 'border-box',
+  };
+
+  // HERO PREVIEW
+  if (sectionId === 'hero') {
+    if (isFull) {
+      return (
+        <div style={baseStyle}>
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: palette[0],
+            }}
+          />
+
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 1,
+              width: '70%',
+              margin: 'auto',
+            }}
+          >
+            <div
+              style={{
+                height: 7,
+                background: '#fff',
+                borderRadius: 4,
+                width: '75%',
+                margin: 'auto',
+              }}
+            />
+
+            <div
+              style={{
+                height: 4,
+                background: '#fff',
+                opacity: 0.65,
+                borderRadius: 4,
+                width: '55%',
+                margin: '5px auto',
+              }}
+            />
+
+            <div
+              style={{
+                height: 10,
+                background: '#fff',
+                borderRadius: 3,
+                width: '30%',
+                margin: 'auto',
+              }}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    if (isCentered) {
+      return (
+        <div style={baseStyle}>
+          <div
+            style={{
+              height: 7,
+              background: palette[0],
+              borderRadius: 4,
+              width: '55%',
+              margin: '0 auto',
+            }}
+          />
+
+          <div
+            style={{
+              height: 4,
+              background: palette[0],
+              opacity: 0.5,
+              borderRadius: 4,
+              width: '75%',
+              margin: '0 auto',
+            }}
+          />
+
+          <div
+            style={{
+              height: 19,
+              background: palette[0],
+              borderRadius: 4,
+              width: '30%',
+              margin: '4px auto 0',
+            }}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div style={baseStyle}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 7,
+            height: '100%',
+          }}
+        >
+          <div
+            style={{
+              flex: 1,
+              display: 'grid',
+              gap: 5,
+            }}
+          >
+            <div
+              style={{
+                height: 7,
+                background: palette[0],
+                borderRadius: 4,
+                width: '90%',
+              }}
+            />
+
+            <div
+              style={{
+                height: 4,
+                background: palette[0],
+                opacity: 0.5,
+                borderRadius: 4,
+                width: '70%',
+              }}
+            />
+
+            <div
+              style={{
+                height: 13,
+                background: palette[0],
+                borderRadius: 3,
+                width: '45%',
+              }}
+            />
+          </div>
+
+          <div
+            style={{
+              width: '42%',
+              height: 65,
+              background: palette[0],
+              borderRadius: 5,
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // PRODUCTS PREVIEW
+  if (sectionId === 'products') {
+    return (
+      <div style={baseStyle}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: isMasonry
+              ? '1fr 1fr 1fr'
+              : 'repeat(3, minmax(0, 1fr))',
+            alignItems: 'center',
+            gap: 5,
+            height: '100%',
+          }}
+        >
+          {[0, 1, 2].map((item) => (
+            <div
+              key={item}
+              style={{
+                display: 'grid',
+                gap: 4,
+              }}
+            >
+              <div
+                style={{
+                  height: isMasonry && item === 1 ? 55 : 38,
+                  background: palette[0],
+                  borderRadius: 4,
+                }}
+              />
+
+              <div
+                style={{
+                  height: 4,
+                  background: palette[0],
+                  opacity: 0.65,
+                  borderRadius: 4,
+                }}
+              />
+
+              <div
+                style={{
+                  height: 4,
+                  background: palette[0],
+                  opacity: 0.35,
+                  borderRadius: 4,
+                  width: '65%',
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // OTHER SECTION PREVIEW
+  return (
+    <div style={baseStyle}>
+      <div
+        style={{
+          height: 7,
+          width: '45%',
+          background: palette[0],
+          borderRadius: 4,
+          marginBottom: 3,
+        }}
+      />
+
+      <div
+        style={{
+          display: 'flex',
+          gap: 5,
+          flex: 1,
+        }}
+      >
+        <div
+          style={{
+            flex: 1,
+            background: palette[0],
+            opacity: 0.85,
+            borderRadius: 4,
+          }}
+        />
+
+        <div
+          style={{
+            flex: 1,
+            background: palette[0],
+            opacity: 0.55,
+            borderRadius: 4,
+          }}
+        />
+
+        <div
+          style={{
+            flex: 1,
+            background: palette[0],
+            opacity: 0.3,
+            borderRadius: 4,
+          }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -188,10 +516,8 @@ export default function WebsiteEditorPage() {
   const [draggingSectionId, setDraggingSectionId] = useState(null);
   const [dragOverSectionId, setDragOverSectionId] = useState(null);
 
-  // Mobile hamburger
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Publish notification
   const [publishMessage, setPublishMessage] = useState('');
   const [publishMessageType, setPublishMessageType] = useState('');
 
@@ -235,9 +561,9 @@ export default function WebsiteEditorPage() {
     );
   };
 
-  // ==========================================
+  // ========================================
   // PUBLISH WEBSITE
-  // ==========================================
+  // ========================================
 
   const handlePublish = async () => {
     if (publishStatus === 'publishing') return;
@@ -324,8 +650,6 @@ export default function WebsiteEditorPage() {
     themeOptions.find(
       (theme) => theme.id === designConfig.themeId
     ) || themeOptions[0];
-
-  const themeColor = activeTheme.color;
 
   const selectedSectionDefinition = sectionCatalog.find(
     (item) => item.id === activeSection
@@ -493,297 +817,6 @@ export default function WebsiteEditorPage() {
   };
 
   // ========================================
-  // SECTION PREVIEW RENDERER
-  // ========================================
-
-  // const renderPreviewSection = (section) => {
-  //   const sectionId = section.id;
-  //   const presetId = section.presetId;
-
-  //   if (!section.visible) return null;
-
-  //   switch (sectionId) {
-  //     case 'header':
-  //       return (
-  //         <div
-  //           key={sectionId}
-  //           className={styles.siteHeader}
-  //           data-header-preset={presetId}
-  //           data-section-preset={presetId}
-  //         >
-  //           <div
-  //             className={styles.siteLogo}
-  //             style={{ background: themeColor }}
-  //           >
-  //             <Store size={17} color="#fff" />
-  //           </div>
-
-  //           <strong>
-  //             {business.name || 'Nama Usaha Anda'}
-  //           </strong>
-
-  //           <nav>
-  //             <span>Beranda</span>
-  //             <span>Produk</span>
-  //             <span>Kontak</span>
-  //           </nav>
-  //         </div>
-  //       );
-
-  //     case 'hero':
-  //       return (
-  //         <div
-  //           key={sectionId}
-  //           className={styles.heroPreview}
-  //           data-hero-preset={presetId}
-  //           data-section-preset={presetId}
-  //           data-template={activeTemplate.id}
-  //         >
-  //           <div className={styles.heroContent}>
-  //             <span className={styles.heroLabel}>
-  //               SELAMAT DATANG
-  //             </span>
-
-  //             <h1>{content.hero.title}</h1>
-
-  //             <p>{content.hero.description}</p>
-
-  //             <button style={{ background: themeColor }}>
-  //               <MessageCircle size={15} />
-  //               {content.hero.buttonText}
-  //             </button>
-  //           </div>
-
-  //           <div className={styles.heroArtwork}>
-  //             <div className={styles.artworkCircle}>
-  //               <Store size={48} />
-  //             </div>
-
-  //             <span>Foto usaha Anda</span>
-  //           </div>
-  //         </div>
-  //       );
-
-  //     case 'about':
-  //       return (
-  //         <div
-  //           key={sectionId}
-  //           className={styles.aboutPreview}
-  //           data-section-preset={presetId}
-  //         >
-  //           <span className={styles.previewEyebrow}>
-  //             TENTANG KAMI
-  //           </span>
-
-  //           <h2>{content.about.title}</h2>
-  //           <p>{content.about.description}</p>
-  //         </div>
-  //       );
-
-  //     case 'categories':
-  //       return (
-  //         <div
-  //           key={sectionId}
-  //           className={styles.galleryPreview}
-  //           data-section-preset={presetId}
-  //         >
-  //           <span className={styles.previewEyebrow}>
-  //             KATEGORI PRODUK
-  //           </span>
-
-  //           <h2>{content.categories.title}</h2>
-
-  //           <div className={styles.categoryPreviewList}>
-  //             {content.categories.items.map((category) => (
-  //               <span
-  //                 key={category.id}
-  //                 style={{
-  //                   background: `${themeColor}18`,
-  //                   color: themeColor,
-  //                 }}
-  //               >
-  //                 {category.name}
-  //               </span>
-  //             ))}
-  //           </div>
-  //         </div>
-  //       );
-
-  //     case 'products':
-  //       return (
-  //         <div
-  //           key={sectionId}
-  //           className={styles.productsPreview}
-  //           data-section-preset={presetId}
-  //         >
-  //           <div className={styles.previewSectionHeading}>
-  //             <div>
-  //               <span className={styles.previewEyebrow}>
-  //                 KOLEKSI KAMI
-  //               </span>
-
-  //               <h2>{content.products.title}</h2>
-  //             </div>
-
-  //             <span>
-  //               Lihat semua <ChevronRight size={13} />
-  //             </span>
-  //           </div>
-
-  //           {content.products.description && (
-  //             <p>{content.products.description}</p>
-  //           )}
-
-  //           <div className={styles.productGrid}>
-  //             {content.products.items
-  //               .filter((product) => product.isActive !== false)
-  //               .map((product, index) => (
-  //                 <div
-  //                   className={styles.productCard}
-  //                   key={product.id}
-  //                 >
-  //                   <div
-  //                     className={styles.productImage}
-  //                     style={{
-  //                       background: [
-  //                         '#e9d5bd',
-  //                         '#d9e5d6',
-  //                         '#ead8dc',
-  //                       ][index % 3],
-  //                     }}
-  //                   >
-  //                     <ShoppingBag size={28} />
-  //                   </div>
-
-  //                   <strong>{product.name}</strong>
-  //                   <span>{currency(product.price)}</span>
-  //                 </div>
-  //               ))}
-  //           </div>
-  //         </div>
-  //       );
-
-  //     case 'gallery':
-  //       return (
-  //         <div
-  //           key={sectionId}
-  //           className={styles.galleryPreview}
-  //           data-section-preset={presetId}
-  //         >
-  //           <span className={styles.previewEyebrow}>
-  //             GALERI
-  //           </span>
-
-  //           <h2>{content.gallery.title}</h2>
-  //           <p>{content.gallery.description}</p>
-
-  //           <div className={styles.galleryGrid}>
-  //             <div><ImageIcon size={23} /></div>
-  //             <div><ImageIcon size={23} /></div>
-  //             <div><ImageIcon size={23} /></div>
-  //           </div>
-  //         </div>
-  //       );
-
-  //     case 'testimonials':
-  //       return (
-  //         <div
-  //           key={sectionId}
-  //           className={styles.aboutPreview}
-  //           data-section-preset={presetId}
-  //         >
-  //           <span className={styles.previewEyebrow}>
-  //             TESTIMONI
-  //           </span>
-
-  //           <h2>{content.testimonials.title}</h2>
-
-  //           {content.testimonials.items.map((item) => (
-  //             <div key={item.id}>
-  //               <p>“{item.message}”</p>
-  //               <strong>{item.name}</strong>
-
-  //               <div
-  //                 style={{
-  //                   color: themeColor,
-  //                   marginTop: 5,
-  //                 }}
-  //               >
-  //                 {'★'.repeat(
-  //                   Math.min(5, Math.max(0, Number(item.rating) || 5))
-  //                 )}
-  //               </div>
-  //             </div>
-  //           ))}
-  //         </div>
-  //       );
-
-  //     case 'location':
-  //       return (
-  //         <div
-  //           key={sectionId}
-  //           className={styles.locationPreview}
-  //           data-section-preset={presetId}
-  //         >
-  //           <MapPin size={23} />
-
-  //           <div>
-  //             <strong>{content.location.title}</strong>
-  //             <span>{content.location.address}</span>
-
-  //             {content.location.description && (
-  //               <span>{content.location.description}</span>
-  //             )}
-  //           </div>
-  //         </div>
-  //       );
-
-  //     case 'contact':
-  //       return (
-  //         <div
-  //           key={sectionId}
-  //           className={styles.contactPreview}
-  //           data-section-preset={presetId}
-  //           style={{ background: themeColor }}
-  //         >
-  //           <h2>{content.contact.title}</h2>
-  //           <p>{content.contact.description}</p>
-
-  //           <button>
-  //             <MessageCircle size={15} />
-  //             {content.contact.buttonText}
-  //           </button>
-  //         </div>
-  //       );
-
-  //     case 'footer':
-  //       return (
-  //         <footer
-  //           key={sectionId}
-  //           className={styles.siteFooter}
-  //           data-section-preset={presetId}
-  //         >
-  //           <strong>
-  //             {business.name || 'Nama Usaha Anda'}
-  //           </strong>
-
-  //           <span>{content.footer.description}</span>
-
-  //           <span>
-  //             {content.footer.copyright ||
-  //               `© ${new Date().getFullYear()} ${
-  //                 business.name || 'Nama Usaha Anda'
-  //               }`}
-  //           </span>
-  //         </footer>
-  //       );
-
-  //     default:
-  //       return null;
-  //   }
-  // };
-
-  // ========================================
   // RIGHT PANEL SETTINGS
   // ========================================
 
@@ -821,7 +854,9 @@ export default function WebsiteEditorPage() {
             <EditorField
               label="Judul Hero"
               value={content.hero.title}
-              onChange={(value) => updateContent('hero', 'title', value)}
+              onChange={(value) =>
+                updateContent('hero', 'title', value)
+              }
               placeholder="Judul utama website"
             />
 
@@ -852,7 +887,9 @@ export default function WebsiteEditorPage() {
             <EditorField
               label="Judul"
               value={content.about.title}
-              onChange={(value) => updateContent('about', 'title', value)}
+              onChange={(value) =>
+                updateContent('about', 'title', value)
+              }
               placeholder="Tentang Kami"
             />
 
@@ -889,50 +926,28 @@ export default function WebsiteEditorPage() {
             />
 
             <div className={styles.propertyGroup}>
-              <strong>Daftar Produk</strong>
-
-              {content.products.items.map((product) => (
-                <div
-                  key={product.id}
-                  className={styles.propertyGroup}
-                >
-                  <EditorField
-                    label="Nama Produk"
-                    value={product.name}
-                    onChange={(value) =>
-                      updateItem('products', product.id, { name: value })
-                    }
-                  />
-
-                  <EditorField
-                    label="Harga Produk (Rp)"
-                    type="number"
-                    min="0"
-                    value={product.price}
-                    onChange={(value) =>
-                      updateItem('products', product.id, {
-                        price: Math.max(0, Number(value) || 0),
-                      })
-                    }
-                  />
-
-                  <EditorField
-                    label="Deskripsi Produk"
-                    value={product.description}
-                    onChange={(value) =>
-                      updateItem('products', product.id, {
-                        description: value,
-                      })
-                    }
-                    multiline
-                  />
-                </div>
-              ))}
-
-              <span className={styles.helperText}>
-                Pengelolaan produk lengkap dan upload foto akan
-                dihubungkan pada tahap berikutnya.
-              </span>
+               <a
+        href="/dashboard/produk"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          width: '100%',
+          padding: '11px 14px',
+          marginTop: 12,
+          borderRadius: 9,
+          background: '#2879c7',
+          color: '#ffffff',
+          fontSize: 13,
+          fontWeight: 600,
+          textDecoration: 'none',
+          transition: 'background .2s',
+        }}
+      >
+        <Plus size={16} />
+        Tambah Produk
+      </a>
             </div>
           </>
         );
@@ -987,8 +1002,7 @@ export default function WebsiteEditorPage() {
               <ImageIcon size={16} />
 
               <span>
-                Upload foto galeri akan dibuat pada tahap
-                pengelolaan media.
+                Upload foto galeri akan dibuat melalui pengelolaan media.
               </span>
             </div>
           </>
@@ -1014,7 +1028,9 @@ export default function WebsiteEditorPage() {
                   label="Nama Pelanggan"
                   value={item.name}
                   onChange={(value) =>
-                    updateItem('testimonials', item.id, { name: value })
+                    updateItem('testimonials', item.id, {
+                      name: value,
+                    })
                   }
                 />
 
@@ -1175,9 +1191,7 @@ export default function WebsiteEditorPage() {
 
   return (
     <main className={styles.editor}>
-      {/* ================================== */}
       {/* TOPBAR */}
-      {/* ================================== */}
 
       <header className={styles.topbar}>
         <div className={styles.topbarLeft}>
@@ -1196,15 +1210,10 @@ export default function WebsiteEditorPage() {
 
             <div>
               <strong>Website Builder</strong>
-
-              <span>
-                {business.name || 'Nama Usaha Anda'}
-              </span>
+              <span>{business.name || 'Nama Usaha Anda'}</span>
             </div>
           </div>
         </div>
-
-        {/* SAVE STATUS */}
 
         <div className={styles.saveStatus}>
           <span className={styles.statusDot} />
@@ -1218,14 +1227,10 @@ export default function WebsiteEditorPage() {
                 : 'Memuat draft...'}
         </div>
 
-        {/* TOPBAR ACTIONS */}
-
         <div className={styles.topbarActions}>
           <button
             className={styles.iconButton}
-            onClick={() =>
-              setShowLeftPanel((value) => !value)
-            }
+            onClick={() => setShowLeftPanel((value) => !value)}
             aria-label="Tampilkan atau sembunyikan panel kiri"
           >
             <PanelLeftClose size={18} />
@@ -1234,9 +1239,7 @@ export default function WebsiteEditorPage() {
           <div className={styles.deviceSwitch}>
             <button
               className={
-                previewMode === 'desktop'
-                  ? styles.deviceActive
-                  : ''
+                previewMode === 'desktop' ? styles.deviceActive : ''
               }
               onClick={() => setPreviewMode('desktop')}
               aria-label="Preview desktop"
@@ -1246,9 +1249,7 @@ export default function WebsiteEditorPage() {
 
             <button
               className={
-                previewMode === 'tablet'
-                  ? styles.deviceActive
-                  : ''
+                previewMode === 'tablet' ? styles.deviceActive : ''
               }
               onClick={() => setPreviewMode('tablet')}
               aria-label="Preview tablet"
@@ -1258,9 +1259,7 @@ export default function WebsiteEditorPage() {
 
             <button
               className={
-                previewMode === 'mobile'
-                  ? styles.deviceActive
-                  : ''
+                previewMode === 'mobile' ? styles.deviceActive : ''
               }
               onClick={() => setPreviewMode('mobile')}
               aria-label="Preview mobile"
@@ -1271,9 +1270,7 @@ export default function WebsiteEditorPage() {
 
           <button
             className={styles.iconButton}
-            onClick={() =>
-              setShowRightPanel((value) => !value)
-            }
+            onClick={() => setShowRightPanel((value) => !value)}
             aria-label="Tampilkan atau sembunyikan panel kanan"
           >
             <PanelRightClose size={18} />
@@ -1290,8 +1287,6 @@ export default function WebsiteEditorPage() {
             <Eye size={16} />
             Preview
           </button>
-
-          {/* PUBLISH BUTTON */}
 
           <button
             type="button"
@@ -1329,31 +1324,19 @@ export default function WebsiteEditorPage() {
               : 'Terbitkan'}
           </button>
 
-          {/* MOBILE HAMBURGER BUTTON */}
-
           <button
             type="button"
             className={styles.mobileMenuButton}
-            onClick={() =>
-              setMobileMenuOpen((value) => !value)
-            }
-            aria-label={
-              mobileMenuOpen ? 'Tutup menu' : 'Buka menu'
-            }
+            onClick={() => setMobileMenuOpen((value) => !value)}
+            aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? (
-              <X size={21} />
-            ) : (
-              <Menu size={21} />
-            )}
+            {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
       </header>
 
-      {/* ================================== */}
       {/* PUBLISH NOTIFICATION */}
-      {/* ================================== */}
 
       {publishMessage && (
         <div
@@ -1376,9 +1359,7 @@ export default function WebsiteEditorPage() {
         </div>
       )}
 
-      {/* ================================== */}
-      {/* MOBILE HAMBURGER MENU */}
-      {/* ================================== */}
+      {/* MOBILE MENU */}
 
       {mobileMenuOpen && (
         <>
@@ -1449,9 +1430,7 @@ export default function WebsiteEditorPage() {
         </>
       )}
 
-      {/* ================================== */}
       {/* WORKSPACE */}
-      {/* ================================== */}
 
       <div
         className={`${styles.workspace} ${
@@ -1462,18 +1441,13 @@ export default function WebsiteEditorPage() {
               : styles.mobilePreviewOpen
         }`}
       >
-        {/* ================================= */}
         {/* LEFT PANEL */}
-        {/* ================================= */}
 
         {showLeftPanel && (
           <aside className={styles.leftPanel}>
             <div className={styles.panelHeading}>
               <div>
-                <span className={styles.eyebrow}>
-                  EDITOR WEBSITE
-                </span>
-
+                <span className={styles.eyebrow}>EDITOR WEBSITE</span>
                 <h2>Desain Website</h2>
               </div>
             </div>
@@ -1481,9 +1455,7 @@ export default function WebsiteEditorPage() {
             <div className={styles.tabNavigation}>
               <button
                 className={
-                  activeTab === 'sections'
-                    ? styles.tabActive
-                    : ''
+                  activeTab === 'sections' ? styles.tabActive : ''
                 }
                 onClick={() => setActiveTab('sections')}
               >
@@ -1493,9 +1465,7 @@ export default function WebsiteEditorPage() {
 
               <button
                 className={
-                  activeTab === 'templates'
-                    ? styles.tabActive
-                    : ''
+                  activeTab === 'templates' ? styles.tabActive : ''
                 }
                 onClick={() => setActiveTab('templates')}
               >
@@ -1505,9 +1475,7 @@ export default function WebsiteEditorPage() {
 
               <button
                 className={
-                  activeTab === 'themes'
-                    ? styles.tabActive
-                    : ''
+                  activeTab === 'themes' ? styles.tabActive : ''
                 }
                 onClick={() => setActiveTab('themes')}
               >
@@ -1522,9 +1490,7 @@ export default function WebsiteEditorPage() {
               <div className={styles.panelContent}>
                 <div className={styles.sectionIntro}>
                   <strong>Bagian Website</strong>
-                  <span>
-                    Atur bagian yang ingin ditampilkan.
-                  </span>
+                  <span>Atur bagian yang ingin ditampilkan.</span>
                 </div>
 
                 <div className={styles.sectionList}>
@@ -1545,40 +1511,25 @@ export default function WebsiteEditorPage() {
                             ? styles.sectionSelected
                             : ''
                         } ${
-                          isDragging
-                            ? styles.sectionDragging
-                            : ''
+                          isDragging ? styles.sectionDragging : ''
                         } ${
-                          isDragOver
-                            ? styles.sectionDragOver
-                            : ''
+                          isDragOver ? styles.sectionDragOver : ''
                         }`}
                         onDragOver={(event) =>
-                          handleSectionDragOver(
-                            event,
-                            section.id
-                          )
+                          handleSectionDragOver(event, section.id)
                         }
                         onDrop={(event) =>
-                          handleSectionDrop(
-                            event,
-                            section.id
-                          )
+                          handleSectionDrop(event, section.id)
                         }
                       >
                         <button
                           className={styles.sectionSelect}
                           draggable
                           onDragStart={(event) =>
-                            handleSectionDragStart(
-                              event,
-                              section.id
-                            )
+                            handleSectionDragStart(event, section.id)
                           }
                           onDragEnd={handleSectionDragEnd}
-                          onClick={() =>
-                            setActiveSection(section.id)
-                          }
+                          onClick={() => setActiveSection(section.id)}
                           title="Geser untuk mengubah urutan section"
                         >
                           <GripVertical
@@ -1597,16 +1548,10 @@ export default function WebsiteEditorPage() {
                         </button>
 
                         <button
-                          className={`${
-                            styles.visibilityButton
-                          } ${
-                            section.visible
-                              ? styles.isVisible
-                              : ''
+                          className={`${styles.visibilityButton} ${
+                            section.visible ? styles.isVisible : ''
                           }`}
-                          onClick={() =>
-                            toggleSection(section.id)
-                          }
+                          onClick={() => toggleSection(section.id)}
                           disabled={section.required}
                           title={
                             section.required
@@ -1627,8 +1572,8 @@ export default function WebsiteEditorPage() {
                   <GripVertical size={15} />
 
                   <span>
-                    Tekan dan tahan ikon geser untuk mengubah
-                    urutan bagian website.
+                    Tekan dan tahan ikon geser untuk mengubah urutan
+                    bagian website.
                   </span>
                 </div>
 
@@ -1685,9 +1630,7 @@ export default function WebsiteEditorPage() {
                           ? styles.colorSelected
                           : ''
                       }`}
-                      onClick={() =>
-                        handleThemeSelect(theme.id)
-                      }
+                      onClick={() => handleThemeSelect(theme.id)}
                     >
                       <span
                         style={{ background: theme.color }}
@@ -1706,9 +1649,7 @@ export default function WebsiteEditorPage() {
           </aside>
         )}
 
-        {/* ================================= */}
         {/* CENTER PREVIEW */}
-        {/* ================================= */}
 
         <section className={styles.previewArea}>
           <div className={styles.previewToolbar}>
@@ -1753,6 +1694,11 @@ export default function WebsiteEditorPage() {
                     image_url:
                       product.image_url ||
                       product.imageUrl ||
+                      product.image_path ||
+                      product.imagePath ||
+                      product.photo_url ||
+                      product.photo_path ||
+                      product.photo ||
                       product.image ||
                       '',
                   }))}
@@ -1763,19 +1709,13 @@ export default function WebsiteEditorPage() {
           </div>
         </section>
 
-
-        {/* ================================= */}
         {/* RIGHT PANEL */}
-        {/* ================================= */}
 
         {showRightPanel && (
           <aside className={styles.rightPanel}>
             <div className={styles.rightPanelHeading}>
               <div>
-                <span className={styles.eyebrow}>
-                  PENGATURAN
-                </span>
-
+                <span className={styles.eyebrow}>PENGATURAN</span>
                 <h2>Properti Section</h2>
               </div>
 
@@ -1783,6 +1723,8 @@ export default function WebsiteEditorPage() {
             </div>
 
             <div className={styles.propertyContent}>
+              {/* SELECTED SECTION */}
+
               <div className={styles.selectedSectionCard}>
                 <div className={styles.selectedIcon}>
                   <SectionIcon size={20} />
@@ -1790,57 +1732,124 @@ export default function WebsiteEditorPage() {
 
                 <div>
                   <strong>{selectedSection?.name}</strong>
-
-                  <span>
-                    Section yang sedang dipilih
-                  </span>
+                  <span>Section yang sedang dipilih</span>
                 </div>
               </div>
 
-              {renderSectionSettings()}
+              {/* VARIASI DESAIN - DI ATAS */}
 
               {selectedSectionDefinition && (
                 <div className={styles.propertyGroup}>
                   <strong>Variasi Desain</strong>
 
-                  <label className={styles.fieldLabel}>
-                    Pilih preset
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns:
+                        'repeat(2, minmax(0, 1fr))',
+                      gap: 10,
+                      marginTop: 10,
+                    }}
+                  >
+                    {selectedSectionPresets.map((preset) => {
+                      const selected =
+                        selectedSection?.presetId === preset.id;
 
-                    <select
-                      value={selectedSection?.presetId || ''}
-                      onChange={(event) =>
-                        handlePresetSelect(event.target.value)
-                      }
-                    >
-                      {selectedSectionPresets.map((preset) => (
-                        <option
+                      return (
+                        <button
                           key={preset.id}
-                          value={preset.id}
+                          type="button"
+                          onClick={() =>
+                            handlePresetSelect(preset.id)
+                          }
+                          aria-pressed={selected}
+                          style={{
+                            minWidth: 0,
+                            padding: 7,
+                            borderRadius: 10,
+                            border: selected
+                              ? '2px solid #2879c7'
+                              : '1px solid #e1e7e3',
+                            background: selected
+                              ? '#f1f7fd'
+                              : '#fff',
+                            color: '#26342d',
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            transition:
+                              'border-color .2s, background .2s',
+                          }}
                         >
-                          {preset.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                          <PresetThumbnail
+                            sectionId={activeSection}
+                            presetId={preset.id}
+                          />
 
-                  <span className={styles.helperText}>
-                    {selectedSectionPresets.find(
-                      (preset) =>
-                        preset.id === selectedSection?.presetId
-                    )?.description ||
-                      selectedSectionDefinition.description}
-                  </span>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: 4,
+                              marginTop: 8,
+                            }}
+                          >
+                            <strong
+                              style={{
+                                fontSize: 12,
+                                lineHeight: 1.4,
+                              }}
+                            >
+                              {preset.name}
+                            </strong>
+
+                            {selected && (
+                              <Check
+                                size={15}
+                                color="#2879c7"
+                                strokeWidth={3}
+                              />
+                            )}
+                          </div>
+
+                          {preset.description && (
+                            <span
+                              style={{
+                                display: 'block',
+                                fontSize: 10,
+                                color: '#77817b',
+                                marginTop: 4,
+                                lineHeight: 1.4,
+                              }}
+                            >
+                              {preset.description}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
+
+              {/* SECTION CONTENT SETTINGS */}
+
+              <div className={styles.propertyGroup}>
+                <strong>Konten Section</strong>
+
+                {renderSectionSettings()}
+              </div>
+
+              {/* INFORMATION */}
 
               <div className={styles.editorNote}>
                 <Check size={15} />
 
                 <span>
-                  Perubahan langsung terlihat di preview dan
-                  disimpan otomatis sebagai draft website.
-                  Website yang sudah dipublikasikan tidak
-                  berubah sampai proses publikasi dilakukan.
+                  Perubahan langsung terlihat di preview dan disimpan
+                  otomatis sebagai draft website. Website yang sudah
+                  dipublikasikan tidak berubah sampai proses publikasi
+                  dilakukan.
                 </span>
               </div>
             </div>

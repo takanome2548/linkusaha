@@ -2508,3 +2508,149 @@
     transition: none;
   }
 }
+
+/* ==========================================
+   FIX WORKSPACE RESPONSIVE
+   Panel tersembunyi tidak menyisakan kolom kosong
+========================================== */
+
+/* Semua kolom harus boleh mengecil */
+.editor,
+.workspace,
+.leftPanel,
+.rightPanel,
+.previewArea,
+.previewCanvas,
+.websiteFrame {
+  min-width: 0;
+}
+
+/* Dua panel terbuka */
+.workspace:has(> .leftPanel):has(> .rightPanel) {
+  grid-template-columns:
+    270px
+    minmax(0, 1fr)
+    290px;
+}
+
+/* Hanya panel kanan yang terbuka */
+.workspace:not(:has(> .leftPanel)):has(> .rightPanel) {
+  grid-template-columns:
+    minmax(0, 1fr)
+    290px;
+}
+
+/* Hanya panel kiri yang terbuka */
+.workspace:has(> .leftPanel):not(:has(> .rightPanel)) {
+  grid-template-columns:
+    270px
+    minmax(0, 1fr);
+}
+
+/* Kedua panel disembunyikan: preview penuh */
+.workspace:not(:has(> .leftPanel)):not(:has(> .rightPanel)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Preview selalu mengambil seluruh kolom yang tersedia */
+.previewArea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+}
+
+/* Canvas mengikuti ukuran preview */
+.previewCanvas {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Frame website mengikuti lebar canvas */
+.websiteFrame {
+  width: 100%;
+  max-width: 1100px;
+  min-width: 0;
+  flex-shrink: 1;
+  margin-inline: auto;
+}
+
+/* Mode tablet */
+.websiteFrame.tabletFrame {
+  width: 768px;
+  max-width: 100%;
+}
+
+/* Mode mobile */
+.websiteFrame.mobileFrame {
+  width: 375px;
+  max-width: 100%;
+}
+
+/* Transisi ketika panel dibuka atau ditutup */
+.workspace {
+  transition: grid-template-columns 0.25s ease;
+}
+
+.previewArea,
+.previewCanvas {
+  transition: width 0.25s ease;
+}
+
+/* Tablet dan layar menengah */
+@media (min-width: 601px) and (max-width: 850px) {
+  .workspace:has(> .leftPanel) {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .workspace:not(:has(> .leftPanel)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace .rightPanel {
+    display: none;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .workspace,
+  .workspace:has(> .leftPanel),
+  .workspace:has(> .rightPanel),
+  .workspace:has(> .leftPanel):has(> .rightPanel),
+  .workspace:not(:has(> .leftPanel)),
+  .workspace:not(:has(> .rightPanel)) {
+    display: flex;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace .previewArea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .previewCanvas {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  .websiteFrame,
+  .websiteFrame.tabletFrame,
+  .websiteFrame.mobileFrame {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace,
+  .previewArea,
+  .previewCanvas {
+    transition: none;
+  }
+}

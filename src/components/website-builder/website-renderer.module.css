@@ -2368,3 +2368,409 @@
     font-size: 12px;
   }
 }
+
+
+/* =====================================================
+   LINKUSA — HERO FULL IMAGE FINAL FIX
+===================================================== */
+
+.hero[data-hero-preset='hero-full'],
+.hero[data-hero-preset='full-image'] {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 520px;
+
+  padding: 80px 8%;
+
+  overflow: hidden;
+
+  background: #17211d;
+  color: #ffffff;
+
+  text-align: center;
+}
+
+/* IMAGE CONTAINER */
+.hero[data-hero-preset='hero-full'] .heroVisual,
+.hero[data-hero-preset='full-image'] .heroVisual {
+  position: absolute;
+  inset: 0;
+
+  z-index: 0;
+
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  max-height: none;
+
+  margin: 0;
+
+  border-radius: 0;
+  box-shadow: none;
+
+  background: transparent;
+}
+
+/* COVER IMAGE */
+.hero[data-hero-preset='hero-full'] .heroVisual img,
+.hero[data-hero-preset='full-image'] .heroVisual img {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+}
+
+/* PLACEHOLDER JIKA COVER BELUM ADA */
+.hero[data-hero-preset='hero-full'] .heroPlaceholder,
+.hero[data-hero-preset='full-image'] .heroPlaceholder {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+
+  background: #34443b;
+  color: #ffffff;
+}
+
+/* DARK OVERLAY */
+.hero[data-hero-preset='hero-full'] .heroVisual::after,
+.hero[data-hero-preset='full-image'] .heroVisual::after {
+  content: '';
+
+  position: absolute;
+  inset: 0;
+
+  z-index: 1;
+
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.42) 55%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+
+  pointer-events: none;
+}
+
+/* CONTENT DI ATAS GAMBAR */
+.hero[data-hero-preset='hero-full'] .heroContent,
+.hero[data-hero-preset='full-image'] .heroContent {
+  position: relative;
+
+  z-index: 2;
+
+  width: 100%;
+  max-width: 780px;
+
+  margin: 0 auto;
+
+  text-align: center;
+}
+
+/* TEXT */
+.hero[data-hero-preset='hero-full'] .heroContent h1,
+.hero[data-hero-preset='full-image'] .heroContent h1 {
+  color: #ffffff;
+}
+
+.hero[data-hero-preset='hero-full'] .heroContent > p,
+.hero[data-hero-preset='full-image'] .heroContent > p {
+  max-width: 650px;
+
+  margin-left: auto;
+  margin-right: auto;
+
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.hero[data-hero-preset='hero-full'] .eyebrow,
+.hero[data-hero-preset='full-image'] .eyebrow {
+  color: #ffffff;
+}
+
+.hero[data-hero-preset='hero-full'] .heroTrust,
+.hero[data-hero-preset='full-image'] .heroTrust {
+  justify-content: center;
+  color: #ffffff;
+}
+
+.hero[data-hero-preset='hero-full'] .trustIcon,
+.hero[data-hero-preset='full-image'] .trustIcon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+/* TABLET */
+@container storefront (min-width: 641px) and (max-width: 900px) {
+  .hero[data-hero-preset='hero-full'],
+  .hero[data-hero-preset='full-image'] {
+    min-height: 460px;
+    padding: 65px 6%;
+  }
+}
+
+/* MOBILE */
+@container storefront (max-width: 640px) {
+  .hero[data-hero-preset='hero-full'],
+  .hero[data-hero-preset='full-image'] {
+    min-height: 440px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 55px 22px;
+  }
+
+  .hero[data-hero-preset='hero-full'] .heroVisual,
+  .hero[data-hero-preset='full-image'] .heroVisual {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+  }
+
+  .hero[data-hero-preset='hero-full'] .heroVisual img,
+  .hero[data-hero-preset='full-image'] .heroVisual img {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+  }
+}
+
+/* =====================================================
+   LINKUSAHA — PRODUCT IMAGE IMPROVEMENT
+===================================================== */
+
+/* Area gambar produk */
+.productImage {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+
+  overflow: hidden;
+
+  display: grid;
+  place-items: center;
+
+  background: #f1f4f1;
+}
+
+/* Gambar produk */
+.productImage img {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  transition: transform 0.35s ease;
+}
+
+/* Efek hover */
+.productCard:hover .productImage img {
+  transform: scale(1.04);
+}
+
+/* Kartu tanpa gambar */
+.productImage > svg {
+  width: 38px;
+  height: 38px;
+
+  color: var(--website-primary);
+  opacity: 0.65;
+}
+
+/* Label produk tidak tersedia */
+.productImage .unavailable {
+  z-index: 2;
+}
+
+/* Preset editorial */
+.products [data-product-preset='editorial-grid'] .productImage {
+  border-radius: 0;
+  aspect-ratio: 5 / 4;
+}
+
+/* Preset minimal */
+.products [data-product-preset='minimal-grid'] .productImage {
+  aspect-ratio: 1 / 1;
+}
+
+/* Preset rounded */
+.products [data-product-preset='grid-rounded'] .productImage {
+  aspect-ratio: 4 / 3;
+}
+
+/* Preset compact */
+.products [data-product-preset='compact-grid'] .productImage {
+  aspect-ratio: 1 / 1;
+}
+
+/* Preset masonry */
+.products [data-product-preset='masonry'] .productImage {
+  aspect-ratio: 4 / 5;
+}
+
+/* Mobile */
+@container storefront (max-width: 640px) {
+  .products [data-product-preset='editorial-grid'] .productImage {
+    aspect-ratio: 1 / 1;
+  }
+
+  .products [data-product-preset='masonry'] .productImage {
+    aspect-ratio: 4 / 5;
+  }
+
+  .products [data-product-preset='compact-grid'] .productImage {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+/* Mobile sangat kecil */
+@container storefront (max-width: 380px) {
+  .productImage,
+  .products [data-product-preset='minimal-grid'] .productImage,
+  .products [data-product-preset='compact-grid'] .productImage {
+    aspect-ratio: 16 / 10;
+  }
+}
+/* HERO FULL IMAGE - CENTER TEXT */
+
+.hero[data-hero-preset='full-image'] .heroContent {
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero[data-hero-preset='full-image'] .heroContent h1,
+.hero[data-hero-preset='full-image'] .heroContent p,
+.hero[data-hero-preset='full-image'] .heroContent .eyebrow {
+  width: 100%;
+  text-align: center;
+}
+
+.hero[data-hero-preset='full-image'] .heroContent p {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero[data-hero-preset='full-image'] .heroTrust {
+  justify-content: center;
+  text-align: center;
+}
+
+/* HERO FULL IMAGE - DESKTOP TRUE CENTER */
+
+@media (min-width: 1025px) {
+  .hero[data-hero-preset='full-image'] {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    place-items: center !important;
+  }
+
+  .hero[data-hero-preset='full-image'] .heroContent {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+
+    width: 100% !important;
+    max-width: 780px !important;
+    margin: 0 auto !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  .hero[data-hero-preset='full-image'] .heroContent h1,
+  .hero[data-hero-preset='full-image'] .heroContent p,
+  .hero[data-hero-preset='full-image'] .heroContent .eyebrow {
+    width: 100%;
+    text-align: center !important;
+  }
+
+  .hero[data-hero-preset='full-image'] .heroTrust {
+    justify-content: center !important;
+  }
+}
+/* HERO FULL IMAGE - COMPACT TYPOGRAPHY */
+
+.hero[data-hero-preset='full-image'] .heroContent .eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+}
+
+.hero[data-hero-preset='full-image'] .heroContent h1 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  max-width: 620px;
+  margin: 0 auto 14px;
+}
+
+.hero[data-hero-preset='full-image'] .heroContent p {
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 520px;
+  margin: 0 auto 20px;
+}
+
+.hero[data-hero-preset='full-image'] .heroContent .primaryButton {
+  font-size: 12px;
+  padding: 11px 22px;
+}
+
+.hero[data-hero-preset='full-image'] .heroContent .heroTrust {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .hero[data-hero-preset='full-image'] .heroContent h1 {
+    font-size: clamp(24px, 3.2vw, 32px);
+  }
+}
+
+/* HP */
+@media (max-width: 640px) {
+  .hero[data-hero-preset='full-image'] .heroContent h1 {
+    font-size: 25px;
+    line-height: 1.25;
+  }
+
+  .hero[data-hero-preset='full-image'] .heroContent p {
+    font-size: 13px;
+  }
+}

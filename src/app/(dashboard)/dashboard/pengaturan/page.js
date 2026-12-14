@@ -8,14 +8,6 @@ import {
 
 export const metadata = { title: 'Pengaturan usaha' };
 
-const themes = [
-  { id: 'ocean-blue', name: 'Ocean Blue', color: '#2879c7' },
-  { id: 'fresh-green', name: 'Fresh Green', color: '#16845b' },
-  { id: 'warm-orange', name: 'Warm Orange', color: '#e78b35' },
-  { id: 'soft-purple', name: 'Soft Purple', color: '#8766c5' },
-  { id: 'rose', name: 'Rose', color: '#d65d83' },
-];
-
 export default async function SettingsPage({ searchParams }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -45,10 +37,10 @@ export default async function SettingsPage({ searchParams }) {
       <div className="dashboard-welcome">
         <div>
           <div className="eyebrow">PENGATURAN USAHA</div>
-          <h1>Atur website usahamu</h1>
+          <h1>Atur informasi usahamu</h1>
           <p>
-            Perbarui informasi, tampilan, dan cara pelanggan memesan
-            produk dari website kamu.
+            Kelola informasi, lokasi, kontak, dan cara pelanggan
+            memesan produk dari website kamu.
           </p>
         </div>
       </div>
@@ -124,7 +116,9 @@ export default async function SettingsPage({ searchParams }) {
             </div>
 
             <div className="field">
-              <label htmlFor="business-whatsapp">Nomor WhatsApp *</label>
+              <label htmlFor="business-whatsapp">
+                Nomor WhatsApp *
+              </label>
               <input
                 id="business-whatsapp"
                 name="whatsapp_number"
@@ -139,7 +133,9 @@ export default async function SettingsPage({ searchParams }) {
             </div>
 
             <div className="field settings-field-full">
-              <label htmlFor="business-description">Deskripsi usaha</label>
+              <label htmlFor="business-description">
+                Deskripsi usaha
+              </label>
               <textarea
                 id="business-description"
                 name="description"
@@ -150,15 +146,20 @@ export default async function SettingsPage({ searchParams }) {
             </div>
           </div>
 
+          {/* LOKASI DAN KONTAK */}
           <div className="settings-subsection">
             <div className="settings-subsection-heading">
               <h3>Lokasi dan kontak</h3>
-              <p>Permudah pelanggan menemukan dan menghubungi usahamu.</p>
+              <p>
+                Permudah pelanggan menemukan dan menghubungi usahamu.
+              </p>
             </div>
 
             <div className="settings-form-grid">
               <div className="field settings-field-full">
-                <label htmlFor="business-address">Alamat usaha</label>
+                <label htmlFor="business-address">
+                  Alamat usaha
+                </label>
                 <input
                   id="business-address"
                   name="address"
@@ -168,7 +169,9 @@ export default async function SettingsPage({ searchParams }) {
               </div>
 
               <div className="field">
-                <label htmlFor="business-maps">Link Google Maps</label>
+                <label htmlFor="business-maps">
+                  Link Google Maps
+                </label>
                 <input
                   id="business-maps"
                   name="google_maps_url"
@@ -179,72 +182,23 @@ export default async function SettingsPage({ searchParams }) {
               </div>
 
               <div className="field">
-                <label htmlFor="business-hours">Jam operasional</label>
+                <label htmlFor="business-hours">
+                  Jam operasional
+                </label>
                 <input
                   id="business-hours"
                   name="opening_hours"
-                  defaultValue={business.opening_hours?.display || ''}
+                  defaultValue={
+                    business.opening_hours?.display || ''
+                  }
                   placeholder="Senin–Sabtu, 09.00–17.00"
                 />
               </div>
 
-              <div className="field">
-                <label htmlFor="business-instagram">Instagram</label>
-                <input
-                  id="business-instagram"
-                  name="instagram_url"
-                  type="url"
-                  defaultValue={business.instagram_url || ''}
-                  placeholder="https://instagram.com/..."
-                />
-              </div>
-
-              <div className="field">
-                <label htmlFor="business-facebook">Facebook</label>
-                <input
-                  id="business-facebook"
-                  name="facebook_url"
-                  type="url"
-                  defaultValue={business.facebook_url || ''}
-                  placeholder="https://facebook.com/..."
-                />
-              </div>
-              
-              <div className="field">
-  <label htmlFor="business-tiktok">TikTok</label>
-  <input
-    id="business-tiktok"
-    name="tiktok_url"
-    type="url"
-    defaultValue={business.tiktok_url || ''}
-    placeholder="https://tiktok.com/@username"
-  />
-</div>
-
-<div className="field">
-  <label htmlFor="business-shopee">Toko Shopee</label>
-  <input
-    id="business-shopee"
-    name="shopee_url"
-    type="url"
-    defaultValue={business.shopee_url || ''}
-    placeholder="https://shopee.co.id/..."
-  />
-</div>
-
-<div className="field">
-  <label htmlFor="business-tokopedia">Toko Tokopedia</label>
-  <input
-    id="business-tokopedia"
-    name="tokopedia_url"
-    type="url"
-    defaultValue={business.tokopedia_url || ''}
-    placeholder="https://www.tokopedia.com/..."
-  />
-</div>
-
               <div className="field settings-field-full">
-                <label htmlFor="business-contact">Kontak tambahan</label>
+                <label htmlFor="business-contact">
+                  Kontak tambahan
+                </label>
                 <input
                   id="business-contact"
                   name="additional_contact"
@@ -255,17 +209,98 @@ export default async function SettingsPage({ searchParams }) {
             </div>
           </div>
 
+          {/* MEDIA SOSIAL DAN MARKETPLACE */}
           <div className="settings-subsection">
             <div className="settings-subsection-heading">
-              <h3>Logo dan foto sampul</h3>
+              <h3>Media sosial dan marketplace</h3>
               <p>
-                Gunakan gambar yang membantu pelanggan mengenali usahamu.
+                Hubungkan akun media sosial dan toko online usahamu.
               </p>
             </div>
 
             <div className="settings-form-grid">
               <div className="field">
-                <label htmlFor="business-logo">Ganti logo usaha</label>
+                <label htmlFor="business-instagram">
+                  Instagram
+                </label>
+                <input
+                  id="business-instagram"
+                  name="instagram_url"
+                  type="url"
+                  defaultValue={business.instagram_url || ''}
+                  placeholder="https://instagram.com/..."
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="business-facebook">
+                  Facebook
+                </label>
+                <input
+                  id="business-facebook"
+                  name="facebook_url"
+                  type="url"
+                  defaultValue={business.facebook_url || ''}
+                  placeholder="https://facebook.com/..."
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="business-tiktok">
+                  TikTok
+                </label>
+                <input
+                  id="business-tiktok"
+                  name="tiktok_url"
+                  type="url"
+                  defaultValue={business.tiktok_url || ''}
+                  placeholder="https://tiktok.com/@username"
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="business-shopee">
+                  Toko Shopee
+                </label>
+                <input
+                  id="business-shopee"
+                  name="shopee_url"
+                  type="url"
+                  defaultValue={business.shopee_url || ''}
+                  placeholder="https://shopee.co.id/..."
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="business-tokopedia">
+                  Toko Tokopedia
+                </label>
+                <input
+                  id="business-tokopedia"
+                  name="tokopedia_url"
+                  type="url"
+                  defaultValue={business.tokopedia_url || ''}
+                  placeholder="https://www.tokopedia.com/..."
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* IDENTITAS VISUAL USAHA */}
+          <div className="settings-subsection">
+            <div className="settings-subsection-heading">
+              <h3>Logo dan foto sampul</h3>
+              <p>
+                Gunakan gambar yang membantu pelanggan mengenali usahamu.
+                Gambar ini juga dapat digunakan di Website Builder.
+              </p>
+            </div>
+
+            <div className="settings-form-grid">
+              <div className="field">
+                <label htmlFor="business-logo">
+                  Ganti logo usaha
+                </label>
                 <input
                   id="business-logo"
                   name="logo"
@@ -278,7 +313,9 @@ export default async function SettingsPage({ searchParams }) {
               </div>
 
               <div className="field">
-                <label htmlFor="business-cover">Ganti foto sampul</label>
+                <label htmlFor="business-cover">
+                  Ganti foto sampul
+                </label>
                 <input
                   id="business-cover"
                   name="cover"
@@ -292,36 +329,7 @@ export default async function SettingsPage({ searchParams }) {
             </div>
           </div>
 
-          <div className="settings-subsection">
-            <div className="settings-subsection-heading">
-              <h3>Warna website</h3>
-              <p>Pilih warna utama yang mencerminkan karakter usahamu.</p>
-            </div>
-
-            <div className="settings-theme-grid">
-              {themes.map((theme) => (
-                <label
-                  key={theme.id}
-                  className="settings-theme-option"
-                >
-                  <input
-                    type="radio"
-                    name="theme"
-                    value={theme.id}
-                    defaultChecked={business.theme === theme.id}
-                  />
-                  <span
-                    className="settings-theme-swatch"
-                    style={{ background: theme.color }}
-                  />
-                  <span className="settings-theme-name">
-                    {theme.name}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
+          {/* SIMPAN INFORMASI */}
           <div className="settings-form-footer">
             <p>
               Perubahan informasi akan digunakan pada website usahamu.
@@ -339,7 +347,9 @@ export default async function SettingsPage({ searchParams }) {
           <div className="settings-section-icon orange">🛒</div>
           <div>
             <h2>Sistem keranjang</h2>
-            <p>Atur bagaimana pelanggan memesan produk.</p>
+            <p>
+              Atur bagaimana pelanggan memesan produk.
+            </p>
           </div>
         </div>
 
@@ -354,7 +364,10 @@ export default async function SettingsPage({ searchParams }) {
           </div>
         </div>
 
-        <form action={saveBusinessSettings} className="settings-cart-form">
+        <form
+          action={saveBusinessSettings}
+          className="settings-cart-form"
+        >
           <label className="settings-cart-toggle">
             <input
               type="checkbox"

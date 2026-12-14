@@ -21,16 +21,108 @@ import {
 } from '@/lib/website-builder/content-config';
 
 const SAVE_DELAY = 1000;
+const STORAGE_BUCKET = 'business-assets';
 
-function createInitialContent(business) {
+// ==========================================
+// STORAGE IMAGE HELPERS
+// ==========================================
+
+function isHttpUrl(value) {
+  return (
+    typeof value === 'string' &&
+    /^https?:\/\//i.test(value.trim())
+  );
+}
+
+function getStoragePublicUrl(supabase, path) {
+  if (!path || typeof path !== 'string') return '';
+
+  const cleanPath = path.trim();
+
+  if (!cleanPath) return '';
+
+  // URL yang sudah lengkap tidak perlu diproses lagi.
+  if (isHttpUrl(cleanPath)) {
+    return cleanPath;
+  }
+
+  // Hilangkan prefix bucket jika tersimpan bersama path.
+  let storagePath = cleanPath.replace(/^\/+/, '');
+
+  if (storagePath.startsWith(`${STORAGE_BUCKET}/`)) {
+    storagePath = storagePath.slice(
+      STORAGE_BUCKET.length + 1
+    );
+  }
+
+  // Jika path berupa URL storage publik Supabase,
+  // gunakan URL tersebut secara langsung.
+  if (
+    storagePath.includes('/storage/v1/object/public/')
+  ) {
+    return cleanPath;
+  }
+
+  const { data } = supabase.storage
+    .from(STORAGE_BUCKET)
+    .getPublicUrl(storagePath);
+
+  return data?.publicUrl || '';
+}
+
+function resolveBusinessImages(supabase, business) {
+  if (!business) return null;
+
+  return {
+    ...business,
+    logo_url: getStoragePublicUrl(
+      supabase,
+      business.logo_path
+    ),
+    cover_url: getStoragePublicUrl(
+      supabase,
+      business.cover_path
+    ),
+  };
+}
+
+function resolveContentImage(supabase, value, fallback) {
+  if (isHttpUrl(value)) {
+    return value.trim();
+  }
+
+  if (value) {
+    const resolved = getStoragePublicUrl(supabase, value);
+
+    if (resolved) return resolved;
+  }
+
+  return fallback || '';
+}
+
+// ==========================================
+// INITIAL CONTENT
+// ==========================================
+
+function createInitialContent(business, supabase) {
   const content = createDefaultContentConfig();
+
+  const logoUrl = getStoragePublicUrl(
+    supabase,
+    business.logo_path
+  );
+
+  const coverUrl = getStoragePublicUrl(
+    supabase,
+    business.cover_path
+  );
 
   content.business = {
     ...content.business,
     name: business.name || content.business.name,
     description: business.description || '',
-    logo: business.logo_path || null,
-    cover: business.cover_path || null,
+    logo: logoUrl,
+    cover: coverUrl,
     whatsapp: business.whatsapp_number || '',
     address: business.address || '',
     googleMapsUrl: business.google_maps_url || '',
@@ -52,6 +144,93 @@ function createInitialContent(business) {
 
   return content;
 }
+
+// ==========================================
+// HYDRATE EXISTING DRAFT
+// ==========================================
+
+function hydrateDraftContent(rawContent, business, supabase) {
+  const content = {
+    ...rawContent,
+    business: {
+      ...(rawContent?.business || {}),
+    },
+    sections: {
+      ...(rawContent?.sections || {}),
+    },
+  };
+
+  const databaseLogo = getStoragePublicUrl(
+    supabase,
+    business.logo_path
+  );
+
+  const databaseCover = getStoragePublicUrl(
+    supabase,
+    business.cover_path
+  );
+
+  const currentLogo = content.business.logo;
+  const currentCover = content.business.cover;
+
+  content.business.logo = resolveContentImage(
+    supabase,
+    currentLogo,
+    databaseLogo
+  );
+
+  content.business.cover = resolveContentImage(
+    supabase,
+    currentCover,
+    databaseCover
+  );
+
+  // Data bisnis database menjadi fallback
+  // jika field draft sebelumnya masih kosong.
+  content.business.name =
+    content.business.name || business.name || '';
+
+  content.business.description =
+    content.business.description ||
+    business.description ||
+    '';
+
+  content.business.whatsapp =
+    content.business.whatsapp ||
+    business.whatsapp_number ||
+    '';
+
+  content.business.address =
+    content.business.address ||
+    business.address ||
+    '';
+
+  content.business.googleMapsUrl =
+    content.business.googleMapsUrl ||
+    business.google_maps_url ||
+    '';
+
+  content.business.instagramUrl =
+    content.business.instagramUrl ||
+    business.instagram_url ||
+    '';
+
+  content.business.facebookUrl =
+    content.business.facebookUrl ||
+    business.facebook_url ||
+    '';
+
+  content.business.tiktokUrl =
+    content.business.tiktokUrl ||
+    business.tiktok_url ||
+    '';
+
+  return content;
+}
+
+// ==========================================
+// DRAFT PAYLOAD
+// ==========================================
 
 function createDraftPayload(design, content) {
   return {
@@ -85,6 +264,10 @@ function parseDraftConfig(rawConfig) {
   };
 }
 
+// ==========================================
+// MAIN HOOK
+// ==========================================
+
 export function useWebsiteDraft() {
   const [designConfig, setDesignConfig] = useState(() =>
     createDefaultDesignConfig()
@@ -95,6 +278,8 @@ export function useWebsiteDraft() {
   );
 
   const [businessId, setBusinessId] = useState(null);
+
+  const [businessRecord, setBusinessRecord] = useState(null);
 
   const [saveStatus, setSaveStatus] = useState('loading');
 
@@ -176,7 +361,17 @@ export function useWebsiteDraft() {
 
         if (cancelled) return;
 
+        const enrichedBusiness = resolveBusinessImages(
+          supabase,
+          business
+        );
+
         setBusinessId(business.id);
+        setBusinessRecord(enrichedBusiness);
+
+        // ======================================
+        // LOAD EXISTING DRAFT
+        // ======================================
 
         const {
           data: existingRow,
@@ -197,11 +392,21 @@ export function useWebsiteDraft() {
           );
 
           if (parsed) {
+            const hydratedContent = hydrateDraftContent(
+              parsed.content,
+              business,
+              supabase
+            );
+
             setDesignConfig(parsed.design);
-            setContentConfig(parsed.content);
+            setContentConfig(hydratedContent);
           } else {
             const defaultDesign = createDefaultDesignConfig();
-            const defaultContent = createInitialContent(business);
+
+            const defaultContent = createInitialContent(
+              business,
+              supabase
+            );
 
             setDesignConfig(defaultDesign);
             setContentConfig(defaultContent);
@@ -211,13 +416,20 @@ export function useWebsiteDraft() {
 
           setIsLoaded(true);
           setSaveStatus('saved');
+
           return;
         }
 
+        // ======================================
         // FIRST-TIME CONFIGURATION
+        // ======================================
 
         const defaultDesign = createDefaultDesignConfig();
-        const defaultContent = createInitialContent(business);
+
+        const defaultContent = createInitialContent(
+          business,
+          supabase
+        );
 
         const initialDraft = createDraftPayload(
           defaultDesign,
@@ -257,8 +469,14 @@ export function useWebsiteDraft() {
             );
           }
 
+          const hydratedContent = hydrateDraftContent(
+            retryDraft.content,
+            business,
+            supabase
+          );
+
           setDesignConfig(retryDraft.design);
-          setContentConfig(retryDraft.content);
+          setContentConfig(hydratedContent);
           setPublishedAt(retryRow.published_at || null);
         } else {
           setDesignConfig(defaultDesign);
@@ -370,7 +588,9 @@ export function useWebsiteDraft() {
 
   const publishWebsite = useCallback(async () => {
     if (!businessId) {
-      throw new Error('Bisnis belum siap untuk dipublikasikan.');
+      throw new Error(
+        'Bisnis belum siap untuk dipublikasikan.'
+      );
     }
 
     const payload = createDraftPayload(
@@ -390,14 +610,12 @@ export function useWebsiteDraft() {
     setPublishStatus('publishing');
 
     try {
-      // Batalkan timer autosave yang belum berjalan.
       if (saveTimerRef.current) {
         clearTimeout(saveTimerRef.current);
         saveTimerRef.current = null;
       }
 
-      // Pastikan penyimpanan sebelumnya selesai.
-      const currentRevision = ++revisionRef.current;
+      ++revisionRef.current;
 
       const savePromise = saveQueueRef.current
         .catch(() => {})
@@ -420,7 +638,6 @@ export function useWebsiteDraft() {
         setSaveStatus('saved');
       }
 
-      // Panggil fungsi publikasi di database.
       const { error: publishError } = await supabase.rpc(
         'publish_business_website',
         {
@@ -487,6 +704,8 @@ export function useWebsiteDraft() {
     setContentConfig,
 
     businessId,
+    businessRecord,
+
     isLoaded,
 
     saveStatus,

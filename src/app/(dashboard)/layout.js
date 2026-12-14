@@ -63,11 +63,6 @@ export default async function DashboardLayout({ children }) {
       icon: LayoutDashboard,
     },
     {
-      href: '/dashboard/pratinjau',
-      label: 'Pratinjau',
-      icon: Eye,
-    },
-    {
       href: '/dashboard/desain-website',
       label: 'Desain Website',
       icon: Globe,
