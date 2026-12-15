@@ -6853,3 +6853,191 @@ select {
     transform: rotate(360deg);
   }
 }
+
+/* ========================================
+   HOMEPAGE BANNERS
+   Adaptive Banner Design
+======================================== */
+
+.lu-home-banner-section {
+  width: 100%;
+  padding: 18px 0;
+  box-sizing: border-box;
+}
+
+.lu-home-banner-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+
+.lu-home-banner-item {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: 12px;
+}
+
+.lu-home-banner-item a {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+}
+
+.lu-home-banner-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  object-fit: contain;
+  border-radius: inherit;
+  transition: opacity 0.2s ease;
+}
+
+.lu-home-banner-item a:hover img {
+  opacity: 0.94;
+}
+
+/* ========================================
+   VARIANT: AUTO
+   Homepage default = horizontal
+======================================== */
+
+.lu-home-banner-design-auto {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* ========================================
+   VARIANT: HORIZONTAL
+   Banner memanjang
+======================================== */
+
+.lu-home-banner-design-horizontal {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* ========================================
+   VARIANT: VERTICAL
+   Banner tegak / portrait
+======================================== */
+
+.lu-home-banner-design-vertical {
+  width: 100%;
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ========================================
+   VARIANT: COMPACT
+   Banner berukuran lebih ringkas
+======================================== */
+
+.lu-home-banner-design-compact {
+  width: 100%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ========================================
+   PLACEMENT SPACING
+======================================== */
+
+.lu-home-banner-below_header {
+  padding-top: 14px;
+}
+
+.lu-home-banner-below_hero {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.lu-home-banner-between_features,
+.lu-home-banner-between_showcase,
+.lu-home-banner-between_pricing_faq {
+  padding-top: 26px;
+  padding-bottom: 26px;
+}
+
+.lu-home-banner-above_pricing,
+.lu-home-banner-above_faq {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.lu-home-banner-above_footer {
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+/* ========================================
+   MOBILE RESPONSIVE
+======================================== */
+
+@media (max-width: 768px) {
+  .lu-home-banner-section {
+    padding: 12px 0;
+  }
+
+  .lu-home-banner-container {
+    gap: 12px;
+  }
+
+  .lu-home-banner-item {
+    border-radius: 9px;
+  }
+
+  .lu-home-banner-item img {
+    border-radius: 9px;
+  }
+
+  .lu-home-banner-design-vertical {
+    max-width: 340px;
+  }
+
+  .lu-home-banner-design-compact {
+    max-width: 100%;
+  }
+
+  .lu-home-banner-below_header {
+    padding-top: 10px;
+  }
+
+  .lu-home-banner-between_features,
+  .lu-home-banner-between_showcase,
+  .lu-home-banner-between_pricing_faq {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .lu-home-banner-section {
+    padding: 9px 0;
+  }
+
+  .lu-home-banner-container {
+    gap: 9px;
+  }
+
+  .lu-home-banner-item {
+    border-radius: 7px;
+  }
+
+  .lu-home-banner-item img {
+    border-radius: 7px;
+  }
+
+  .lu-home-banner-design-vertical {
+    max-width: 100%;
+  }
+}

@@ -12,21 +12,44 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const ALLOWED_PLACEMENTS = {
   homepage: [
+    'below_header',
     'below_hero',
     'between_features',
+    'between_showcase',
     'above_pricing',
+    'between_pricing_faq',
     'above_faq',
     'above_footer',
   ],
   blog: [
     'below_header',
+    'below_hero',
+    'left_sidebar',
+    'right_sidebar',
     'above_articles',
     'between_articles',
-    'blog_sidebar',
+    'below_articles',
+    'above_footer',
+  ],
+  article: [
+    'below_header',
+    'below_article_title',
+    'left_sidebar',
+    'right_sidebar',
+    'between_article_sections',
     'below_article',
+    'above_related',
     'between_related',
+    'above_footer',
   ],
 };
+
+const ALLOWED_DESIGN_VARIANTS = [
+  'auto',
+  'horizontal',
+  'vertical',
+  'compact',
+];
 
 const MIME_EXTENSIONS = {
   'image/jpeg': 'jpg',
@@ -58,7 +81,7 @@ async function getAuthorizedClient() {
     .eq('id', user.id)
     .single();
 
-  if (profileError || profile?.role !== 'super_admin') {
+  if (profileError || profile?.role !== 'admin') {
     redirect('/dashboard');
   }
 
@@ -85,11 +108,17 @@ function validateTargetUrl(value) {
 
 async function validateImage(file) {
   if (!file || file.size === 0) {
-    return { valid: false, message: 'Pilih gambar banner terlebih dahulu.' };
+    return {
+      valid: false,
+      message: 'Pilih gambar banner terlebih dahulu.',
+    };
   }
 
   if (file.size > MAX_FILE_SIZE) {
-    return { valid: false, message: 'Ukuran gambar maksimal 5 MB.' };
+    return {
+      valid: false,
+      message: 'Ukuran gambar maksimal 5 MB.',
+    };
   }
 
   if (!Object.hasOwn(MIME_EXTENSIONS, file.type)) {
@@ -179,6 +208,7 @@ async function removeBannerImage(supabase, imagePath) {
 function revalidateBannerPages() {
   revalidatePath('/');
   revalidatePath('/blog');
+  revalidatePath('/blog/[slug]', 'page');
   revalidatePath('/dashboard/admin/banner');
 }
 
@@ -192,14 +222,27 @@ export async function saveSiteBanner(formData) {
   const title = String(formData.get('title') || '').trim();
   const pageType = String(formData.get('page_type') || '').trim();
   const placement = String(formData.get('placement') || '').trim();
-  const targetUrlInput = String(formData.get('target_url') || '').trim();
+  const designVariant = String(
+    formData.get('design_variant') || 'auto'
+  ).trim();
+
+  const targetUrlInput = String(
+    formData.get('target_url') || ''
+  ).trim();
+
   const altText = String(formData.get('alt_text') || '').trim();
-  const sortOrderInput = String(formData.get('sort_order') || '0').trim();
+  const sortOrderInput = String(
+    formData.get('sort_order') || '0'
+  ).trim();
+
   const isActive = formData.get('is_active') === 'true';
   const file = formData.get('image');
 
   if (!title || title.length > 150) {
-    redirectWithMessage('error', 'Nama banner wajib diisi, maksimal 150 karakter.');
+    redirectWithMessage(
+      'error',
+      'Nama banner wajib diisi, maksimal 150 karakter.'
+    );
   }
 
   if (!Object.hasOwn(ALLOWED_PLACEMENTS, pageType)) {
@@ -210,14 +253,24 @@ export async function saveSiteBanner(formData) {
     redirectWithMessage('error', 'Posisi banner tidak valid.');
   }
 
+  if (!ALLOWED_DESIGN_VARIANTS.includes(designVariant)) {
+    redirectWithMessage('error', 'Variasi desain banner tidak valid.');
+  }
+
   if (altText.length > 250) {
-    redirectWithMessage('error', 'Teks alternatif maksimal 250 karakter.');
+    redirectWithMessage(
+      'error',
+      'Teks alternatif maksimal 250 karakter.'
+    );
   }
 
   const targetUrl = validateTargetUrl(targetUrlInput);
 
   if (targetUrl === null) {
-    redirectWithMessage('error', 'URL tujuan harus menggunakan HTTP atau HTTPS yang valid.');
+    redirectWithMessage(
+      'error',
+      'URL tujuan harus menggunakan HTTP atau HTTPS yang valid.'
+    );
   }
 
   const sortOrder = Number(sortOrderInput);
@@ -240,7 +293,10 @@ export async function saveSiteBanner(formData) {
       .single();
 
     if (error || !data) {
-      redirectWithMessage('error', 'Banner yang ingin diedit tidak ditemukan.');
+      redirectWithMessage(
+        'error',
+        'Banner yang ingin diedit tidak ditemukan.'
+      );
     }
 
     existingBanner = data;
@@ -249,7 +305,10 @@ export async function saveSiteBanner(formData) {
   const hasNewImage = file instanceof File && file.size > 0;
 
   if (!existingBanner && !hasNewImage) {
-    redirectWithMessage('error', 'Gambar banner wajib diunggah.');
+    redirectWithMessage(
+      'error',
+      'Gambar banner wajib diunggah.'
+    );
   }
 
   let uploadedImagePath = null;
@@ -270,6 +329,7 @@ export async function saveSiteBanner(formData) {
       title,
       page_type: pageType,
       placement,
+      design_variant: designVariant,
       image_path: imagePath,
       target_url: targetUrl || null,
       alt_text: altText || null,
@@ -326,7 +386,9 @@ export async function saveSiteBanner(formData) {
 
   redirectWithMessage(
     'success',
-    existingBanner ? 'Banner berhasil diperbarui.' : 'Banner berhasil ditambahkan.'
+    existingBanner
+      ? 'Banner berhasil diperbarui.'
+      : 'Banner berhasil ditambahkan.'
   );
 }
 
@@ -360,7 +422,10 @@ export async function deleteSiteBanner(formData) {
   if (deleteError) {
     console.error('Gagal menghapus banner:', deleteError);
 
-    redirectWithMessage('error', 'Gagal menghapus data banner.');
+    redirectWithMessage(
+      'error',
+      'Gagal menghapus data banner.'
+    );
   }
 
   await removeBannerImage(supabase, banner.image_path);

@@ -40,7 +40,7 @@ export default async function AdminBannerPage({ searchParams }) {
   }
 
   // =========================================
-  // OTORISASI SUPER ADMIN
+  // OTORISASI ADMIN
   // =========================================
 
   const { data: profile, error: profileError } = await supabase
@@ -81,6 +81,7 @@ export default async function AdminBannerPage({ searchParams }) {
     return {
       ...banner,
       image_url: data.publicUrl,
+      design_variant: banner.design_variant || 'auto',
     };
   });
 

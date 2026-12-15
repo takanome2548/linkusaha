@@ -204,6 +204,75 @@ const paginationButtonStyle = {
   textDecoration: 'none',
 };
 
+// ========================================
+// BANNER COMPONENT
+// ========================================
+
+function BlogBanner({ banner, location = 'inline' }) {
+  const variant = banner.design_variant || 'auto';
+
+  const image = (
+    <img
+      src={banner.image_url}
+      alt={banner.alt_text || banner.title || 'Banner LinkUsaha'}
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        height: 'auto',
+        objectFit: 'contain',
+      }}
+    />
+  );
+
+  return (
+    <div
+      className={`blogBanner blogBanner-${location} blogBanner-${variant}`}
+    >
+      {banner.target_url ? (
+        <a
+          href={banner.target_url}
+          target={
+            banner.target_url.startsWith('http') ? '_blank' : undefined
+          }
+          rel={
+            banner.target_url.startsWith('http')
+              ? 'noopener noreferrer'
+              : undefined
+          }
+          aria-label={banner.alt_text || banner.title || 'Lihat informasi'}
+        >
+          {image}
+        </a>
+      ) : (
+        image
+      )}
+    </div>
+  );
+}
+
+function BannerPlacement({
+  banners,
+  placement,
+  location = 'inline',
+}) {
+  if (!banners?.length) return null;
+
+  return (
+    <div
+      className={`blogBannerPlacement blogBannerPlacement-${placement}`}
+    >
+      {banners.map((banner) => (
+        <BlogBanner
+          key={banner.id}
+          banner={banner}
+          location={location}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default async function BlogPage({ searchParams }) {
   const params = await searchParams;
 
@@ -216,6 +285,10 @@ export default async function BlogPage({ searchParams }) {
 
   const supabase = await createClient();
   const now = new Date().toISOString();
+
+  // ========================================
+  // FETCH ARTICLE COUNT
+  // ========================================
 
   const { count, error: countError } = await supabase
     .from('blog_posts')
@@ -231,6 +304,10 @@ export default async function BlogPage({ searchParams }) {
     const { redirect } = await import('next/navigation');
     redirect(getPageHref(totalPages));
   }
+
+  // ========================================
+  // FETCH ARTICLES
+  // ========================================
 
   const from = (currentPage - 1) * ARTICLES_PER_PAGE;
   const to = from + ARTICLES_PER_PAGE - 1;
@@ -258,6 +335,56 @@ export default async function BlogPage({ searchParams }) {
 
   const posts = articles || [];
 
+  // ========================================
+  // FETCH ACTIVE BLOG BANNERS
+  // ========================================
+
+  const { data: bannerRows } = await supabase
+    .from('site_banners')
+    .select(`
+      id,
+      title,
+      placement,
+      image_path,
+      target_url,
+      alt_text,
+      sort_order,
+      design_variant
+    `)
+    .eq('page_type', 'blog')
+    .eq('is_active', true)
+    .order('placement', { ascending: true })
+    .order('sort_order', { ascending: true });
+
+  const banners = (bannerRows || []).map((banner) => {
+    const { data } = supabase.storage
+      .from('site-banners')
+      .getPublicUrl(banner.image_path);
+
+    return {
+      ...banner,
+      image_url: data?.publicUrl || '',
+    };
+  }).filter((banner) => banner.image_url);
+
+  const bannersByPlacement = banners.reduce((result, banner) => {
+    if (!result[banner.placement]) {
+      result[banner.placement] = [];
+    }
+
+    result[banner.placement].push(banner);
+    return result;
+  }, {});
+
+  const getBanners = (placement) => bannersByPlacement[placement] || [];
+
+  const leftSidebarBanners = getBanners('left_sidebar');
+  const rightSidebarBanners = getBanners('right_sidebar');
+
+  // ========================================
+  // RENDER
+  // ========================================
+
   return (
     <main
       style={{
@@ -266,6 +393,184 @@ export default async function BlogPage({ searchParams }) {
         color: '#17211d',
       }}
     >
+      <style>{`
+        .blogBannerPlacement {
+          width: 100%;
+        }
+
+        .blogBanner {
+          width: 100%;
+          min-width: 0;
+          overflow: hidden;
+          border-radius: 12px;
+        }
+
+        .blogBanner a {
+          display: block;
+          width: 100%;
+        }
+
+        .blogBanner img {
+          display: block;
+          width: 100%;
+          height: auto;
+          max-width: 100%;
+          object-fit: contain;
+        }
+
+        .blogBanner-horizontal {
+          width: 100%;
+          max-width: 100%;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        .blogBanner-vertical {
+          width: 100%;
+          max-width: 100%;
+        }
+
+        .blogBanner-compact {
+          width: 100%;
+          max-width: 680px;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        .blogBanner-auto {
+          width: 100%;
+        }
+
+        .blogBannerPlacement-below_header,
+        .blogBannerPlacement-below_hero,
+        .blogBannerPlacement-above_footer {
+          max-width: 1200px;
+          margin-left: auto;
+          margin-right: auto;
+          padding-left: 24px;
+          padding-right: 24px;
+        }
+
+        .blogBannerPlacement-below_header {
+          padding-top: 14px;
+        }
+
+        .blogBannerPlacement-below_hero {
+          padding-top: 22px;
+        }
+
+        .blogBannerPlacement-above_footer {
+          padding-top: 0;
+          padding-bottom: 35px;
+        }
+
+        .blogBannerPlacement-above_articles {
+          margin-bottom: 24px;
+        }
+
+        .blogBannerPlacement-between_articles {
+          grid-column: 1 / -1;
+          margin: 2px 0;
+        }
+
+        .blogBannerPlacement-below_articles {
+          margin-top: 28px;
+        }
+
+        .blogBannerPlacement-left_sidebar,
+        .blogBannerPlacement-right_sidebar {
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        .blogBannerPlacement-left_sidebar .blogBanner,
+        .blogBannerPlacement-right_sidebar .blogBanner {
+          position: sticky;
+          top: 90px;
+        }
+
+        .blogContentLayout {
+          display: grid;
+          grid-template-areas: "left main right";
+          grid-template-columns: 190px minmax(0, 1fr) 190px;
+          align-items: start;
+          gap: 24px;
+        }
+
+        .blogContentLayout.no-left-sidebar {
+          grid-template-areas: "main right";
+          grid-template-columns: minmax(0, 1fr) 190px;
+        }
+
+        .blogContentLayout.no-right-sidebar {
+          grid-template-areas: "left main";
+          grid-template-columns: 190px minmax(0, 1fr);
+        }
+
+        .blogContentLayout.no-left-sidebar.no-right-sidebar {
+          grid-template-areas: "main";
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .blogSidebarLeft {
+          grid-area: left;
+          min-width: 0;
+        }
+
+        .blogSidebarRight {
+          grid-area: right;
+          min-width: 0;
+        }
+
+        .blogMainContent {
+          grid-area: main;
+          min-width: 0;
+        }
+
+        @media (max-width: 1050px) {
+          .blogContentLayout,
+          .blogContentLayout.no-left-sidebar,
+          .blogContentLayout.no-right-sidebar,
+          .blogContentLayout.no-left-sidebar.no-right-sidebar {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas:
+              "main"
+              "left"
+              "right";
+            gap: 25px;
+          }
+
+          .blogBannerPlacement-left_sidebar,
+          .blogBannerPlacement-right_sidebar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            align-items: start;
+          }
+
+          .blogBannerPlacement-left_sidebar .blogBanner,
+          .blogBannerPlacement-right_sidebar .blogBanner {
+            position: static;
+          }
+        }
+
+        @media (max-width: 600px) {
+          .blogBannerPlacement-below_header,
+          .blogBannerPlacement-below_hero,
+          .blogBannerPlacement-above_footer {
+            padding-left: 16px;
+            padding-right: 16px;
+          }
+
+          .blogBannerPlacement-left_sidebar,
+          .blogBannerPlacement-right_sidebar {
+            grid-template-columns: minmax(0, 1fr);
+          }
+        }
+      `}</style>
+
+      {/* HEADER */}
+
       <header
         style={{
           position: 'sticky',
@@ -335,6 +640,15 @@ export default async function BlogPage({ searchParams }) {
         </div>
       </header>
 
+      {/* BANNER: BELOW HEADER */}
+
+      <BannerPlacement
+        banners={getBanners('below_header')}
+        placement="below_header"
+      />
+
+      {/* HERO */}
+
       <section
         style={{
           padding: '75px 24px 65px',
@@ -388,6 +702,15 @@ export default async function BlogPage({ searchParams }) {
         </div>
       </section>
 
+      {/* BANNER: BELOW HERO */}
+
+      <BannerPlacement
+        banners={getBanners('below_hero')}
+        placement="below_hero"
+      />
+
+      {/* BLOG CONTENT */}
+
       <section
         style={{
           width: '100%',
@@ -397,236 +720,314 @@ export default async function BlogPage({ searchParams }) {
         }}
       >
         <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'end',
-            gap: 15,
-            flexWrap: 'wrap',
-            marginBottom: 25,
-          }}
+          className={`blogContentLayout ${
+            leftSidebarBanners.length ? '' : 'no-left-sidebar'
+          } ${
+            rightSidebarBanners.length ? '' : 'no-right-sidebar'
+          }`}
         >
-          <div>
+          {/* LEFT SIDEBAR */}
+
+          {leftSidebarBanners.length > 0 && (
+            <aside className="blogSidebarLeft" aria-label="Banner sisi kiri">
+              <BannerPlacement
+                banners={leftSidebarBanners}
+                placement="left_sidebar"
+                location="sidebar"
+              />
+            </aside>
+          )}
+
+          {/* MAIN CONTENT */}
+
+          <div className="blogMainContent">
             <div
               style={{
-                color: '#16845b',
-                fontSize: 11,
-                fontWeight: 800,
-                letterSpacing: '.8px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'end',
+                gap: 15,
+                flexWrap: 'wrap',
+                marginBottom: 25,
               }}
             >
-              ARTIKEL TERBARU
+              <div>
+                <div
+                  style={{
+                    color: '#16845b',
+                    fontSize: 11,
+                    fontWeight: 800,
+                    letterSpacing: '.8px',
+                  }}
+                >
+                  ARTIKEL TERBARU
+                </div>
+
+                <h2
+                  style={{
+                    margin: '7px 0 0',
+                    fontSize: 25,
+                    letterSpacing: '-.7px',
+                    fontWeight: 800,
+                  }}
+                >
+                  Jelajahi Blog Kami
+                </h2>
+              </div>
+
+              <span style={{ color: '#849087', fontSize: 12 }}>
+                {totalArticles} artikel tersedia
+                {totalPages > 1 && ` · Halaman ${currentPage} dari ${totalPages}`}
+              </span>
             </div>
 
-            <h2
-              style={{
-                margin: '7px 0 0',
-                fontSize: 25,
-                letterSpacing: '-.7px',
-                fontWeight: 800,
-              }}
-            >
-              Jelajahi Blog Kami
-            </h2>
-          </div>
+            {/* BANNER: ABOVE ARTICLES */}
 
-          <span style={{ color: '#849087', fontSize: 12 }}>
-            {totalArticles} artikel tersedia
-            {totalPages > 1 && ` · Halaman ${currentPage} dari ${totalPages}`}
-          </span>
-        </div>
+            <BannerPlacement
+              banners={getBanners('above_articles')}
+              placement="above_articles"
+            />
 
-        {error || countError ? (
-          <div
-            style={{
-              padding: 25,
-              borderRadius: 14,
-              border: '1px solid #fecaca',
-              background: '#fff7f7',
-              color: '#b91c1c',
-              fontSize: 13,
-            }}
-          >
-            Artikel belum dapat dimuat. Silakan coba kembali beberapa saat
-            lagi.
-          </div>
-        ) : posts.length === 0 ? (
-          <div
-            style={{
-              padding: '65px 20px',
-              textAlign: 'center',
-              border: '1px solid #e8eee9',
-              borderRadius: 17,
-              background: '#fff',
-            }}
-          >
-            <div style={{ fontSize: 40, marginBottom: 15 }}>📝</div>
+            {error || countError ? (
+              <div
+                style={{
+                  padding: 25,
+                  borderRadius: 14,
+                  border: '1px solid #fecaca',
+                  background: '#fff7f7',
+                  color: '#b91c1c',
+                  fontSize: 13,
+                }}
+              >
+                Artikel belum dapat dimuat. Silakan coba kembali beberapa saat
+                lagi.
+              </div>
+            ) : posts.length === 0 ? (
+              <div
+                style={{
+                  padding: '65px 20px',
+                  textAlign: 'center',
+                  border: '1px solid #e8eee9',
+                  borderRadius: 17,
+                  background: '#fff',
+                }}
+              >
+                <div style={{ fontSize: 40, marginBottom: 15 }}>📝</div>
 
-            <h3 style={{ margin: '0 0 8px', fontSize: 18, fontWeight: 750 }}>
-              Belum ada artikel
-            </h3>
+                <h3 style={{ margin: '0 0 8px', fontSize: 18, fontWeight: 750 }}>
+                  Belum ada artikel
+                </h3>
 
-            <p style={{ margin: 0, color: '#849087', fontSize: 13 }}>
-              Artikel menarik akan segera hadir di sini.
-            </p>
-          </div>
-        ) : (
-          <>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns:
-                  'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-                gap: 24,
-              }}
-            >
-              {posts.map((article) => {
-                const category = Array.isArray(article.blog_categories)
-                  ? article.blog_categories[0]
-                  : article.blog_categories;
+                <p style={{ margin: 0, color: '#849087', fontSize: 13 }}>
+                  Artikel menarik akan segera hadir di sini.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns:
+                      'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+                    gap: 24,
+                  }}
+                >
+                  {posts.map((article, index) => {
+                    const category = Array.isArray(article.blog_categories)
+                      ? article.blog_categories[0]
+                      : article.blog_categories;
 
-                return (
-                  <article
-                    key={article.id}
-                    style={{
-                      minWidth: 0,
-                      overflow: 'hidden',
-                      borderRadius: 16,
-                      border: '1px solid #e8eee9',
-                      background: '#fff',
-                      boxShadow: '0 5px 22px rgba(20,50,35,.035)',
-                    }}
-                  >
-                    <Link
-                      href={`/blog/${article.slug}`}
-                      style={{
-                        display: 'block',
-                        aspectRatio: '16 / 10',
-                        overflow: 'hidden',
-                        background: '#e8f5ee',
-                      }}
-                    >
-                      <img
-                        src={article.cover_image || DEFAULT_BLOG_COVER}
-                        alt={`Cover ${article.title}`}
-                        loading="lazy"
-                        style={{
-                          display: 'block',
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                        }}
-                      />
-                    </Link>
+                    const betweenBanners = getBanners('between_articles');
+                    const bannerIndex = Math.floor((index + 1) / 3) - 1;
+                    const shouldShowBanner =
+                      (index + 1) % 3 === 0 &&
+                      betweenBanners[bannerIndex];
 
-                    <div style={{ padding: 21 }}>
+                    return (
                       <div
+                        key={article.id}
                         style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          flexWrap: 'wrap',
-                          gap: 9,
-                          marginBottom: 12,
+                          display: 'contents',
                         }}
                       >
-                        {category?.name && (
-                          category?.slug ? (
-                            <Link
-                              href={`/blog/kategori/${category.slug}`}
-                              aria-label={`Lihat artikel kategori ${category.name}`}
-                              style={{
-                                padding: '5px 9px',
-                                borderRadius: 6,
-                                background: '#e8f5ee',
-                                color: '#16845b',
-                                fontSize: 10,
-                                fontWeight: 750,
-                                textDecoration: 'none',
-                                transition: 'background .2s ease',
-                              }}
-                            >
-                              {category.name}
-                            </Link>
-                          ) : (
-                            <span
-                              style={{
-                                padding: '5px 9px',
-                                borderRadius: 6,
-                                background: '#e8f5ee',
-                                color: '#16845b',
-                                fontSize: 10,
-                                fontWeight: 750,
-                              }}
-                            >
-                              {category.name}
-                            </span>
-                          )
-                        )}
-
-                        <span style={{ color: '#929d95', fontSize: 11 }}>
-                          {formatDate(article.published_at)}
-                        </span>
-                      </div>
-
-                      <h3
-                        style={{
-                          margin: '0 0 10px',
-                          fontSize: 18,
-                          lineHeight: 1.45,
-                          letterSpacing: '-.3px',
-                          fontWeight: 780,
-                        }}
-                      >
-                        <Link
-                          href={`/blog/${article.slug}`}
+                        <article
                           style={{
-                            color: '#17211d',
-                            textDecoration: 'none',
+                            minWidth: 0,
+                            overflow: 'hidden',
+                            borderRadius: 16,
+                            border: '1px solid #e8eee9',
+                            background: '#fff',
+                            boxShadow: '0 5px 22px rgba(20,50,35,.035)',
                           }}
                         >
-                          {article.title}
-                        </Link>
-                      </h3>
+                          <Link
+                            href={`/blog/${article.slug}`}
+                            style={{
+                              display: 'block',
+                              aspectRatio: '16 / 10',
+                              overflow: 'hidden',
+                              background: '#e8f5ee',
+                            }}
+                          >
+                            <img
+                              src={article.cover_image || DEFAULT_BLOG_COVER}
+                              alt={`Cover ${article.title}`}
+                              loading="lazy"
+                              style={{
+                                display: 'block',
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                              }}
+                            />
+                          </Link>
 
-                      <p
-                        style={{
-                          margin: '0 0 19px',
-                          color: '#78857d',
-                          fontSize: 13,
-                          lineHeight: 1.75,
-                        }}
-                      >
-                        {getExcerpt(article)}
-                      </p>
+                          <div style={{ padding: 21 }}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                gap: 9,
+                                marginBottom: 12,
+                              }}
+                            >
+                              {category?.name && (
+                                category?.slug ? (
+                                  <Link
+                                    href={`/blog/kategori/${category.slug}`}
+                                    aria-label={`Lihat artikel kategori ${category.name}`}
+                                    style={{
+                                      padding: '5px 9px',
+                                      borderRadius: 6,
+                                      background: '#e8f5ee',
+                                      color: '#16845b',
+                                      fontSize: 10,
+                                      fontWeight: 750,
+                                      textDecoration: 'none',
+                                      transition: 'background .2s ease',
+                                    }}
+                                  >
+                                    {category.name}
+                                  </Link>
+                                ) : (
+                                  <span
+                                    style={{
+                                      padding: '5px 9px',
+                                      borderRadius: 6,
+                                      background: '#e8f5ee',
+                                      color: '#16845b',
+                                      fontSize: 10,
+                                      fontWeight: 750,
+                                    }}
+                                  >
+                                    {category.name}
+                                  </span>
+                                )
+                              )}
 
-                      <Link
-                        href={`/blog/${article.slug}`}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 7,
-                          color: '#16845b',
-                          fontSize: 12,
-                          fontWeight: 750,
-                          textDecoration: 'none',
-                        }}
-                      >
-                        Baca selengkapnya
-                        <span aria-hidden="true">→</span>
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                              <span style={{ color: '#929d95', fontSize: 11 }}>
+                                {formatDate(article.published_at)}
+                              </span>
+                            </div>
 
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
+                            <h3
+                              style={{
+                                margin: '0 0 10px',
+                                fontSize: 18,
+                                lineHeight: 1.45,
+                                letterSpacing: '-.3px',
+                                fontWeight: 780,
+                              }}
+                            >
+                              <Link
+                                href={`/blog/${article.slug}`}
+                                style={{
+                                  color: '#17211d',
+                                  textDecoration: 'none',
+                                }}
+                              >
+                                {article.title}
+                              </Link>
+                            </h3>
+
+                            <p
+                              style={{
+                                margin: '0 0 19px',
+                                color: '#78857d',
+                                fontSize: 13,
+                                lineHeight: 1.75,
+                              }}
+                            >
+                              {getExcerpt(article)}
+                            </p>
+
+                            <Link
+                              href={`/blog/${article.slug}`}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 7,
+                                color: '#16845b',
+                                fontSize: 12,
+                                fontWeight: 750,
+                                textDecoration: 'none',
+                              }}
+                            >
+                              Baca selengkapnya
+                              <span aria-hidden="true">→</span>
+                            </Link>
+                          </div>
+                        </article>
+
+                        {shouldShowBanner && (
+                          <BannerPlacement
+                            banners={[betweenBanners[bannerIndex]]}
+                            placement="between_articles"
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                />
+              </>
+            )}
+
+            {/* BANNER: BELOW ARTICLES */}
+
+            <BannerPlacement
+              banners={getBanners('below_articles')}
+              placement="below_articles"
             />
-          </>
-        )}
+          </div>
+
+          {/* RIGHT SIDEBAR */}
+
+          {rightSidebarBanners.length > 0 && (
+            <aside className="blogSidebarRight" aria-label="Banner sisi kanan">
+              <BannerPlacement
+                banners={rightSidebarBanners}
+                placement="right_sidebar"
+                location="sidebar"
+              />
+            </aside>
+          )}
+        </div>
       </section>
+
+      {/* BANNER: ABOVE FOOTER */}
+
+      <BannerPlacement
+        banners={getBanners('above_footer')}
+        placement="above_footer"
+      />
+
+      {/* FOOTER */}
 
       <footer
         style={{

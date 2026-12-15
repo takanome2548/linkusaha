@@ -30,7 +30,6 @@ export default async function DashboardLayout({ children }) {
 
   if (!user) redirect('/login');
 
-  // Ambil role pengguna
   const { data: profile } = await supabase
     .from('profiles')
     .select('role')
@@ -43,7 +42,6 @@ export default async function DashboardLayout({ children }) {
 
   const isSuperAdmin = profile?.role === 'super_admin';
 
-  // Ambil data usaha hanya untuk pengguna biasa
   let business = null;
 
   if (!isPlatformAdmin) {
@@ -129,17 +127,16 @@ export default async function DashboardLayout({ children }) {
     },
     {
       href: '/dashboard/admin/pembayaran',
-      label: 'Langganan & Pembayaran',
+      label: 'Pembayaran',
       icon: CreditCard,
     },
     {
       href: '/dashboard/admin/pengguna',
-      label: 'Manajemen Pengguna',
+      label: 'Pengguna',
       icon: UsersRound,
     },
   ];
 
-  // Pilih navigasi berdasarkan role
   const navigation = isPlatformAdmin
     ? adminNavigation
     : businessNavigation;
@@ -150,14 +147,12 @@ export default async function DashboardLayout({ children }) {
       {/* SIDEBAR DESKTOP */}
       <aside className="sidebar">
 
-        {/* BRAND */}
         <Link href="/" className="brand dashboard-brand">
           link<span>usaha</span>
         </Link>
 
         {isPlatformAdmin ? (
           <>
-            {/* ADMIN SIDEBAR */}
             <div className="dashboard-nav-label">
               ADMIN PLATFORM
             </div>
@@ -178,7 +173,6 @@ export default async function DashboardLayout({ children }) {
               ))}
             </nav>
 
-            {/* IDENTITAS ADMIN */}
             <div
               className="dashboard-nav-label"
               style={{ marginTop: 25 }}
@@ -215,7 +209,6 @@ export default async function DashboardLayout({ children }) {
               </div>
             </div>
 
-            {/* LOGOUT ADMIN */}
             <form
               action={signOut}
               style={{ padding: '0 12px' }}
@@ -231,7 +224,6 @@ export default async function DashboardLayout({ children }) {
           </>
         ) : (
           <>
-            {/* SIDEBAR PEMILIK USAHA */}
             <div className="dashboard-nav-label">
               MENU USAHA
             </div>
@@ -252,7 +244,6 @@ export default async function DashboardLayout({ children }) {
               ))}
             </nav>
 
-            {/* LIHAT WEBSITE */}
             {business?.slug && (
               <>
                 <div
@@ -276,7 +267,6 @@ export default async function DashboardLayout({ children }) {
               </>
             )}
 
-            {/* EMAIL PEMILIK */}
             <div
               className="dashboard-user-email"
               style={{
@@ -287,7 +277,6 @@ export default async function DashboardLayout({ children }) {
               {user.email}
             </div>
 
-            {/* LOGOUT PEMILIK */}
             <form
               action={signOut}
               style={{ padding: '0 12px' }}
@@ -306,7 +295,6 @@ export default async function DashboardLayout({ children }) {
 
       {/* MOBILE HEADER */}
       <header className="dashboard-mobile-header">
-
         <Link href="/" className="brand dashboard-brand">
           link<span>usaha</span>
         </Link>
@@ -362,11 +350,11 @@ export default async function DashboardLayout({ children }) {
             href={href}
             className="dashboard-mobile-nav-item"
             key={href}
+            aria-label={label}
+            title={label}
           >
             <Icon size={21} strokeWidth={1.9} />
-            <span>
-              {isPlatformAdmin ? 'Admin' : label}
-            </span>
+            <span>{label}</span>
           </Link>
         ))}
       </nav>

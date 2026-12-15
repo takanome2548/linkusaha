@@ -363,6 +363,114 @@ async function getLatestBlogPosts() {
   }
 }
 
+// =====================================================
+// HOMEPAGE BANNERS
+// =====================================================
+
+async function getHomepageBanners() {
+  try {
+    const supabase = await createClient();
+
+    const { data, error } = await supabase
+      .from('site_banners')
+      .select(
+        'id, title, placement, image_path, target_url, alt_text, sort_order, design_variant'
+      )
+      .eq('page_type', 'homepage')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      console.error('Gagal mengambil banner homepage:', {
+        message: error.message,
+        code: error.code,
+        details: error.details,
+        hint: error.hint,
+      });
+
+      return [];
+    }
+
+    return (data || []).map((banner) => {
+      const { data: imageData } = supabase.storage
+        .from('site-banners')
+        .getPublicUrl(banner.image_path);
+
+      return {
+        ...banner,
+        design_variant: banner.design_variant || 'auto',
+        image_url: imageData.publicUrl,
+      };
+    });
+  } catch (error) {
+    console.error('Kesalahan mengambil banner homepage:', {
+      message: error?.message,
+      cause: error?.cause?.message,
+      stack: error?.stack,
+    });
+
+    return [];
+  }
+}
+
+function HomepageBannerPlacement({ banners, placement }) {
+  const placementBanners = banners.filter(
+    (banner) => banner.placement === placement
+  );
+
+  if (placementBanners.length === 0) {
+    return null;
+  }
+
+  return (
+    <section
+      className={`lu-home-banner-section lu-home-banner-${placement}`}
+      aria-label="Banner promosi"
+    >
+      <div className="container lu-home-banner-container">
+        {placementBanners.map((banner) => {
+          const image = (
+            <img
+              src={banner.image_url}
+              alt={
+                banner.alt_text ||
+                banner.title ||
+                'Banner promosi LinkUsaha'
+              }
+              loading="lazy"
+              decoding="async"
+            />
+          );
+
+          return (
+            <div
+              className={`lu-home-banner-item lu-home-banner-design-${banner.design_variant || 'auto'}`}
+              key={banner.id}
+            >
+              {banner.target_url ? (
+                <a
+                  href={banner.target_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={
+                    banner.alt_text ||
+                    banner.title ||
+                    'Kunjungi tautan banner'
+                  }
+                >
+                  {image}
+                </a>
+              ) : (
+                image
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function createLatestBlogSchema(articles) {
   return {
     '@context': 'https://schema.org',
@@ -582,7 +690,11 @@ function SectionHeading({ eyebrow, title, description }) {
 }
 
 export default async function HomePage() {
-  const latestArticles = await getLatestBlogPosts();
+  const [latestArticles, homepageBanners] = await Promise.all([
+    getLatestBlogPosts(),
+    getHomepageBanners(),
+  ]);
+
   const latestBlogSchema = createLatestBlogSchema(latestArticles);
 
   return (
@@ -649,6 +761,12 @@ export default async function HomePage() {
         </div>
       </header>
 
+      {/* BANNER: BELOW HEADER */}
+      <HomepageBannerPlacement
+        banners={homepageBanners}
+        placement="below_header"
+      />
+
       <main>
         {/* HERO */}
         <section className="container hero hero-showcase">
@@ -698,6 +816,12 @@ export default async function HomePage() {
           <WebsiteShowcase />
         </section>
 
+        {/* BANNER: BELOW HERO */}
+        <HomepageBannerPlacement
+          banners={homepageBanners}
+          placement="below_hero"
+        />
+
         {/* TRUST STRIP */}
         <section className="lu-trust-strip">
           <div className="container lu-trust-inner">
@@ -739,6 +863,12 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* BANNER: BETWEEN FEATURES */}
+        <HomepageBannerPlacement
+          banners={homepageBanners}
+          placement="between_features"
+        />
 
         {/* HOW IT WORKS */}
         <section className="section lu-how-section" id="cara-kerja">
@@ -820,8 +950,20 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* BANNER: BETWEEN SHOWCASE */}
+        <HomepageBannerPlacement
+          banners={homepageBanners}
+          placement="between_showcase"
+        />
+
         {/* LATEST BLOG */}
         <LatestBlogSection articles={latestArticles} />
+
+        {/* BANNER: ABOVE PRICING */}
+        <HomepageBannerPlacement
+          banners={homepageBanners}
+          placement="above_pricing"
+        />
 
         {/* PRICING */}
         <section className="section lu-pricing-section" id="harga">
@@ -911,6 +1053,18 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* BANNER: BETWEEN PRICING & FAQ */}
+        <HomepageBannerPlacement
+          banners={homepageBanners}
+          placement="between_pricing_faq"
+        />
+
+        {/* BANNER: ABOVE FAQ */}
+        <HomepageBannerPlacement
+          banners={homepageBanners}
+          placement="above_faq"
+        />
+
         {/* FAQ */}
         <section className="section lu-faq-section" id="faq">
           <div className="container lu-faq-layout">
@@ -965,6 +1119,12 @@ export default async function HomePage() {
           </div>
         </section>
       </main>
+
+      {/* BANNER: ABOVE FOOTER */}
+      <HomepageBannerPlacement
+        banners={homepageBanners}
+        placement="above_footer"
+      />
 
       <footer className="footer lu-footer">
         <div className="container lu-footer-inner">

@@ -9,6 +9,8 @@ const siteUrl = (
   process.env.NEXT_PUBLIC_APP_URL || 'https://linkusaha.vercel.app'
 ).replace(/\/+$/, '');
 
+const BANNER_BUCKET = 'site-banners';
+
 const DEFAULT_BLOG_COVER =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%23eaf5ef'/%3E%3Ccircle cx='980' cy='120' r='240' fill='%23d5ebdd'/%3E%3Ccircle cx='120' cy='590' r='260' fill='%23d5ebdd'/%3E%3Ctext x='600' y='300' text-anchor='middle' font-family='Arial' font-size='76' font-weight='bold' fill='%2316845b'%3ELinkUsaha%3C/text%3E%3Ctext x='600' y='365' text-anchor='middle' font-family='Arial' font-size='28' fill='%23566b5e'%3EInspirasi dan tips usaha%3C/text%3E%3C/svg%3E";
 
@@ -32,6 +34,77 @@ function getExcerpt(article) {
     .trim()
     .slice(0, 160);
 }
+
+/* ==========================================
+   BANNER COMPONENTS
+========================================== */
+
+function BlogBanner({ banner, location = 'inline' }) {
+  if (!banner?.image_url) return null;
+
+  const variant = banner.design_variant || 'auto';
+  const isExternal = /^https?:\/\//i.test(banner.target_url || '');
+
+  const image = (
+    <img
+      src={banner.image_url}
+      alt={banner.alt_text || banner.title || 'Banner LinkUsaha'}
+      loading="lazy"
+    />
+  );
+
+  return (
+    <div
+      className={[
+        'detail-banner',
+        `detail-banner-${location}`,
+        `detail-banner-${variant}`,
+      ].join(' ')}
+    >
+      {banner.target_url ? (
+        <a
+          href={banner.target_url}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+          aria-label={banner.alt_text || banner.title || 'Lihat informasi'}
+        >
+          {image}
+        </a>
+      ) : (
+        image
+      )}
+    </div>
+  );
+}
+
+function BannerPlacement({
+  banners,
+  placement,
+  location = 'inline',
+}) {
+  if (!banners?.length) return null;
+
+  return (
+    <div
+      className={[
+        'detail-banner-placement',
+        `detail-banner-${placement}`,
+      ].join(' ')}
+    >
+      {banners.map((banner) => (
+        <BlogBanner
+          key={banner.id}
+          banner={banner}
+          location={location}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ==========================================
+   ARTICLE DATA
+========================================== */
 
 async function getPublishedArticle(slug) {
   const supabase = await createClient();
@@ -105,6 +178,64 @@ async function getRelatedArticles(article) {
   return data || [];
 }
 
+/* ==========================================
+   BANNER DATA
+========================================== */
+
+async function getArticleBanners() {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from('site_banners')
+    .select(`
+      id,
+      title,
+      placement,
+      image_path,
+      target_url,
+      alt_text,
+      sort_order,
+      design_variant
+    `)
+    .eq('page_type', 'article')
+    .eq('is_active', true)
+    .order('placement', { ascending: true })
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    console.error('Gagal mengambil banner artikel:', error);
+    return {};
+  }
+
+  const banners = (data || [])
+    .map((banner) => {
+      const { data: imageData } = supabase.storage
+        .from(BANNER_BUCKET)
+        .getPublicUrl(banner.image_path);
+
+      return {
+        ...banner,
+        image_url: imageData?.publicUrl || '',
+        design_variant: banner.design_variant || 'auto',
+      };
+    })
+    .filter((banner) => banner.image_url);
+
+  return banners.reduce((result, banner) => {
+    if (!result[banner.placement]) {
+      result[banner.placement] = [];
+    }
+
+    result[banner.placement].push(banner);
+
+    return result;
+  }, {});
+}
+
+/* ==========================================
+   MARKDOWN RENDERER
+========================================== */
+
 function renderInline(text, keyPrefix = 'inline') {
   const tokens = text.split(
     /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g
@@ -148,13 +279,19 @@ function renderInline(text, keyPrefix = 'inline') {
   });
 }
 
-function renderMarkdown(content) {
-  const lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
+function renderMarkdown(content, sectionBanners = []) {
+  const lines = String(content || '')
+    .replace(/\r\n/g, '\n')
+    .split('\n');
 
   const elements = [];
+
   let paragraph = [];
   let listItems = [];
   let listType = null;
+
+  let headingCount = 0;
+  let bannerIndex = 0;
 
   function flushParagraph() {
     if (!paragraph.length) return;
@@ -192,6 +329,28 @@ function renderMarkdown(content) {
     listType = null;
   }
 
+  function insertSectionBanner() {
+    /*
+      Banner pertama ditempatkan setelah bagian pertama
+      dan sebelum heading bagian berikutnya.
+    */
+    if (headingCount > 0 && sectionBanners[bannerIndex]) {
+      const banner = sectionBanners[bannerIndex];
+
+      elements.push(
+        <BannerPlacement
+          key={`section-banner-${banner.id}`}
+          banners={[banner]}
+          placement="between_article_sections"
+        />
+      );
+
+      bannerIndex += 1;
+    }
+
+    headingCount += 1;
+  }
+
   lines.forEach((line) => {
     const trimmed = line.trim();
 
@@ -207,16 +366,30 @@ function renderMarkdown(content) {
       flushParagraph();
       flushList();
 
+      insertSectionBanner();
+
       const level = heading[1].length;
-      const text = heading[2];
+      const headingText = heading[2];
       const key = `heading-${elements.length}`;
 
       if (level === 1) {
-        elements.push(<h2 key={key}>{renderInline(text, key)}</h2>);
+        elements.push(
+          <h2 key={key}>
+            {renderInline(headingText, key)}
+          </h2>
+        );
       } else if (level === 2) {
-        elements.push(<h3 key={key}>{renderInline(text, key)}</h3>);
+        elements.push(
+          <h3 key={key}>
+            {renderInline(headingText, key)}
+          </h3>
+        );
       } else {
-        elements.push(<h4 key={key}>{renderInline(text, key)}</h4>);
+        elements.push(
+          <h4 key={key}>
+            {renderInline(headingText, key)}
+          </h4>
+        );
       }
 
       return;
@@ -225,7 +398,9 @@ function renderMarkdown(content) {
     if (/^[-*_]{3,}$/.test(trimmed)) {
       flushParagraph();
       flushList();
+
       elements.push(<hr key={`hr-${elements.length}`} />);
+
       return;
     }
 
@@ -258,6 +433,7 @@ function renderMarkdown(content) {
 
       listType = nextType;
       listItems.push((unordered || ordered)[1]);
+
       return;
     }
 
@@ -270,6 +446,10 @@ function renderMarkdown(content) {
 
   return elements;
 }
+
+/* ==========================================
+   SEO METADATA
+========================================== */
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -286,6 +466,7 @@ export async function generateMetadata({ params }) {
   }
 
   const title = article.meta_title || article.title;
+
   const description =
     article.meta_description || getExcerpt(article);
 
@@ -317,6 +498,10 @@ export async function generateMetadata({ params }) {
   };
 }
 
+/* ==========================================
+   ARTICLE DETAIL PAGE
+========================================== */
+
 export default async function BlogDetailPage({ params }) {
   const { slug } = await params;
 
@@ -326,13 +511,36 @@ export default async function BlogDetailPage({ params }) {
     notFound();
   }
 
-  const relatedArticles = await getRelatedArticles(article);
+  const [relatedArticles, bannersByPlacement] = await Promise.all([
+    getRelatedArticles(article),
+    getArticleBanners(),
+  ]);
 
   const category = Array.isArray(article.blog_categories)
     ? article.blog_categories[0]
     : article.blog_categories;
 
   const canonical = `${siteUrl}/blog/${article.slug}`;
+
+  const getBanners = (placement) =>
+    bannersByPlacement[placement] || [];
+
+  const leftSidebarBanners = getBanners('left_sidebar');
+  const rightSidebarBanners = getBanners('right_sidebar');
+  const sectionBanners = getBanners('between_article_sections');
+  const relatedBanners = getBanners('between_related');
+
+  const hasLeftSidebar = leftSidebarBanners.length > 0;
+  const hasRightSidebar = rightSidebarBanners.length > 0;
+
+  const layoutColumns =
+    hasLeftSidebar && hasRightSidebar
+      ? '160px minmax(0, 900px) 160px'
+      : hasLeftSidebar
+        ? '160px minmax(0, 900px)'
+        : hasRightSidebar
+          ? 'minmax(0, 900px) 160px'
+          : 'minmax(0, 900px)';
 
   // ==========================================
   // STRUCTURED DATA: BLOG POSTING + BREADCRUMB
@@ -453,6 +661,12 @@ export default async function BlogDetailPage({ params }) {
         </div>
       </header>
 
+      {/* BANNER: BELOW HEADER */}
+      <BannerPlacement
+        banners={getBanners('below_header')}
+        placement="below_header"
+      />
+
       <div className="blog-detail-container">
         <div className="blog-breadcrumb">
           <Link href="/">Beranda</Link>
@@ -472,133 +686,212 @@ export default async function BlogDetailPage({ params }) {
           <span>{article.title}</span>
         </div>
 
-        <article>
-          <header className="blog-article-heading">
-            {category?.name && (
-              category?.slug ? (
-                <Link
-                  href={`/blog/kategori/${category.slug}`}
-                  className="blog-article-category"
-                  aria-label={`Lihat artikel kategori ${category.name}`}
-                >
-                  {category.name}
-                </Link>
-              ) : (
-                <span className="blog-article-category">
-                  {category.name}
-                </span>
-              )
-            )}
+        <div
+          className="blog-detail-layout"
+          style={{
+            gridTemplateColumns: layoutColumns,
+          }}
+        >
+          {/* LEFT SIDEBAR */}
+          {hasLeftSidebar && (
+            <aside className="blog-detail-sidebar blog-detail-sidebar-left">
+              <BannerPlacement
+                banners={leftSidebarBanners}
+                placement="left_sidebar"
+                location="sidebar"
+              />
+            </aside>
+          )}
 
-            <h1>{article.title}</h1>
+          {/* MAIN CONTENT */}
+          <div className="blog-detail-main">
+            <article>
+              <header className="blog-article-heading">
+                {category?.name && (
+                  category?.slug ? (
+                    <Link
+                      href={`/blog/kategori/${category.slug}`}
+                      className="blog-article-category"
+                      aria-label={`Lihat artikel kategori ${category.name}`}
+                    >
+                      {category.name}
+                    </Link>
+                  ) : (
+                    <span className="blog-article-category">
+                      {category.name}
+                    </span>
+                  )
+                )}
 
-            {article.excerpt && (
-              <p className="blog-article-excerpt">{article.excerpt}</p>
-            )}
+                <h1>{article.title}</h1>
 
-            <div className="blog-article-meta">
-              <span>LinkUsaha</span>
-              <span>•</span>
-              <time dateTime={article.published_at}>
-                {formatDate(article.published_at)}
-              </time>
-            </div>
-          </header>
+                {article.excerpt && (
+                  <p className="blog-article-excerpt">
+                    {article.excerpt}
+                  </p>
+                )}
 
-          <div className="blog-article-cover">
-            <img
-              src={article.cover_image || DEFAULT_BLOG_COVER}
-              alt={article.title}
-              fetchPriority="high"
-            />
-          </div>
+                <div className="blog-article-meta">
+                  <span>LinkUsaha</span>
+                  <span>•</span>
+                  <time dateTime={article.published_at}>
+                    {formatDate(article.published_at)}
+                  </time>
+                </div>
+              </header>
 
-          <div className="blog-article-body">
-            {renderMarkdown(article.content)}
-          </div>
-        </article>
+              {/* BANNER: BELOW ARTICLE TITLE */}
+              <BannerPlacement
+                banners={getBanners('below_article_title')}
+                placement="below_article_title"
+              />
 
-        {/* TOMBOL KEMBALI */}
-        <div className="blog-back-link">
-          <Link href="/blog" className="blog-back-button">
-            <ArrowLeft size={17} />
-            <span>Kembali ke semua artikel</span>
-          </Link>
-        </div>
-
-        {/* ARTIKEL TERKAIT */}
-        {relatedArticles.length > 0 && (
-          <section className="blog-related-section">
-            <div className="blog-related-heading">
-              <div>
-                <span className="blog-section-eyebrow">BACA JUGA</span>
-                <h2>Artikel lainnya</h2>
+              <div className="blog-article-cover">
+                <img
+                  src={article.cover_image || DEFAULT_BLOG_COVER}
+                  alt={article.title}
+                  fetchPriority="high"
+                />
               </div>
 
-              <Link href="/blog">Lihat semua artikel →</Link>
+              <div className="blog-article-body">
+                {renderMarkdown(article.content, sectionBanners)}
+              </div>
+            </article>
+
+            {/* BANNER: BELOW ARTICLE */}
+            <BannerPlacement
+              banners={getBanners('below_article')}
+              placement="below_article"
+            />
+
+            {/* TOMBOL KEMBALI */}
+            <div className="blog-back-link">
+              <Link href="/blog" className="blog-back-button">
+                <ArrowLeft size={17} />
+                <span>Kembali ke semua artikel</span>
+              </Link>
             </div>
 
-            <div className="blog-related-grid">
-              {relatedArticles.map((item) => {
-                const itemCategory = Array.isArray(item.blog_categories)
-                  ? item.blog_categories[0]
-                  : item.blog_categories;
+            {/* BANNER: ABOVE RELATED ARTICLES */}
+            {relatedArticles.length > 0 && (
+              <BannerPlacement
+                banners={getBanners('above_related')}
+                placement="above_related"
+              />
+            )}
 
-                return (
-                  <article
-                    className="blog-related-card"
-                    key={item.id}
-                  >
-                    <Link
-                      href={`/blog/${item.slug}`}
-                      className="blog-related-card-link"
-                    >
-                      <div className="blog-related-image">
-                        <img
-                          src={item.cover_image || DEFAULT_BLOG_COVER}
-                          alt={item.title}
-                          loading="lazy"
-                        />
-                      </div>
-                    </Link>
+            {/* ARTIKEL TERKAIT */}
+            {relatedArticles.length > 0 && (
+              <section className="blog-related-section">
+                <div className="blog-related-heading">
+                  <div>
+                    <span className="blog-section-eyebrow">
+                      BACA JUGA
+                    </span>
+                    <h2>Artikel lainnya</h2>
+                  </div>
 
-                    <div className="blog-related-content">
-                      {itemCategory?.name && (
-                        itemCategory?.slug ? (
+                  <Link href="/blog">
+                    Lihat semua artikel →
+                  </Link>
+                </div>
+
+                <div className="blog-related-grid">
+                  {relatedArticles.map((item, index) => {
+                    const itemCategory = Array.isArray(item.blog_categories)
+                      ? item.blog_categories[0]
+                      : item.blog_categories;
+
+                    return (
+                      <div
+                        className="blog-related-item"
+                        key={item.id}
+                      >
+                        <article className="blog-related-card">
                           <Link
-                            href={`/blog/kategori/${itemCategory.slug}`}
-                            className="blog-related-category"
+                            href={`/blog/${item.slug}`}
+                            className="blog-related-card-link"
                           >
-                            {itemCategory.name}
+                            <div className="blog-related-image">
+                              <img
+                                src={item.cover_image || DEFAULT_BLOG_COVER}
+                                alt={item.title}
+                                loading="lazy"
+                              />
+                            </div>
                           </Link>
-                        ) : (
-                          <span className="blog-related-category">
-                            {itemCategory.name}
-                          </span>
-                        )
-                      )}
 
-                      <h3>
-                        <Link href={`/blog/${item.slug}`}>
-                          {item.title}
-                        </Link>
-                      </h3>
+                          <div className="blog-related-content">
+                            {itemCategory?.name && (
+                              itemCategory?.slug ? (
+                                <Link
+                                  href={`/blog/kategori/${itemCategory.slug}`}
+                                  className="blog-related-category"
+                                >
+                                  {itemCategory.name}
+                                </Link>
+                              ) : (
+                                <span className="blog-related-category">
+                                  {itemCategory.name}
+                                </span>
+                              )
+                            )}
 
-                      <time dateTime={item.published_at}>
-                        {formatDate(item.published_at)}
-                      </time>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        )}
+                            <h3>
+                              <Link href={`/blog/${item.slug}`}>
+                                {item.title}
+                              </Link>
+                            </h3>
+
+                            <time dateTime={item.published_at}>
+                              {formatDate(item.published_at)}
+                            </time>
+                          </div>
+                        </article>
+
+                        {/* BANNER: BETWEEN RELATED ARTICLES */}
+                        {index === 0 && relatedBanners.length > 0 && (
+                          <BannerPlacement
+                            banners={relatedBanners}
+                            placement="between_related"
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* RIGHT SIDEBAR */}
+          {hasRightSidebar && (
+            <aside className="blog-detail-sidebar blog-detail-sidebar-right">
+              <BannerPlacement
+                banners={rightSidebarBanners}
+                placement="right_sidebar"
+                location="sidebar"
+              />
+            </aside>
+          )}
+        </div>
       </div>
 
+      {/* BANNER: ABOVE FOOTER */}
+      <BannerPlacement
+        banners={getBanners('above_footer')}
+        placement="above_footer"
+      />
+
       <footer className="blog-detail-footer">
-        <p>© {new Date().getFullYear()} LinkUsaha. Semua hak dilindungi.</p>
-        <Link href="/">Buat website usaha sendiri</Link>
+        <p>
+          © {new Date().getFullYear()} LinkUsaha. Semua hak dilindungi.
+        </p>
+
+        <Link href="/">
+          Buat website usaha sendiri
+        </Link>
       </footer>
 
       <style>{`
@@ -713,7 +1006,7 @@ export default async function BlogDetailPage({ params }) {
         }
 
         .blog-detail-container {
-          width: min(100% - 40px, 900px);
+          width: min(100% - 40px, 1200px);
           margin: 0 auto;
           padding: 34px 0 80px;
         }
@@ -738,6 +1031,36 @@ export default async function BlogDetailPage({ params }) {
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+        }
+
+        /* ARTICLE LAYOUT */
+        .blog-detail-layout {
+          display: grid;
+          grid-template-columns: minmax(0, 900px);
+          justify-content: center;
+          align-items: start;
+          gap: 24px;
+        }
+
+        .blog-detail-main {
+          width: 100%;
+          min-width: 0;
+        }
+
+        .blog-detail-sidebar {
+          width: 100%;
+          min-width: 0;
+        }
+
+        .blog-detail-sidebar .detail-banner-placement {
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        .blog-detail-sidebar .detail-banner {
+          position: sticky;
+          top: 90px;
         }
 
         .blog-article-heading {
@@ -920,6 +1243,7 @@ export default async function BlogDetailPage({ params }) {
           transform: translateY(-2px);
         }
 
+        /* RELATED ARTICLES */
         .blog-related-section {
           margin-top: 80px;
           padding-top: 38px;
@@ -958,6 +1282,15 @@ export default async function BlogDetailPage({ params }) {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 20px;
+          align-items: start;
+        }
+
+        .blog-related-item {
+          min-width: 0;
+        }
+
+        .blog-related-item > .detail-banner-placement {
+          margin-top: 18px;
         }
 
         .blog-related-card {
@@ -1032,6 +1365,7 @@ export default async function BlogDetailPage({ params }) {
           font-size: 12px;
         }
 
+        /* FOOTER */
         .blog-detail-footer {
           display: flex;
           justify-content: space-between;
@@ -1051,6 +1385,110 @@ export default async function BlogDetailPage({ params }) {
           color: #16845b;
           font-weight: 700;
           text-decoration: none;
+        }
+
+        /* =====================================
+           BANNER STYLING
+        ===================================== */
+
+        .detail-banner-placement {
+          width: 100%;
+          min-width: 0;
+        }
+
+        .detail-banner {
+          width: 100%;
+          min-width: 0;
+          overflow: hidden;
+          border-radius: 12px;
+        }
+
+        .detail-banner a {
+          display: block;
+          width: 100%;
+        }
+
+        .detail-banner img {
+          display: block;
+          width: 100%;
+          height: auto;
+          max-width: 100%;
+          object-fit: contain;
+        }
+
+        .detail-banner-horizontal {
+          width: 100%;
+        }
+
+        .detail-banner-vertical {
+          width: 100%;
+        }
+
+        .detail-banner-compact {
+          width: 100%;
+          max-width: 680px;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        .detail-banner-auto {
+          width: 100%;
+        }
+
+        .detail-banner-below_header,
+        .detail-banner-above_footer {
+          width: min(100% - 40px, 1200px);
+          margin: 18px auto;
+        }
+
+        .detail-banner-below_article_title {
+          margin: 0 auto 30px;
+        }
+
+        .detail-banner-above_related {
+          margin-top: 35px;
+        }
+
+        .detail-banner-between_article_sections {
+          margin: 30px 0;
+        }
+
+        .detail-banner-between_related {
+          margin: 12px 0;
+        }
+
+        .detail-banner-below_article {
+          margin: 35px 0;
+        }
+
+        .detail-banner-left_sidebar,
+        .detail-banner-right_sidebar {
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1100px) {
+          .blog-detail-layout {
+            grid-template-columns: minmax(0, 900px) !important;
+          }
+
+          .blog-detail-sidebar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+          }
+
+          .blog-detail-sidebar .detail-banner {
+            position: static;
+          }
+
+          .blog-detail-sidebar .detail-banner-placement {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+          }
         }
 
         @media (max-width: 700px) {
@@ -1128,6 +1566,21 @@ export default async function BlogDetailPage({ params }) {
         @media (max-width: 640px) {
           .blog-detail-page .lu-header-nav {
             display: none;
+          }
+        }
+
+        @media (max-width: 600px) {
+          .detail-banner-below_header,
+          .detail-banner-above_footer {
+            width: calc(100% - 32px);
+          }
+
+          .blog-detail-sidebar {
+            grid-template-columns: minmax(0, 1fr);
+          }
+
+          .blog-detail-sidebar .detail-banner-placement {
+            grid-template-columns: minmax(0, 1fr);
           }
         }
 
