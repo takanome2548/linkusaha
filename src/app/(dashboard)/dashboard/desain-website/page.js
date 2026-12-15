@@ -1682,29 +1682,34 @@ export default function WebsiteEditorPage() {
               data-theme={designConfig.themeId}
             >
               <WebsiteRenderer
-                business={business}
-                designConfig={designConfig}
-                contentConfig={contentConfig}
-                products={(content.products?.items || [])
-                  .filter((product) => product.isActive !== false)
-                  .map((product) => ({
-                    ...product,
-                    is_active: true,
-                    is_available: true,
-                    image_url:
-                      product.image_url ||
-                      product.imageUrl ||
-                      product.image_path ||
-                      product.imagePath ||
-                      product.photo_url ||
-                      product.photo_path ||
-                      product.photo ||
-                      product.image ||
-                      '',
-                  }))}
-                cartEnabled={false}
-                previewMode={true}
-              />
+  business={business}
+  designConfig={designConfig}
+  contentConfig={contentConfig}
+  products={(content.products?.items || [])
+    .filter((product) => product.isActive !== false)
+    .map((product) => ({
+      ...product,
+      is_active: true,
+      is_available: true,
+      image_url:
+        product.image_url ||
+        product.imageUrl ||
+        product.image_path ||
+        product.imagePath ||
+        product.photo_url ||
+        product.photo_path ||
+        product.photo ||
+        product.image ||
+        '',
+    }))}
+  cartEnabled={false}
+  previewMode={true}
+  onSectionClick={(sectionId) => {
+    setActiveSection(sectionId);
+    setShowRightPanel(true);
+  }}
+  selectedSectionId={activeSection}
+/>
             </div>
           </div>
         </section>

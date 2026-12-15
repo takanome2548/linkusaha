@@ -4,8 +4,12 @@
  * Phase 04: Website Editor
  *
  * Mengelola konten setiap section website.
- * Belum terhubung ke database.
+ * Mendukung Galeri dan Testimoni.
  */
+
+// ==========================================
+// DEFAULT CONFIGURATION
+// ==========================================
 
 export const DEFAULT_CONTENT_CONFIG = {
   version: 1,
@@ -93,14 +97,7 @@ export const DEFAULT_CONTENT_CONFIG = {
 
     testimonials: {
       title: 'Apa Kata Pelanggan?',
-      items: [
-        {
-          id: 'testimonial-1',
-          name: 'Pelanggan',
-          message: 'Pelayanan ramah dan produk berkualitas.',
-          rating: 5,
-        },
-      ],
+      items: [],
     },
 
     location: {
@@ -124,6 +121,122 @@ export const DEFAULT_CONTENT_CONFIG = {
     },
   },
 };
+
+// ==========================================
+// ID GENERATOR
+// ==========================================
+
+function createItemId(prefix = 'item') {
+  if (
+    typeof crypto !== 'undefined' &&
+    typeof crypto.randomUUID === 'function'
+  ) {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+
+  return `${prefix}-${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2, 9)}`;
+}
+
+// ==========================================
+// NORMALIZE GALLERY ITEM
+// ==========================================
+
+export function normalizeGalleryItem(item = {}) {
+  if (typeof item === 'string') {
+    return {
+      id: createItemId('gallery'),
+      image: item,
+      caption: '',
+      isActive: true,
+    };
+  }
+
+  return {
+    id: item.id || createItemId('gallery'),
+    image:
+      item.image ??
+      item.image_path ??
+      item.imagePath ??
+      item.url ??
+      null,
+    caption: String(item.caption || ''),
+    isActive: item.isActive !== false,
+  };
+}
+
+// ==========================================
+// NORMALIZE TESTIMONIAL ITEM
+// ==========================================
+
+export function normalizeTestimonialItem(item = {}) {
+  return {
+    id: item.id || createItemId('testimonial'),
+    name: String(item.name || ''),
+    message: String(item.message || ''),
+    rating: Math.min(
+      5,
+      Math.max(1, Number(item.rating) || 5)
+    ),
+    image:
+      item.image ??
+      item.image_path ??
+      item.imagePath ??
+      null,
+    isActive: item.isActive !== false,
+  };
+}
+
+// ==========================================
+// NORMALIZE CONTENT CONFIG
+// ==========================================
+
+export function normalizeContentConfig(config) {
+  const defaults = createDefaultContentConfig();
+
+  if (!config || typeof config !== 'object') {
+    return defaults;
+  }
+
+  const sections = config.sections || {};
+
+  const gallery = sections.gallery || {};
+  const testimonials = sections.testimonials || {};
+
+  return {
+    ...defaults,
+    ...config,
+
+    business: {
+      ...defaults.business,
+      ...(config.business || {}),
+    },
+
+    sections: {
+      ...defaults.sections,
+      ...sections,
+
+      gallery: {
+        ...defaults.sections.gallery,
+        ...gallery,
+        images: Array.isArray(gallery.images)
+          ? gallery.images.map(normalizeGalleryItem)
+          : Array.isArray(gallery.items)
+            ? gallery.items.map(normalizeGalleryItem)
+            : [],
+      },
+
+      testimonials: {
+        ...defaults.sections.testimonials,
+        ...testimonials,
+        items: Array.isArray(testimonials.items)
+          ? testimonials.items.map(normalizeTestimonialItem)
+          : [],
+      },
+    },
+  };
+}
 
 // ==========================================
 // CLONE CONFIGURATION
@@ -188,6 +301,24 @@ export function updateSectionContent(
 }
 
 // ==========================================
+// SECTION COLLECTION FIELD
+// ==========================================
+
+function getCollectionField(sectionId) {
+  if (sectionId === 'gallery') return 'images';
+
+  if (
+    sectionId === 'products' ||
+    sectionId === 'categories' ||
+    sectionId === 'testimonials'
+  ) {
+    return 'items';
+  }
+
+  return null;
+}
+
+// ==========================================
 // ADD ITEM TO SECTION
 // ==========================================
 
@@ -197,23 +328,25 @@ export function addSectionItem(
   item
 ) {
   const section = config?.sections?.[sectionId];
+  const collectionField = getCollectionField(sectionId);
 
-  if (!section) return config;
+  if (!section || !collectionField) {
+    return config;
+  }
 
-  const collectionField =
-    sectionId === 'products'
-      ? 'items'
-      : sectionId === 'categories'
-        ? 'items'
-        : sectionId === 'testimonials'
-          ? 'items'
-          : sectionId === 'gallery'
-            ? 'images'
-            : null;
+  let normalizedItem = item;
 
-  if (!collectionField) return config;
+  if (sectionId === 'gallery') {
+    normalizedItem = normalizeGalleryItem(item);
+  }
 
-  const currentItems = section[collectionField] || [];
+  if (sectionId === 'testimonials') {
+    normalizedItem = normalizeTestimonialItem(item);
+  }
+
+  const currentItems = Array.isArray(section[collectionField])
+    ? section[collectionField]
+    : [];
 
   return {
     ...config,
@@ -223,7 +356,7 @@ export function addSectionItem(
         ...section,
         [collectionField]: [
           ...currentItems,
-          item,
+          normalizedItem,
         ],
       },
     },
@@ -241,10 +374,36 @@ export function updateSectionItem(
   updates
 ) {
   const section = config?.sections?.[sectionId];
+  const collectionField = getCollectionField(sectionId);
 
-  if (!section || !Array.isArray(section.items)) {
+  if (!section || !collectionField) {
     return config;
   }
+
+  const currentItems = section[collectionField];
+
+  if (!Array.isArray(currentItems)) {
+    return config;
+  }
+
+  const updatedItems = currentItems.map((item) => {
+    if (item.id !== itemId) return item;
+
+    const updatedItem = {
+      ...item,
+      ...updates,
+    };
+
+    if (sectionId === 'gallery') {
+      return normalizeGalleryItem(updatedItem);
+    }
+
+    if (sectionId === 'testimonials') {
+      return normalizeTestimonialItem(updatedItem);
+    }
+
+    return updatedItem;
+  });
 
   return {
     ...config,
@@ -252,11 +411,7 @@ export function updateSectionItem(
       ...config.sections,
       [sectionId]: {
         ...section,
-        items: section.items.map((item) =>
-          item.id === itemId
-            ? { ...item, ...updates }
-            : item
-        ),
+        [collectionField]: updatedItems,
       },
     },
   };
@@ -272,11 +427,11 @@ export function removeSectionItem(
   itemId
 ) {
   const section = config?.sections?.[sectionId];
+  const collectionField = getCollectionField(sectionId);
 
-  if (!section) return config;
-
-  const collectionField =
-    sectionId === 'gallery' ? 'images' : 'items';
+  if (!section || !collectionField) {
+    return config;
+  }
 
   const currentItems = section[collectionField];
 
@@ -299,6 +454,129 @@ export function removeSectionItem(
       },
     },
   };
+}
+
+// ==========================================
+// REORDER SECTION ITEMS
+// ==========================================
+
+export function reorderSectionItems(
+  config,
+  sectionId,
+  orderedIds
+) {
+  const section = config?.sections?.[sectionId];
+  const collectionField = getCollectionField(sectionId);
+
+  if (
+    !section ||
+    !collectionField ||
+    !Array.isArray(section[collectionField]) ||
+    !Array.isArray(orderedIds)
+  ) {
+    return config;
+  }
+
+  const currentItems = section[collectionField];
+
+  const itemMap = new Map(
+    currentItems.map((item) => [item.id, item])
+  );
+
+  const reorderedItems = orderedIds
+    .map((id) => itemMap.get(id))
+    .filter(Boolean);
+
+  const includedIds = new Set(orderedIds);
+
+  const remainingItems = currentItems.filter(
+    (item) => !includedIds.has(item.id)
+  );
+
+  return {
+    ...config,
+    sections: {
+      ...config.sections,
+      [sectionId]: {
+        ...section,
+        [collectionField]: [
+          ...reorderedItems,
+          ...remainingItems,
+        ],
+      },
+    },
+  };
+}
+
+// ==========================================
+// VALIDATION HELPERS
+// ==========================================
+
+function isValidText(value, maxLength) {
+  return (
+    typeof value === 'string' &&
+    value.length <= maxLength
+  );
+}
+
+function isValidImageValue(value) {
+  return (
+    value === null ||
+    value === undefined ||
+    typeof value === 'string'
+  );
+}
+
+// ==========================================
+// VALIDATE GALLERY
+// ==========================================
+
+function validateGallery(section) {
+  if (!Array.isArray(section.images)) {
+    return false;
+  }
+
+  return section.images.every((item) => {
+    if (!item || typeof item !== 'object') {
+      return false;
+    }
+
+    return (
+      typeof item.id === 'string' &&
+      item.id.length > 0 &&
+      isValidImageValue(item.image) &&
+      isValidText(item.caption, 300) &&
+      typeof item.isActive === 'boolean'
+    );
+  });
+}
+
+// ==========================================
+// VALIDATE TESTIMONIALS
+// ==========================================
+
+function validateTestimonials(section) {
+  if (!Array.isArray(section.items)) {
+    return false;
+  }
+
+  return section.items.every((item) => {
+    if (!item || typeof item !== 'object') {
+      return false;
+    }
+
+    return (
+      typeof item.id === 'string' &&
+      item.id.length > 0 &&
+      isValidText(item.name, 120) &&
+      isValidText(item.message, 1000) &&
+      Number.isInteger(item.rating) &&
+      item.rating >= 1 &&
+      item.rating <= 5 &&
+      isValidImageValue(item.image) &&
+      typeof item.isActive === 'boolean'
+    );
+  });
 }
 
 // ==========================================
@@ -340,9 +618,23 @@ export function validateContentConfig(config) {
     'footer',
   ];
 
-  return requiredSections.every(
+  const hasRequiredSections = requiredSections.every(
     (sectionId) =>
       config.sections[sectionId] &&
       typeof config.sections[sectionId] === 'object'
   );
+
+  if (!hasRequiredSections) {
+    return false;
+  }
+
+  if (!validateGallery(config.sections.gallery)) {
+    return false;
+  }
+
+  if (!validateTestimonials(config.sections.testimonials)) {
+    return false;
+  }
+
+  return true;
 }

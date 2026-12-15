@@ -9,12 +9,13 @@ import {
   ExternalLink,
   ShieldCheck,
   LogOut,
-  Eye,
   CreditCard,
   Store,
   TrendingUp,
   UsersRound,
   Globe,
+  Images,
+  MessageSquareQuote,
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
@@ -73,6 +74,16 @@ export default async function DashboardLayout({ children }) {
       icon: Package,
     },
     {
+      href: '/dashboard/galeri',
+      label: 'Galeri',
+      icon: Images,
+    },
+    {
+      href: '/dashboard/testimoni',
+      label: 'Testimoni',
+      icon: MessageSquareQuote,
+    },
+    {
       href: '/dashboard/pengaturan',
       label: 'Pengaturan',
       icon: Settings,
@@ -102,15 +113,15 @@ export default async function DashboardLayout({ children }) {
       icon: Store,
     },
     {
-  href: '/dashboard/admin/pembayaran',
-  label: 'Langganan & Pembayaran',
-  icon: CreditCard,
-},
-{
-  href: '/dashboard/admin/pengguna',
-  label: 'Manajemen Pengguna',
-  icon: UsersRound,
-},
+      href: '/dashboard/admin/pembayaran',
+      label: 'Langganan & Pembayaran',
+      icon: CreditCard,
+    },
+    {
+      href: '/dashboard/admin/pengguna',
+      label: 'Manajemen Pengguna',
+      icon: UsersRound,
+    },
   ];
 
   // Pilih navigasi berdasarkan role
@@ -183,6 +194,7 @@ export default async function DashboardLayout({ children }) {
                     : 'Administrator'}
                 </strong>
               </div>
+
               <div style={{ overflowWrap: 'anywhere' }}>
                 {user.email}
               </div>
@@ -322,7 +334,9 @@ export default async function DashboardLayout({ children }) {
             key={href}
           >
             <Icon size={21} strokeWidth={1.9} />
-            <span>{isPlatformAdmin ? 'Admin' : label}</span>
+            <span>
+              {isPlatformAdmin ? 'Admin' : label}
+            </span>
           </Link>
         ))}
       </nav>

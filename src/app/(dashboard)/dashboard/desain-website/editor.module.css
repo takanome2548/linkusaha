@@ -2654,3 +2654,109 @@
     transition: none;
   }
 }
+
+
+/* =====================================================
+   INDEPENDENT SCROLL — WEBSITE BUILDER
+   Panel kiri, preview, dan panel kanan scroll terpisah
+===================================================== */
+
+/* Batasi editor sesuai tinggi layar */
+.editor {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Topbar tetap berada di atas */
+.topbar {
+  position: relative;
+  z-index: 30;
+  flex-shrink: 0;
+}
+
+/* Area kerja mengisi sisa tinggi layar */
+.workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Panel kiri dan kanan memiliki scroll masing-masing */
+.leftPanel,
+.rightPanel {
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d5ded8 transparent;
+}
+
+/* Area preview tidak ikut bergulir bersama halaman */
+.previewArea {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Hanya konten website preview yang bergulir */
+.previewCanvas {
+  flex: 1 1 auto;
+  height: 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd6ce transparent;
+}
+
+/* Pastikan frame website mengikuti tinggi kontennya */
+.websiteFrame {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+/* Tablet dan desktop */
+@media (min-width: 601px) {
+  .workspace {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .leftPanel,
+  .rightPanel {
+    position: relative;
+    min-height: 0;
+  }
+}
+
+/* Mobile tetap menggunakan navigasi panel yang sudah ada */
+@media (max-width: 600px) {
+  .editor {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .workspace {
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .previewArea {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .previewCanvas {
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

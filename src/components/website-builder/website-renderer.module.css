@@ -2774,3 +2774,186 @@
     font-size: 13px;
   }
 }
+
+/* =====================================================
+   LINKUSAHA — GOOGLE MAPS EMBED
+===================================================== */
+
+.location {
+  align-items: flex-start;
+}
+
+.locationContent {
+  width: 100%;
+  max-width: 900px;
+  min-width: 0;
+}
+
+.locationMap {
+  position: relative;
+  width: 100%;
+  margin: 20px 0;
+  overflow: hidden;
+  border: 1px solid #e5ebe6;
+  border-radius: 14px;
+  background: #edf2ee;
+  aspect-ratio: 16 / 7;
+  min-height: 220px;
+}
+
+.locationMap iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  border: 0;
+}
+
+@container storefront (max-width: 640px) {
+  .locationMap {
+    aspect-ratio: 4 / 3;
+    min-height: 220px;
+    margin: 16px 0;
+    border-radius: 11px;
+  }
+
+  .locationMap iframe {
+    min-height: 220px;
+  }
+}
+
+/* =====================================================
+   LINKUSAHA — LOCATION SECTION PRESETS
+===================================================== */
+
+/* MAP SPLIT: alamat dan peta berdampingan */
+.location[data-section-preset='map-split'] .locationContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.95fr);
+  align-items: center;
+  column-gap: 30px;
+  row-gap: 10px;
+  max-width: 1100px;
+}
+
+.location[data-section-preset='map-split'] .locationContent > :not(.locationMap) {
+  grid-column: 1;
+}
+
+.location[data-section-preset='map-split'] .locationMap {
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  align-self: stretch;
+  min-height: 280px;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+}
+
+/* MAP CENTERED: seluruh konten berada di tengah */
+.location[data-section-preset='map-centered'] {
+  justify-content: center;
+  text-align: center;
+}
+
+.location[data-section-preset='map-centered'] .locationIcon {
+  display: none;
+}
+
+.location[data-section-preset='map-centered'] .locationContent {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.location[data-section-preset='map-centered'] .locationContent p {
+  max-width: 650px;
+  margin: 12px auto;
+}
+
+.location[data-section-preset='map-centered'] .locationMap {
+  max-width: 850px;
+  margin: 24px auto;
+  aspect-ratio: 16 / 7;
+}
+
+.location[data-section-preset='map-centered'] .locationContent a {
+  justify-content: center;
+}
+
+/* ADDRESS CARD: informasi alamat dalam kartu */
+.location[data-section-preset='address-card'] {
+  align-items: center;
+}
+
+.location[data-section-preset='address-card'] .locationContent {
+  width: 100%;
+  max-width: 900px;
+  padding: 26px;
+  border: 1px solid #e5ebe6;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(20, 40, 28, 0.05);
+}
+
+.location[data-section-preset='address-card'] .locationContent p {
+  margin: 12px 0;
+}
+
+.location[data-section-preset='address-card'] .locationMap {
+  margin: 20px 0 14px;
+  aspect-ratio: 16 / 7;
+}
+
+/* RESPONSIVE TABLET */
+@container storefront (min-width: 641px) and (max-width: 900px) {
+  .location[data-section-preset='map-split'] .locationContent {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.9fr);
+    column-gap: 18px;
+  }
+
+  .location[data-section-preset='map-split'] .locationMap {
+    min-height: 240px;
+  }
+}
+
+/* RESPONSIVE MOBILE */
+@container storefront (max-width: 640px) {
+  .location[data-section-preset='map-split'] {
+    align-items: flex-start;
+  }
+
+  .location[data-section-preset='map-split'] .locationContent {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .location[data-section-preset='map-split'] .locationMap {
+    width: 100%;
+    min-height: 220px;
+    aspect-ratio: 4 / 3;
+    margin: 12px 0;
+  }
+
+  .location[data-section-preset='map-centered'] .locationContent {
+    width: 100%;
+  }
+
+  .location[data-section-preset='map-centered'] .locationMap {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin: 18px auto;
+  }
+
+  .location[data-section-preset='address-card'] .locationContent {
+    padding: 17px;
+    border-radius: 13px;
+  }
+
+  .location[data-section-preset='address-card'] .locationMap {
+    aspect-ratio: 4 / 3;
+    min-height: 220px;
+  }
+}

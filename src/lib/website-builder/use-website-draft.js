@@ -17,6 +17,7 @@ import {
 
 import {
   createDefaultContentConfig,
+  normalizeContentConfig,
   validateContentConfig,
 } from '@/lib/website-builder/content-config';
 
@@ -41,12 +42,10 @@ function getStoragePublicUrl(supabase, path) {
 
   if (!cleanPath) return '';
 
-  // URL yang sudah lengkap tidak perlu diproses lagi.
   if (isHttpUrl(cleanPath)) {
     return cleanPath;
   }
 
-  // Hilangkan prefix bucket jika tersimpan bersama path.
   let storagePath = cleanPath.replace(/^\/+/, '');
 
   if (storagePath.startsWith(`${STORAGE_BUCKET}/`)) {
@@ -55,8 +54,6 @@ function getStoragePublicUrl(supabase, path) {
     );
   }
 
-  // Jika path berupa URL storage publik Supabase,
-  // gunakan URL tersebut secara langsung.
   if (
     storagePath.includes('/storage/v1/object/public/')
   ) {
@@ -150,13 +147,15 @@ function createInitialContent(business, supabase) {
 // ==========================================
 
 function hydrateDraftContent(rawContent, business, supabase) {
+  const normalizedContent = normalizeContentConfig(rawContent);
+
   const content = {
-    ...rawContent,
+    ...normalizedContent,
     business: {
-      ...(rawContent?.business || {}),
+      ...normalizedContent.business,
     },
     sections: {
-      ...(rawContent?.sections || {}),
+      ...normalizedContent.sections,
     },
   };
 
@@ -173,22 +172,20 @@ function hydrateDraftContent(rawContent, business, supabase) {
   const currentLogo = content.business.logo;
   const currentCover = content.business.cover;
 
-  content.business.logo = resolveContentImage(
-    supabase,
-    currentLogo,
-    databaseLogo
-  );
+  // Database menjadi sumber utama gambar bisnis.
+  content.business.logo =
+    databaseLogo ||
+    resolveContentImage(supabase, currentLogo, '');
 
-  content.business.cover = resolveContentImage(
-    supabase,
-    currentCover,
-    databaseCover
-  );
+  content.business.cover =
+    databaseCover ||
+    resolveContentImage(supabase, currentCover, '');
 
-  // Data bisnis database menjadi fallback
-  // jika field draft sebelumnya masih kosong.
+  // Sinkronisasi data bisnis.
   content.business.name =
-    content.business.name || business.name || '';
+    content.business.name ||
+    business.name ||
+    '';
 
   content.business.description =
     content.business.description ||
@@ -251,17 +248,47 @@ function parseDraftConfig(rawConfig) {
 
   if (rawConfig.version !== 1) return null;
 
+  const normalizedContent = normalizeContentConfig(
+    rawConfig.content
+  );
+
   if (
     !validateDesignConfig(rawConfig.design) ||
-    !validateContentConfig(rawConfig.content)
+    !validateContentConfig(normalizedContent)
   ) {
     return null;
   }
 
   return {
     design: rawConfig.design,
-    content: rawConfig.content,
+    content: normalizedContent,
   };
+}
+
+// ==========================================
+// ERROR HELPERS
+// ==========================================
+
+function isRevisionConflict(error) {
+  const message = String(
+    error?.message || error?.details || ''
+  );
+
+  return message.includes('DRAFT_REVISION_CONFLICT');
+}
+
+function getErrorMessage(error) {
+  if (isRevisionConflict(error)) {
+    return (
+      'Draft telah berubah di tempat lain. ' +
+      'Muat ulang draft terbaru sebelum melanjutkan.'
+    );
+  }
+
+  return (
+    error?.message ||
+    'Terjadi kesalahan saat menyimpan konfigurasi website.'
+  );
 }
 
 // ==========================================
@@ -291,9 +318,14 @@ export function useWebsiteDraft() {
 
   const [isLoaded, setIsLoaded] = useState(false);
 
+  const [conflictError, setConflictError] = useState('');
+
   const saveTimerRef = useRef(null);
   const saveQueueRef = useRef(Promise.resolve());
-  const revisionRef = useRef(0);
+
+  const revisionRef = useRef(1);
+  const conflictRef = useRef(false);
+
   const isMountedRef = useRef(false);
   const supabaseRef = useRef(null);
 
@@ -302,6 +334,55 @@ export function useWebsiteDraft() {
   }
 
   const supabase = supabaseRef.current;
+
+  // ==========================================
+  // SAVE DRAFT THROUGH REVISION RPC
+  // ==========================================
+
+  const enqueueSave = useCallback(
+    (payload, targetBusinessId) => {
+      const savePromise = saveQueueRef.current
+        .catch(() => {})
+        .then(async () => {
+          if (conflictRef.current) {
+            throw new Error('DRAFT_REVISION_CONFLICT');
+          }
+
+          const expectedRevision = revisionRef.current;
+
+          const { data, error } = await supabase.rpc(
+            'save_business_website_draft',
+            {
+              target_business_id: targetBusinessId,
+              expected_revision: expectedRevision,
+              new_draft: payload,
+            }
+          );
+
+          if (error) throw error;
+
+          const newRevision = Number(data);
+
+          if (
+            !Number.isSafeInteger(newRevision) ||
+            newRevision <= expectedRevision
+          ) {
+            throw new Error(
+              'Revision draft dari server tidak valid.'
+            );
+          }
+
+          revisionRef.current = newRevision;
+
+          return newRevision;
+        });
+
+      saveQueueRef.current = savePromise;
+
+      return savePromise;
+    },
+    [supabase]
+  );
 
   // ==========================================
   // LOAD BUSINESS & DRAFT
@@ -314,6 +395,10 @@ export function useWebsiteDraft() {
       try {
         setSaveStatus('loading');
         setLoadError('');
+        setConflictError('');
+
+        conflictRef.current = false;
+        revisionRef.current = 1;
 
         const {
           data: authData,
@@ -378,7 +463,9 @@ export function useWebsiteDraft() {
           error: selectError,
         } = await supabase
           .from('business_website_configs')
-          .select('id, draft_config, published_at')
+          .select(
+            'id, draft_config, draft_revision, published_at'
+          )
           .eq('business_id', business.id)
           .maybeSingle();
 
@@ -390,6 +477,10 @@ export function useWebsiteDraft() {
           const parsed = parseDraftConfig(
             existingRow.draft_config
           );
+
+          revisionRef.current = Number(
+            existingRow.draft_revision
+          ) || 1;
 
           if (parsed) {
             const hydratedContent = hydrateDraftContent(
@@ -413,7 +504,6 @@ export function useWebsiteDraft() {
           }
 
           setPublishedAt(existingRow.published_at || null);
-
           setIsLoaded(true);
           setSaveStatus('saved');
 
@@ -451,7 +541,9 @@ export function useWebsiteDraft() {
             error: retryError,
           } = await supabase
             .from('business_website_configs')
-            .select('draft_config, published_at')
+            .select(
+              'draft_config, draft_revision, published_at'
+            )
             .eq('business_id', business.id)
             .maybeSingle();
 
@@ -469,6 +561,10 @@ export function useWebsiteDraft() {
             );
           }
 
+          revisionRef.current = Number(
+            retryRow.draft_revision
+          ) || 1;
+
           const hydratedContent = hydrateDraftContent(
             retryDraft.content,
             business,
@@ -479,6 +575,8 @@ export function useWebsiteDraft() {
           setContentConfig(hydratedContent);
           setPublishedAt(retryRow.published_at || null);
         } else {
+          revisionRef.current = 1;
+
           setDesignConfig(defaultDesign);
           setContentConfig(defaultContent);
           setPublishedAt(null);
@@ -492,11 +590,7 @@ export function useWebsiteDraft() {
         console.error('Website draft load error:', error);
 
         if (!cancelled) {
-          setLoadError(
-            error?.message ||
-            'Gagal memuat konfigurasi website.'
-          );
-
+          setLoadError(getErrorMessage(error));
           setSaveStatus('error');
         }
       }
@@ -516,7 +610,7 @@ export function useWebsiteDraft() {
   useEffect(() => {
     if (!isLoaded || !businessId) return;
 
-    const revision = ++revisionRef.current;
+    if (conflictRef.current) return;
 
     const payload = createDraftPayload(
       designConfig,
@@ -538,21 +632,11 @@ export function useWebsiteDraft() {
     }
 
     saveTimerRef.current = setTimeout(() => {
-      saveQueueRef.current = saveQueueRef.current
-        .catch(() => {})
-        .then(async () => {
-          const { error } = await supabase
-            .from('business_website_configs')
-            .update({
-              draft_config: payload,
-            })
-            .eq('business_id', businessId);
-
-          if (error) throw error;
-
+      enqueueSave(payload, businessId)
+        .then(() => {
           if (
             isMountedRef.current &&
-            revision === revisionRef.current
+            !conflictRef.current
           ) {
             setSaveStatus('saved');
           }
@@ -560,12 +644,16 @@ export function useWebsiteDraft() {
         .catch((error) => {
           console.error('Website draft save error:', error);
 
-          if (
-            isMountedRef.current &&
-            revision === revisionRef.current
-          ) {
-            setSaveStatus('error');
+          if (!isMountedRef.current) return;
+
+          if (isRevisionConflict(error)) {
+            conflictRef.current = true;
+            setConflictError(getErrorMessage(error));
+            setSaveStatus('conflict');
+            return;
           }
+
+          setSaveStatus('error');
         });
     }, SAVE_DELAY);
 
@@ -579,8 +667,79 @@ export function useWebsiteDraft() {
     contentConfig,
     businessId,
     isLoaded,
-    supabase,
+    enqueueSave,
   ]);
+
+  // ==========================================
+  // RELOAD LATEST DRAFT
+  // ==========================================
+
+  const reloadDraft = useCallback(async () => {
+    if (!businessId || !businessRecord) {
+      throw new Error('Data bisnis belum tersedia.');
+    }
+
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+
+    try {
+      setSaveStatus('loading');
+
+      // Tunggu operasi penyimpanan yang sedang berjalan.
+      await saveQueueRef.current.catch(() => {});
+
+      const {
+        data: row,
+        error,
+      } = await supabase
+        .from('business_website_configs')
+        .select(
+          'draft_config, draft_revision, published_at'
+        )
+        .eq('business_id', businessId)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!row) {
+        throw new Error('Draft website tidak ditemukan.');
+      }
+
+      const parsed = parseDraftConfig(row.draft_config);
+
+      if (!parsed) {
+        throw new Error(
+          'Draft terbaru tidak dapat dibaca atau tidak valid.'
+        );
+      }
+
+      const hydratedContent = hydrateDraftContent(
+        parsed.content,
+        businessRecord,
+        supabase
+      );
+
+      revisionRef.current = Number(row.draft_revision) || 1;
+
+      conflictRef.current = false;
+
+      setConflictError('');
+      setDesignConfig(parsed.design);
+      setContentConfig(hydratedContent);
+      setPublishedAt(row.published_at || null);
+      setSaveStatus('saved');
+
+      return true;
+    } catch (error) {
+      console.error('Website draft reload error:', error);
+
+      setSaveStatus('error');
+
+      throw error;
+    }
+  }, [businessId, businessRecord, supabase]);
 
   // ==========================================
   // PUBLISH WEBSITE
@@ -590,6 +749,12 @@ export function useWebsiteDraft() {
     if (!businessId) {
       throw new Error(
         'Bisnis belum siap untuk dipublikasikan.'
+      );
+    }
+
+    if (conflictRef.current) {
+      throw new Error(
+        'Draft mengalami konflik. Muat ulang draft terbaru sebelum memublikasikan.'
       );
     }
 
@@ -615,30 +780,20 @@ export function useWebsiteDraft() {
         saveTimerRef.current = null;
       }
 
-      ++revisionRef.current;
+      // Simpan versi terbaru sebelum publikasi.
+      await enqueueSave(payload, businessId);
 
-      const savePromise = saveQueueRef.current
-        .catch(() => {})
-        .then(async () => {
-          const { error } = await supabase
-            .from('business_website_configs')
-            .update({
-              draft_config: payload,
-            })
-            .eq('business_id', businessId);
-
-          if (error) throw error;
-        });
-
-      saveQueueRef.current = savePromise;
-
-      await savePromise;
+      if (conflictRef.current) {
+        throw new Error('DRAFT_REVISION_CONFLICT');
+      }
 
       if (isMountedRef.current) {
         setSaveStatus('saved');
       }
 
-      const { error: publishError } = await supabase.rpc(
+      const {
+        error: publishError,
+      } = await supabase.rpc(
         'publish_business_website',
         {
           target_business_id: businessId,
@@ -664,6 +819,12 @@ export function useWebsiteDraft() {
       console.error('Website publish error:', error);
 
       if (isMountedRef.current) {
+        if (isRevisionConflict(error)) {
+          conflictRef.current = true;
+          setConflictError(getErrorMessage(error));
+          setSaveStatus('conflict');
+        }
+
         setPublishStatus('error');
       }
 
@@ -673,6 +834,7 @@ export function useWebsiteDraft() {
     businessId,
     designConfig,
     contentConfig,
+    enqueueSave,
     supabase,
   ]);
 
@@ -710,6 +872,9 @@ export function useWebsiteDraft() {
 
     saveStatus,
     loadError,
+
+    conflictError,
+    reloadDraft,
 
     publishWebsite,
     publishStatus,

@@ -1,11 +1,25 @@
 
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+
 import { createClient } from '@/lib/supabase/server';
-import { saveBusiness, updatePublication } from '@/lib/actions/business';
+
+import {
+  saveBusiness,
+  updatePublication,
+} from '@/lib/actions/business';
+
 import { DashboardLinkActions } from '@/components/dashboard/dashboard-link-actions';
 
-export const metadata = { title: 'Dashboard' };
+import {
+  normalizeContentConfig,
+} from '@/lib/website-builder/content-config';
+
+export const metadata = {
+  title: 'Dashboard',
+  description:
+    'Ringkasan dan pengelolaan website usaha Anda di LinkUsaha.',
+};
 
 const themes = [
   { id: 'ocean-blue', name: 'Ocean Blue', color: '#2879c7' },
@@ -31,6 +45,7 @@ export default async function DashboardPage({ searchParams }) {
       .select('*')
       .eq('owner_id', user.id)
       .maybeSingle(),
+
     supabase
       .from('profiles')
       .select('role')
@@ -42,13 +57,18 @@ export default async function DashboardPage({ searchParams }) {
     redirect('/dashboard/admin');
   }
 
-  // ONBOARDING: pengguna belum memiliki bisnis
+  // ==========================================
+  // ONBOARDING
+  // ==========================================
+
   if (!business) {
     return (
       <div className="dashboard-page">
         <div className="dashboard-welcome">
           <div className="eyebrow">SELAMAT DATANG DI LINKUSAHA</div>
+
           <h1>Yuk, buat website usahamu! 👋</h1>
+
           <p>
             Isi informasi dasar usaha kamu. Tidak perlu langsung sempurna,
             detail lainnya bisa dilengkapi nanti.
@@ -83,6 +103,7 @@ export default async function DashboardPage({ searchParams }) {
 
               <div className="field">
                 <label htmlFor="slug">Alamat website</label>
+
                 <div className="dashboard-slug-input">
                   <span>linkusaha.vercel.app/</span>
                   <input
@@ -92,6 +113,7 @@ export default async function DashboardPage({ searchParams }) {
                     minLength="3"
                   />
                 </div>
+
                 <small className="muted">
                   Boleh dikosongkan. Link akan dibuat otomatis dari nama usaha.
                 </small>
@@ -99,6 +121,7 @@ export default async function DashboardPage({ searchParams }) {
 
               <div className="field">
                 <label htmlFor="category">Kategori usaha</label>
+
                 <select id="category" name="category">
                   <option>Makanan & Minuman</option>
                   <option>Fashion</option>
@@ -112,6 +135,7 @@ export default async function DashboardPage({ searchParams }) {
 
               <div className="field">
                 <label htmlFor="whatsapp_number">Nomor WhatsApp *</label>
+
                 <input
                   id="whatsapp_number"
                   name="whatsapp_number"
@@ -119,6 +143,7 @@ export default async function DashboardPage({ searchParams }) {
                   required
                   placeholder="08xxxxxxxxxx"
                 />
+
                 <small className="muted">
                   Gunakan nomor WhatsApp yang aktif.
                 </small>
@@ -126,6 +151,7 @@ export default async function DashboardPage({ searchParams }) {
 
               <div className="field dashboard-field-full">
                 <label htmlFor="description">Tentang usaha</label>
+
                 <textarea
                   id="description"
                   name="description"
@@ -135,6 +161,7 @@ export default async function DashboardPage({ searchParams }) {
 
               <div className="field">
                 <label htmlFor="opening_hours">Jam operasional</label>
+
                 <input
                   id="opening_hours"
                   name="opening_hours"
@@ -144,6 +171,7 @@ export default async function DashboardPage({ searchParams }) {
 
               <div className="field">
                 <label htmlFor="additional_contact">Kontak tambahan</label>
+
                 <input
                   id="additional_contact"
                   name="additional_contact"
@@ -153,12 +181,14 @@ export default async function DashboardPage({ searchParams }) {
 
               <div className="field">
                 <label htmlFor="logo">Logo usaha</label>
+
                 <input
                   id="logo"
                   name="logo"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                 />
+
                 <small className="muted">
                   JPG, PNG, atau WebP. Maksimal 5 MB.
                 </small>
@@ -166,12 +196,14 @@ export default async function DashboardPage({ searchParams }) {
 
               <div className="field">
                 <label htmlFor="cover">Foto sampul</label>
+
                 <input
                   id="cover"
                   name="cover"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                 />
+
                 <small className="muted">
                   Pilih foto yang menggambarkan usahamu.
                 </small>
@@ -186,13 +218,17 @@ export default async function DashboardPage({ searchParams }) {
 
               <div className="dashboard-theme-options">
                 {themes.map((theme, index) => (
-                  <label key={theme.id} className="dashboard-theme-option">
+                  <label
+                    key={theme.id}
+                    className="dashboard-theme-option"
+                  >
                     <input
                       type="radio"
                       name="theme"
                       value={theme.id}
                       defaultChecked={index === 0}
                     />
+
                     <span style={{ background: theme.color }} />
                     {theme.name}
                   </label>
@@ -204,6 +240,7 @@ export default async function DashboardPage({ searchParams }) {
               <p className="muted">
                 * Wajib diisi. Informasi lainnya bisa dilengkapi kemudian.
               </p>
+
               <button className="btn" type="submit">
                 Buat website usaha →
               </button>
@@ -214,33 +251,83 @@ export default async function DashboardPage({ searchParams }) {
     );
   }
 
-  // DASHBOARD: pengguna sudah memiliki bisnis
-  const [{ count: productCount }, { data: settings }] = await Promise.all([
+  // ==========================================
+  // DASHBOARD DATA
+  // ==========================================
+
+  const [
+    { count: productCount, error: productError },
+    { data: settings },
+    { data: websiteConfig, error: websiteError },
+  ] = await Promise.all([
     supabase
       .from('products')
       .select('*', { count: 'exact', head: true })
       .eq('business_id', business.id),
+
     supabase
       .from('business_settings')
       .select('cart_enabled')
       .eq('business_id', business.id)
       .maybeSingle(),
+
+    supabase
+      .from('business_website_configs')
+      .select('draft_config')
+      .eq('business_id', business.id)
+      .maybeSingle(),
   ]);
 
+  if (productError) {
+    console.error('Dashboard product count error:', productError);
+  }
+
+  if (websiteError) {
+    console.error('Dashboard website config error:', websiteError);
+  }
+
+  // Konten website menggunakan sumber draft yang sama
+  // dengan halaman Galeri, Testimoni, dan Website Builder.
+  const content = normalizeContentConfig(
+    websiteConfig?.draft_config?.content
+  );
+
+  const galleryItems = content.sections.gallery?.images || [];
+  const testimonialItems = content.sections.testimonials?.items || [];
+
+  const galleryCount = galleryItems.length;
+  const activeGalleryCount = galleryItems.filter(
+    (item) => item.isActive
+  ).length;
+
+  const testimonialCount = testimonialItems.length;
+  const activeTestimonialCount = testimonialItems.filter(
+    (item) => item.isActive
+  ).length;
+
   const published = business.publication_status === 'published';
+  const cartEnabled = Boolean(settings?.cart_enabled);
 
   const appUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || 'https://linkusaha.vercel.app'
+    process.env.NEXT_PUBLIC_APP_URL ||
+    'https://linkusaha.vercel.app'
   ).replace(/\/+$/, '');
 
   const websiteUrl = `${appUrl}/${business.slug}`;
 
+  // ==========================================
+  // DASHBOARD VIEW
+  // ==========================================
+
   return (
     <div className="dashboard-page">
+      {/* WELCOME */}
       <div className="dashboard-welcome dashboard-welcome-existing">
         <div>
           <div className="eyebrow">BERANDA USAHA</div>
+
           <h1>Halo, {business.name}! 👋</h1>
+
           <p>
             Senang melihat usahamu berkembang. Apa yang ingin kamu kelola hari ini?
           </p>
@@ -266,11 +353,13 @@ export default async function DashboardPage({ searchParams }) {
         </div>
       )}
 
-      {/* WEBSITE USAHA: LINK DAN PUBLIKASI */}
+      {/* WEBSITE USAHA */}
       <section className="dashboard-website-card">
         <div className="dashboard-website-top">
           <div>
-            <span className="dashboard-card-label">WEBSITE USAHAMU</span>
+            <span className="dashboard-card-label">
+              WEBSITE USAHAMU
+            </span>
 
             <div className="dashboard-website-status">
               <span
@@ -278,6 +367,7 @@ export default async function DashboardPage({ searchParams }) {
                   published ? 'is-published' : ''
                 }`}
               />
+
               {published
                 ? 'Website aktif dan bisa dikunjungi pelanggan'
                 : 'Website belum dipublikasikan'}
@@ -293,13 +383,16 @@ export default async function DashboardPage({ searchParams }) {
           </span>
         </div>
 
-        <div className="dashboard-website-url">{websiteUrl}</div>
+        <div className="dashboard-website-url">
+          {websiteUrl}
+        </div>
 
         <DashboardLinkActions url={websiteUrl} />
 
         <div className="dashboard-website-publication">
           <div>
             <strong>Publikasi website</strong>
+
             <p>
               {published
                 ? 'Website kamu sedang ditampilkan kepada pelanggan.'
@@ -318,7 +411,9 @@ export default async function DashboardPage({ searchParams }) {
               className={`btn ${published ? 'secondary' : ''}`}
               type="submit"
             >
-              {published ? 'Nonaktifkan Website' : 'Aktifkan Website'}
+              {published
+                ? 'Nonaktifkan Website'
+                : 'Aktifkan Website'}
             </button>
           </form>
         </div>
@@ -335,7 +430,7 @@ export default async function DashboardPage({ searchParams }) {
       <div className="dashboard-section-title">
         <div>
           <h2>Ringkasan usahamu</h2>
-          <p>Informasi singkat tentang website kamu.</p>
+          <p>Data konten yang sudah kamu kelola di LinkUsaha.</p>
         </div>
       </div>
 
@@ -345,21 +440,39 @@ export default async function DashboardPage({ searchParams }) {
           <span>Status website</span>
           <strong>{published ? 'Aktif' : 'Nonaktif'}</strong>
           <small>
-            {published ? 'Bisa dilihat pelanggan' : 'Belum terlihat publik'}
+            {published
+              ? 'Bisa dilihat pelanggan'
+              : 'Belum terlihat publik'}
           </small>
         </div>
 
         <div className="panel dashboard-stat-card">
           <div className="dashboard-stat-icon blue">▦</div>
           <span>Produk</span>
-          <strong>{productCount || 0}</strong>
+          <strong>{productCount ?? 0}</strong>
           <small>Produk dalam katalog</small>
+        </div>
+
+        <div className="panel dashboard-stat-card">
+          <div className="dashboard-stat-icon orange">▧</div>
+          <span>Foto galeri</span>
+          <strong>{galleryCount}</strong>
+          <small>{activeGalleryCount} foto ditampilkan</small>
+        </div>
+
+        <div className="panel dashboard-stat-card">
+          <div className="dashboard-stat-icon purple">★</div>
+          <span>Testimoni</span>
+          <strong>{testimonialCount}</strong>
+          <small>
+            {activeTestimonialCount} testimoni ditampilkan
+          </small>
         </div>
 
         <div className="panel dashboard-stat-card">
           <div className="dashboard-stat-icon orange">🛒</div>
           <span>Keranjang</span>
-          <strong>{settings?.cart_enabled ? 'Aktif' : 'Nonaktif'}</strong>
+          <strong>{cartEnabled ? 'Aktif' : 'Nonaktif'}</strong>
           <small>Pesanan melalui WhatsApp</small>
         </div>
       </div>
@@ -368,57 +481,180 @@ export default async function DashboardPage({ searchParams }) {
       <div className="dashboard-section-title">
         <div>
           <h2>Kelola usahamu</h2>
-          <p>Pilih bagian yang ingin kamu ubah.</p>
+          <p>Semua pengelolaan website tersedia di sini.</p>
         </div>
       </div>
 
       <div className="dashboard-manage-grid">
-        <Link href="/dashboard/produk" className="dashboard-manage-card">
+        <Link
+          href="/dashboard/produk"
+          className="dashboard-manage-card"
+        >
           <div className="dashboard-manage-icon green">▦</div>
+
           <div>
             <h3>Produk</h3>
-            <p>Tambah foto, nama, harga, dan deskripsi produk.</p>
+            <p>
+              Tambah foto, nama, harga, dan deskripsi produk.
+            </p>
           </div>
+
           <span className="dashboard-manage-arrow">→</span>
         </Link>
 
-        <Link href="/dashboard/pengaturan" className="dashboard-manage-card">
+        <Link
+          href="/dashboard/pengaturan"
+          className="dashboard-manage-card"
+        >
           <div className="dashboard-manage-icon blue">⌂</div>
+
           <div>
             <h3>Informasi usaha</h3>
-            <p>Ubah nama, alamat, WhatsApp, dan jam buka.</p>
+            <p>
+              Ubah nama, alamat, WhatsApp, dan jam operasional.
+            </p>
           </div>
+
           <span className="dashboard-manage-arrow">→</span>
         </Link>
 
-        <Link href="/dashboard/pengaturan" className="dashboard-manage-card">
+        <Link
+          href="/dashboard/desain-website"
+          className="dashboard-manage-card"
+        >
           <div className="dashboard-manage-icon purple">✦</div>
+
           <div>
-            <h3>Tampilan website</h3>
-            <p>Atur warna dan informasi yang tampil di website.</p>
+            <h3>Desain website</h3>
+            <p>
+              Atur tampilan, warna, susunan, dan bagian website.
+            </p>
           </div>
+
+          <span className="dashboard-manage-arrow">→</span>
+        </Link>
+
+        <Link
+          href="/dashboard/galeri"
+          className="dashboard-manage-card"
+        >
+          <div className="dashboard-manage-icon orange">▧</div>
+
+          <div>
+            <h3>Galeri</h3>
+            <p>
+              Kelola foto aktivitas, produk, dan tempat usaha.
+            </p>
+          </div>
+
+          <span className="dashboard-manage-arrow">→</span>
+        </Link>
+
+        <Link
+          href="/dashboard/testimoni"
+          className="dashboard-manage-card"
+        >
+          <div className="dashboard-manage-icon green">★</div>
+
+          <div>
+            <h3>Testimoni</h3>
+            <p>
+              Kelola ulasan dan penilaian dari pelanggan.
+            </p>
+          </div>
+
           <span className="dashboard-manage-arrow">→</span>
         </Link>
 
         <Link
           href={`/${business.slug}`}
           target="_blank"
+          rel="noopener noreferrer"
           className="dashboard-manage-card"
         >
-          <div className="dashboard-manage-icon orange">◉</div>
+          <div className="dashboard-manage-icon blue">◉</div>
+
           <div>
             <h3>Pratinjau website</h3>
-            <p>Lihat website sebagaimana pelanggan melihatnya.</p>
+            <p>
+              Lihat tampilan website sebagaimana pelanggan melihatnya.
+            </p>
           </div>
+
           <span className="dashboard-manage-arrow">→</span>
         </Link>
       </div>
 
+      {/* RINGKASAN KONTEN WEBSITE */}
+      <div className="dashboard-section-title">
+        <div>
+          <h2>Konten website</h2>
+          <p>
+            Ringkasan konten yang sudah tersedia untuk website usahamu.
+          </p>
+        </div>
+      </div>
+
+      <section className="panel dashboard-content-overview">
+        <div className="dashboard-content-row">
+          <div>
+            <strong>Produk</strong>
+            <span>{productCount ?? 0} produk dalam katalog</span>
+          </div>
+
+          <Link href="/dashboard/produk">
+            Kelola →
+          </Link>
+        </div>
+
+        <div className="dashboard-content-row">
+          <div>
+            <strong>Galeri</strong>
+            <span>
+              {activeGalleryCount} dari {galleryCount} foto ditampilkan
+            </span>
+          </div>
+
+          <Link href="/dashboard/galeri">
+            Kelola →
+          </Link>
+        </div>
+
+        <div className="dashboard-content-row">
+          <div>
+            <strong>Testimoni</strong>
+            <span>
+              {activeTestimonialCount} dari {testimonialCount} testimoni ditampilkan
+            </span>
+          </div>
+
+          <Link href="/dashboard/testimoni">
+            Kelola →
+          </Link>
+        </div>
+
+        <div className="dashboard-content-row">
+          <div>
+            <strong>Desain dan susunan website</strong>
+            <span>
+              Atur bagian website melalui Website Builder.
+            </span>
+          </div>
+
+          <Link href="/dashboard/desain-website">
+            Atur →
+          </Link>
+        </div>
+      </section>
+
+      {/* BANTUAN */}
       <div className="dashboard-help-note">
-        <strong>Butuh bantuan?</strong>
+        <strong>Tips mengelola website</strong>
+
         <span>
-          Pastikan harga dan ketersediaan produk selalu diperbarui.
-          Konfirmasi pesanan tetap dilakukan langsung melalui WhatsApp.
+          Lengkapi informasi usaha, perbarui produk, dan tambahkan foto
+          serta testimoni pelanggan. Pastikan ketersediaan produk selalu
+          diperbarui agar pelanggan mendapatkan informasi yang tepat.
         </span>
       </div>
     </div>

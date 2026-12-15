@@ -64,6 +64,50 @@ function getValue(...values) {
 }
 
 // ==========================================
+// GOOGLE MAPS EMBED
+// ==========================================
+
+function getGoogleMapsEmbedUrl(address, mapsUrl) {
+  let mapQuery = address;
+
+  if (mapsUrl) {
+    try {
+      const parsedUrl = new URL(mapsUrl);
+
+      const query =
+        parsedUrl.searchParams.get('q') ||
+        parsedUrl.searchParams.get('query') ||
+        parsedUrl.searchParams.get('destination') ||
+        parsedUrl.searchParams.get('daddr');
+
+      if (query) {
+        mapQuery = query;
+      } else {
+        const coordinates = parsedUrl.pathname.match(
+          /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/
+        );
+
+        if (coordinates) {
+          mapQuery = `${coordinates[1]},${coordinates[2]}`;
+        }
+      }
+    } catch {
+      // Gunakan alamat jika URL tidak dapat dibaca.
+    }
+  }
+
+  if (!mapQuery && mapsUrl) {
+    mapQuery = mapsUrl;
+  }
+
+  if (!mapQuery) return '';
+
+  return `https://www.google.com/maps?q=${encodeURIComponent(
+    mapQuery
+  )}&output=embed`;
+}
+
+// ==========================================
 // SUPABASE STORAGE IMAGE URL
 // ==========================================
 
@@ -92,8 +136,11 @@ function getStorageImageUrl(value) {
     path = path.substring('business-assets/'.length);
   }
 
-  // Path yang sudah berbentuk URL storage relatif
-  if (path.startsWith('storage/v1/object/public/business-assets/')) {
+  if (
+    path.startsWith(
+      'storage/v1/object/public/business-assets/'
+    )
+  ) {
     return `${supabaseUrl.replace(/\/+$/, '')}/${path}`;
   }
 
@@ -183,6 +230,8 @@ export default function WebsiteRenderer({
   previewMode = false,
   onAddToCart,
   onOrderProduct,
+  onSectionClick,
+  selectedSectionId,
 }) {
   const contentBusiness = contentConfig?.business || {};
   const sectionsContent = contentConfig?.sections || {};
@@ -312,6 +361,26 @@ export default function WebsiteRenderer({
   };
 
   // ========================================
+  // PREVIEW SECTION SELECTION
+  // ========================================
+
+  const handlePreviewSectionClick = (event, sectionId) => {
+    if (!previewMode || !onSectionClick) return;
+
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const interactiveElement = target.closest(
+      'a, button, input, textarea, select, [role="button"]'
+    );
+
+    if (interactiveElement) return;
+
+    onSectionClick(sectionId);
+  };
+
+  // ========================================
   // SECTION RENDERER
   // ========================================
 
@@ -319,9 +388,22 @@ export default function WebsiteRenderer({
     const sectionId = section.id;
     const presetId = section.presetId || '';
 
+    const isSelected =
+      previewMode && selectedSectionId === sectionId;
+
     const commonProps = {
       'data-section': sectionId,
       'data-section-preset': presetId,
+
+      onClick: (event) =>
+        handlePreviewSectionClick(event, sectionId),
+
+      style: isSelected
+        ? {
+            outline: '2px solid #2879c7',
+            outlineOffset: '-2px',
+          }
+        : undefined,
     };
 
     switch (sectionId) {
@@ -769,6 +851,11 @@ export default function WebsiteRenderer({
           businessData.googleMapsUrl
         );
 
+        const mapEmbedUrl = getGoogleMapsEmbedUrl(
+          address,
+          mapsUrl
+        );
+
         return (
           <section
             key={sectionId}
@@ -786,10 +873,27 @@ export default function WebsiteRenderer({
                 {getValue(location.title, 'Kunjungi Kami')}
               </h2>
 
-              <p>{address || 'Alamat belum ditambahkan.'}</p>
+              <p>
+                {address || 'Alamat belum ditambahkan.'}
+              </p>
 
               {location.description && (
                 <p>{location.description}</p>
+              )}
+
+              {mapEmbedUrl && (
+                <div className={styles.locationMap}>
+                  <iframe
+                    src={mapEmbedUrl}
+                    title={`Lokasi ${businessData.name}`}
+                    width="100%"
+                    height="320"
+                    style={{ border: 0 }}
+                    loading="lazy"
+                    allowFullScreen
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
               )}
 
               {mapsUrl && (
