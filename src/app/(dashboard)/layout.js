@@ -104,13 +104,28 @@ export default async function DashboardLayout({ children }) {
   const adminNavigation = [
     {
       href: '/dashboard/admin',
-      label: 'Statistik Admin',
+      label: 'Dashboard',
       icon: TrendingUp,
     },
     {
       href: '/dashboard/admin/bisnis',
-      label: 'Manajemen Bisnis',
+      label: 'Bisnis',
       icon: Store,
+    },
+    {
+      href: '/dashboard/admin/banner',
+      label: 'Banner',
+      icon: Images,
+    },
+    {
+      href: '/dashboard/admin/blog',
+      label: 'Blog',
+      icon: MessageSquareQuote,
+    },
+    {
+      href: '/dashboard/admin/blog/kategori',
+      label: 'Kategori',
+      icon: Package,
     },
     {
       href: '/dashboard/admin/pembayaran',
@@ -199,6 +214,20 @@ export default async function DashboardLayout({ children }) {
                 {user.email}
               </div>
             </div>
+
+            {/* LOGOUT ADMIN */}
+            <form
+              action={signOut}
+              style={{ padding: '0 12px' }}
+            >
+              <button
+                type="submit"
+                className="dashboard-logout"
+              >
+                <LogOut size={16} />
+                Keluar akun
+              </button>
+            </form>
           </>
         ) : (
           <>
@@ -257,21 +286,22 @@ export default async function DashboardLayout({ children }) {
             >
               {user.email}
             </div>
+
+            {/* LOGOUT PEMILIK */}
+            <form
+              action={signOut}
+              style={{ padding: '0 12px' }}
+            >
+              <button
+                type="submit"
+                className="dashboard-logout"
+              >
+                <LogOut size={16} />
+                Keluar akun
+              </button>
+            </form>
           </>
         )}
-
-        {/* LOGOUT */}
-        <div className="side-bottom dashboard-account-bottom">
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="dashboard-logout"
-            >
-              <LogOut size={16} />
-              Keluar akun
-            </button>
-          </form>
-        </div>
       </aside>
 
       {/* MOBILE HEADER */}

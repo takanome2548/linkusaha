@@ -1,5 +1,7 @@
 
 import { Provider } from '@/components/ui/provider';
+import AnalyticsTracker from '@/components/analytics/analytics-tracker';
+
 import './globals.css';
 
 const siteUrl =
@@ -72,7 +74,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id">
       <body>
-        <Provider>{children}</Provider>
+        <Provider>
+          <AnalyticsTracker />
+          {children}
+        </Provider>
       </body>
     </html>
   );

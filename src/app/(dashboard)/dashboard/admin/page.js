@@ -1,6 +1,11 @@
 
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import {
+  DailyVisitsChart,
+  RevenueChart,
+} from '@/components/admin/admin-statistics-charts';
+
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -28,6 +33,36 @@ function formatDate(date) {
     month: 'short',
     year: 'numeric',
   }).format(new Date(date));
+}
+
+function getJakartaDayStart(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value])
+  );
+
+  return new Date(
+    Date.UTC(
+      Number(values.year),
+      Number(values.month) - 1,
+      Number(values.day)
+    ) - 7 * 60 * 60 * 1000
+  );
+}
+
+function formatShortDate(date) {
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'Asia/Jakarta',
+  }).format(date);
 }
 
 function getPaymentStatus(status) {
@@ -91,6 +126,49 @@ function getPaymentStatus(status) {
   };
 }
 
+// Mengambil semua data dengan pagination.
+async function fetchAllRows(buildQuery, pageSize = 1000) {
+  const rows = [];
+
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await buildQuery()
+      .range(offset, offset + pageSize - 1);
+
+    if (error) {
+      return { data: null, error };
+    }
+
+    const page = data || [];
+    rows.push(...page);
+
+    if (page.length < pageSize) break;
+  }
+
+  return { data: rows, error: null };
+}
+
+function getMonthStart(year, month) {
+  return Date.UTC(year, month, 1);
+}
+
+function getMonthlyRevenue(payments, year, month) {
+  const start = getMonthStart(year, month);
+  const end = getMonthStart(year, month + 1);
+
+  return payments
+    .filter((payment) => {
+      if (!payment.paid_at) return false;
+
+      const paidAt = new Date(payment.paid_at).getTime();
+
+      return paidAt >= start && paidAt < end;
+    })
+    .reduce(
+      (total, payment) => total + Number(payment.amount || 0),
+      0
+    );
+}
+
 export default async function AdminPage() {
   const supabase = await createClient();
 
@@ -110,80 +188,165 @@ export default async function AdminPage() {
     redirect('/dashboard');
   }
 
-  // Ambil data menggunakan Supabase Admin Client.
   const admin = createAdminClient();
+
+  // ========================================
+  // ANALYTICS DATE RANGE
+  // ========================================
+
+  const analyticsNow = new Date();
+  const todayStart = getJakartaDayStart(analyticsNow);
+
+  const sevenDaysStart = new Date(
+    todayStart.getTime() - 6 * 24 * 60 * 60 * 1000
+  );
+
+  // ========================================
+  // LOAD DATABASE
+  // ========================================
 
   const [
     profilesResult,
     businessesResult,
     subscriptionsResult,
     paymentsResult,
+    blogResult,
+    analyticsTotalResult,
+    analyticsLast7DaysResult,
   ] = await Promise.all([
-    admin
-      .from('profiles')
-      .select('id,role,created_at')
-      .order('created_at', { ascending: false }),
+    fetchAllRows(() =>
+      admin
+        .from('profiles')
+        .select('id,role,created_at')
+        .order('created_at', { ascending: false })
+    ),
+
+    fetchAllRows(() =>
+      admin
+        .from('businesses')
+        .select('id,name,slug,publication_status,created_at')
+        .order('created_at', { ascending: false })
+    ),
+
+    fetchAllRows(() =>
+      admin
+        .from('subscriptions')
+        .select('business_id,status,expires_at,price,created_at')
+    ),
+
+    fetchAllRows(() =>
+      admin
+        .from('payment_transactions')
+        .select(
+          'id,order_id,business_id,amount,status,paid_at,created_at,payment_type'
+        )
+        .order('created_at', { ascending: false })
+    ),
+
+    fetchAllRows(() =>
+      admin
+        .from('blog_posts')
+        .select('id,title,status,created_at,published_at')
+        .order('created_at', { ascending: false })
+    ),
 
     admin
-      .from('businesses')
-      .select('id,name,slug,publication_status,created_at')
-      .order('created_at', { ascending: false }),
+      .from('website_analytics')
+      .select('*', { count: 'exact', head: true }),
 
-    admin
-      .from('subscriptions')
-      .select('business_id,status,expires_at,price,created_at'),
-
-    admin
-      .from('payment_transactions')
-      .select(
-        'id,order_id,business_id,amount,status,paid_at,created_at,payment_type'
-      )
-      .order('created_at', { ascending: false })
-      .limit(1000),
+    fetchAllRows(() =>
+      admin
+        .from('website_analytics')
+        .select('visitor_id,page_path,business_id,viewed_at')
+        .gte('viewed_at', sevenDaysStart.toISOString())
+        .order('viewed_at', { ascending: false })
+    ),
   ]);
 
   const profiles = profilesResult.data || [];
   const businesses = businessesResult.data || [];
   const subscriptions = subscriptionsResult.data || [];
   const payments = paymentsResult.data || [];
+  const blogPosts = blogResult.data || [];
+
+  const analyticsRows = analyticsLast7DaysResult.data || [];
+  const totalPageViews = analyticsTotalResult.count || 0;
+
+  const analyticsErrors = [
+    analyticsTotalResult.error,
+    analyticsLast7DaysResult.error,
+  ].filter(Boolean);
 
   const dataErrors = [
     profilesResult.error,
     businessesResult.error,
     subscriptionsResult.error,
     paymentsResult.error,
+    blogResult.error,
+    ...analyticsErrors,
   ].filter(Boolean);
 
-  // Statistik pengguna dan bisnis.
+  // ========================================
+  // BUSINESS MAP
+  // ========================================
+
+  const businessMap = new Map(
+    businesses.map((business) => [
+      business.id,
+      business,
+    ])
+  );
+
+  // ========================================
+  // USERS & BUSINESSES
+  // ========================================
+
   const totalPengguna = profiles.length;
   const totalBisnis = businesses.length;
 
-  const websiteAktif = businesses.filter(
-    (business) => business.publication_status === 'published'
-  ).length;
+  // ========================================
+  // SUBSCRIPTIONS & WEBSITE STATUS
+  // ========================================
 
-  const websiteNonaktif = totalBisnis - websiteAktif;
-
-  // Hitung bisnis yang memiliki langganan aktif dan belum kedaluwarsa.
   const now = Date.now();
 
   const activeBusinessIds = new Set(
     subscriptions
-      .filter(
-        (subscription) =>
+      .filter((subscription) => {
+        return (
           subscription.status === 'active' &&
           subscription.expires_at &&
           new Date(subscription.expires_at).getTime() > now
-      )
+        );
+      })
       .map((subscription) => subscription.business_id)
   );
 
   const langgananAktif = activeBusinessIds.size;
 
-  // Transaksi pembayaran berhasil.
-  const successfulPayments = payments.filter(
-    (payment) =>
-      ['settlement', 'capture'].includes(payment.status)
+  const websiteAktif = businesses.filter((business) => {
+    return (
+      business.publication_status === 'published' &&
+      activeBusinessIds.has(business.id)
+    );
+  }).length;
+
+  const websiteNonaktif = totalBisnis - websiteAktif;
+
+  const bisnisBelumBerlangganan = businesses.filter(
+    (business) => !activeBusinessIds.has(business.id)
+  ).length;
+
+  const bisnisBelumPublikasi = businesses.filter(
+    (business) => business.publication_status !== 'published'
+  ).length;
+
+  // ========================================
+  // PAYMENT STATISTICS
+  // ========================================
+
+  const successfulPayments = payments.filter((payment) =>
+    ['settlement', 'capture'].includes(payment.status)
   );
 
   const totalPendapatan = successfulPayments.reduce(
@@ -195,7 +358,8 @@ export default async function AdminPage() {
     (payment) => payment.status === 'pending'
   ).length;
 
-  // Pendapatan bulan berjalan berdasarkan paid_at.
+  const totalTransaksi = payments.length;
+
   const currentDate = new Date();
 
   const currentMonthStart = Date.UTC(
@@ -226,7 +390,114 @@ export default async function AdminPage() {
       0
     );
 
-  // Grafik pendapatan enam bulan terakhir.
+  // ========================================
+  // BLOG STATISTICS
+  // ========================================
+
+  const totalArtikel = blogPosts.length;
+
+  const artikelTerbit = blogPosts.filter(
+    (post) => post.status === 'published'
+  ).length;
+
+  const artikelDraft = blogPosts.filter(
+    (post) => post.status === 'draft'
+  ).length;
+
+  const artikelArsip = blogPosts.filter(
+    (post) => post.status === 'archived'
+  ).length;
+
+  // ========================================
+  // WEBSITE ANALYTICS
+  // ========================================
+
+  const pageViewsToday = analyticsRows.filter(
+    (row) =>
+      new Date(row.viewed_at).getTime() >= todayStart.getTime()
+  ).length;
+
+  const pageViewsLast7Days = analyticsRows.length;
+
+  const uniqueVisitorsLast7Days = new Set(
+    analyticsRows.map((row) => row.visitor_id)
+  ).size;
+
+  // Grafik kunjungan 7 hari terakhir.
+  const dailyAnalytics = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const dayStart = new Date(
+      todayStart.getTime() - i * 24 * 60 * 60 * 1000
+    );
+
+    const nextDayStart = new Date(
+      dayStart.getTime() + 24 * 60 * 60 * 1000
+    );
+
+    const views = analyticsRows.filter((row) => {
+      const viewedAt = new Date(row.viewed_at).getTime();
+
+      return (
+        viewedAt >= dayStart.getTime() &&
+        viewedAt < nextDayStart.getTime()
+      );
+    }).length;
+
+    dailyAnalytics.push({
+      label: formatShortDate(dayStart),
+      views,
+    });
+  }
+
+  const maxDailyViews = Math.max(
+    ...dailyAnalytics.map((item) => item.views),
+    1
+  );
+
+  // Halaman terpopuler.
+  const pageViewMap = new Map();
+
+  analyticsRows.forEach((row) => {
+    const path = row.page_path || '/';
+
+    pageViewMap.set(
+      path,
+      (pageViewMap.get(path) || 0) + 1
+    );
+  });
+
+  const topPages = [...pageViewMap.entries()]
+    .map(([path, views]) => ({ path, views }))
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 5);
+
+  // Website UMKM terpopuler.
+  const businessViewMap = new Map();
+
+  analyticsRows.forEach((row) => {
+    if (!row.business_id) return;
+
+    businessViewMap.set(
+      row.business_id,
+      (businessViewMap.get(row.business_id) || 0) + 1
+    );
+  });
+
+  const topBusinesses = [...businessViewMap.entries()]
+    .map(([businessId, views]) => ({
+      businessId,
+      views,
+      business: businessMap.get(businessId),
+    }))
+    .filter((item) => item.business)
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 5);
+
+  // ========================================
+  // REVENUE CHART: LAST 6 MONTHS
+  // ========================================
+
   const monthlyRevenue = [];
 
   for (let i = 5; i >= 0; i--) {
@@ -241,28 +512,12 @@ export default async function AdminPage() {
     const year = date.getUTCFullYear();
     const month = date.getUTCMonth();
 
-    const start = Date.UTC(year, month, 1);
-    const end = Date.UTC(year, month + 1, 1);
-
-    const revenue = successfulPayments
-      .filter((payment) => {
-        if (!payment.paid_at) return false;
-
-        const paidAt = new Date(payment.paid_at).getTime();
-
-        return paidAt >= start && paidAt < end;
-      })
-      .reduce(
-        (total, payment) => total + Number(payment.amount || 0),
-        0
-      );
-
     monthlyRevenue.push({
       label: new Intl.DateTimeFormat('id-ID', {
         month: 'short',
         timeZone: 'UTC',
       }).format(date),
-      revenue,
+      revenue: getMonthlyRevenue(successfulPayments, year, month),
     });
   }
 
@@ -271,16 +526,24 @@ export default async function AdminPage() {
     1
   );
 
-  // Pemetaan nama bisnis untuk daftar transaksi.
-  const businessMap = new Map(
-    businesses.map((business) => [
-      business.id,
-      business,
-    ])
-  );
+  // ========================================
+  // RECENT ACTIVITY
+  // ========================================
 
   const latestBusinesses = businesses.slice(0, 5);
   const latestPayments = payments.slice(0, 6);
+
+  const latestBlogPosts = [...blogPosts]
+    .sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() -
+        new Date(a.created_at).getTime()
+    )
+    .slice(0, 5);
+
+  // ========================================
+  // MAIN STATISTICS
+  // ========================================
 
   const stats = [
     {
@@ -316,6 +579,14 @@ export default async function AdminPage() {
       href: '/dashboard/admin/pembayaran',
     },
     {
+      label: 'Pembayaran Pending',
+      value: formatNumber(pembayaranPending),
+      icon: '⏳',
+      color: '#d97706',
+      background: '#fffbeb',
+      href: '/dashboard/admin/pembayaran',
+    },
+     {
       label: 'Pendapatan Bulan Ini',
       value: formatRupiah(pendapatanBulanIni),
       icon: '💰',
@@ -324,18 +595,36 @@ export default async function AdminPage() {
       href: '/dashboard/admin/pembayaran',
     },
     {
-      label: 'Pembayaran Pending',
-      value: formatNumber(pembayaranPending),
-      icon: '⏳',
+      label: 'Total Artikel Blog',
+      value: formatNumber(totalArtikel),
+      icon: '📝',
+      color: '#7c3aed',
+      background: '#f5f3ff',
+      href: '/dashboard/admin/blog',
+    },
+    {
+      label: 'Artikel Terbit',
+      value: formatNumber(artikelTerbit),
+      icon: '📢',
+      color: '#16a34a',
+      background: '#f0fdf4',
+      href: '/dashboard/admin/blog',
+    },
+    {
+      label: 'Artikel Draft',
+      value: formatNumber(artikelDraft),
+      icon: '📄',
       color: '#d97706',
       background: '#fffbeb',
-      href: '/dashboard/admin/pembayaran',
+      href: '/dashboard/admin/blog',
     },
   ];
 
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-      {/* Header */}
+
+      {/* HEADER */}
+
       <div style={{ marginBottom: 26 }}>
         <div className="eyebrow">AREA INTERNAL</div>
 
@@ -355,11 +644,13 @@ export default async function AdminPage() {
         </p>
       </div>
 
-      {/* Error */}
+      {/* DATABASE ERRORS */}
+
       {dataErrors.length > 0 && (
         <div className="notice error" style={{ marginBottom: 18 }}>
-          Sebagian data statistik gagal dimuat. Periksa kembali
-          koneksi database dan hak akses tabel.
+          Sebagian data statistik gagal dimuat. Periksa koneksi
+          database dan hak akses tabel.
+
           <div style={{ fontSize: 12, marginTop: 5 }}>
             {dataErrors.map((error, index) => (
               <div key={index}>{error.message}</div>
@@ -368,186 +659,396 @@ export default async function AdminPage() {
         </div>
       )}
 
-      {/* Statistik utama */}
+      {/* MAIN STATISTICS */}
+
       <section
+        className="panel"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-          gap: 14,
+          padding: 20,
+          borderRadius: 16,
           marginBottom: 22,
         }}
       >
-        {stats.map((stat) => (
-          <Link
-            key={stat.label}
-            href={stat.href}
-            className="panel"
-            style={{
-              padding: '18px 20px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 14,
-              borderRadius: 14,
-              textDecoration: 'none',
-              color: 'inherit',
-              transition: 'transform 0.2s ease',
-            }}
-          >
-            <div
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 18,
+            gap: 10,
+          }}
+        >
+          <div>
+            <h2 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>
+              Ringkasan Platform
+            </h2>
+
+            <p className="muted" style={{ fontSize: 12, margin: '5px 0 0' }}>
+              Ikhtisar aktivitas dan perkembangan LinkUsaha.
+            </p>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: 12,
+          }}
+        >
+          {stats.map((stat) => (
+            <Link
+              key={stat.label}
+              href={stat.href}
               style={{
-                width: 44,
-                height: 44,
-                minWidth: 44,
-                borderRadius: 12,
-                background: stat.background,
+                minWidth: 0,
+                padding: '13px 14px',
+                border: '1px solid var(--line)',
+                borderRadius: 11,
+                background: 'var(--panel)',
+                textDecoration: 'none',
+                color: 'inherit',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 19,
+                gap: 11,
+                transition: 'all 0.2s ease',
               }}
             >
-              {stat.icon}
-            </div>
-
-            <div style={{ minWidth: 0 }}>
-              <div
-                className="muted"
-                style={{
-                  fontSize: 12,
-                  marginBottom: 6,
-                }}
-              >
-                {stat.label}
-              </div>
-
               <div
                 style={{
-                  fontSize: stat.label === 'Pendapatan Bulan Ini' ? 19 : 25,
-                  fontWeight: 750,
-                  lineHeight: 1.2,
-                  color: stat.color,
-                  overflowWrap: 'anywhere',
+                  width: 36,
+                  height: 36,
+                  minWidth: 36,
+                  borderRadius: 10,
+                  background: stat.background,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 16,
                 }}
               >
-                {stat.value}
+                {stat.icon}
               </div>
-            </div>
-          </Link>
-        ))}
+
+              <div style={{ minWidth: 0 }}>
+                <div
+                  className="muted"
+                  style={{
+                    fontSize: 11,
+                    lineHeight: 1.4,
+                    marginBottom: 4,
+                  }}
+                >
+                  {stat.label}
+                </div>
+
+                <div
+                  style={{
+                    fontSize: 17,
+                    fontWeight: 750,
+                    letterSpacing: '-0.4px',
+                    lineHeight: 1.3,
+                    color: stat.color,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {stat.value}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
-      {/* Grafik dan ringkasan */}
+      {/* WEBSITE ANALYTICS */}
+
       <section
+        className="panel"
+        style={{
+          padding: 22,
+          borderRadius: 16,
+          marginBottom: 22,
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+            marginBottom: 20,
+          }}
+        >
+          <div>
+            <h2 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>
+              Statistik Pengunjung Website
+            </h2>
+
+            <p className="muted" style={{ fontSize: 12, margin: '5px 0 0' }}>
+              Aktivitas kunjungan website LinkUsaha dan website UMKM.
+            </p>
+          </div>
+
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 650,
+              padding: '6px 10px',
+              borderRadius: 20,
+              background: '#eff6ff',
+              color: '#2563eb',
+            }}
+          >
+            7 hari terakhir
+          </span>
+        </div>
+
+        {/* ANALYTICS CARDS */}
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+            gap: 12,
+            marginBottom: 24,
+          }}
+        >
+          {[
+            {
+              label: 'Total Page Views',
+              value: totalPageViews,
+              color: '#2563eb',
+              background: '#eff6ff',
+              icon: '👁️',
+            },
+            {
+              label: 'Kunjungan Hari Ini',
+              value: pageViewsToday,
+              color: '#16a34a',
+              background: '#f0fdf4',
+              icon: '📈',
+            },
+            {
+              label: 'Kunjungan 7 Hari',
+              value: pageViewsLast7Days,
+              color: '#7c3aed',
+              background: '#f5f3ff',
+              icon: '🌐',
+            },
+            {
+              label: 'Pengunjung Unik',
+              value: uniqueVisitorsLast7Days,
+              color: '#0891b2',
+              background: '#ecfeff',
+              icon: '👥',
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              style={{
+                padding: 15,
+                border: '1px solid var(--line)',
+                borderRadius: 12,
+                minWidth: 0,
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  marginBottom: 12,
+                }}
+              >
+                <span
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: 9,
+                    background: item.background,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 14,
+                  }}
+                >
+                  {item.icon}
+                </span>
+
+                <span className="muted" style={{ fontSize: 11 }}>
+                  {item.label}
+                </span>
+              </div>
+
+              <strong
+                style={{
+                  fontSize: 24,
+                  color: item.color,
+                  letterSpacing: '-0.5px',
+                }}
+              >
+                {formatNumber(item.value)}
+              </strong>
+            </div>
+          ))}
+        </div>
+
+       
+{/* DAILY VISITOR CHART */}
+
+<div
+  style={{
+    borderTop: '1px solid var(--line)',
+    paddingTop: 20,
+    marginBottom: 24,
+  }}
+>
+  <DailyVisitsChart
+    dailyAnalytics={dailyAnalytics}
+    maxDailyViews={maxDailyViews}
+  />
+</div>
+
+
+        {/* TOP PAGES AND BUSINESSES */}
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+            gap: 22,
+            borderTop: '1px solid var(--line)',
+            paddingTop: 20,
+          }}
+        >
+          <div>
+            <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 12px' }}>
+              Halaman Terpopuler
+            </h3>
+
+            {topPages.length === 0 ? (
+              <p className="muted" style={{ fontSize: 12 }}>
+                Belum ada data kunjungan.
+              </p>
+            ) : (
+              topPages.map((item, index) => (
+                <div
+                  key={item.path}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '10px 0',
+                    borderTop: '1px solid var(--line)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <span
+                      className="muted"
+                      style={{ fontSize: 10, marginRight: 7 }}
+                    >
+                      {index + 1}.
+                    </span>
+
+                    <strong
+                      style={{
+                        fontSize: 12,
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {item.path}
+                    </strong>
+                  </div>
+
+                  <strong
+                    style={{
+                      fontSize: 12,
+                      color: '#2563eb',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {formatNumber(item.views)}
+                  </strong>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div>
+            <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 12px' }}>
+              Website UMKM Terpopuler
+            </h3>
+
+            {topBusinesses.length === 0 ? (
+              <p className="muted" style={{ fontSize: 12 }}>
+                Belum ada kunjungan website UMKM.
+              </p>
+            ) : (
+              topBusinesses.map((item, index) => (
+                <div
+                  key={item.businessId}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '10px 0',
+                    borderTop: '1px solid var(--line)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong
+                      style={{
+                        display: 'block',
+                        fontSize: 12,
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {index + 1}. {item.business.name}
+                    </strong>
+
+                    <span className="muted" style={{ fontSize: 11 }}>
+                      /{item.business.slug}
+                    </span>
+                  </div>
+
+                  <strong
+                    style={{
+                      fontSize: 12,
+                      color: '#16a34a',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {formatNumber(item.views)}
+                  </strong>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
+    
+      {/* REVENUE CHART */}
+
+      <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.7fr) minmax(230px, 1fr)',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
           gap: 16,
           marginBottom: 22,
         }}
       >
-        
-
-{/* Grafik pendapatan */}
-<div className="panel" style={{ padding: 22, borderRadius: 16, minWidth: 0 }}>
-  <div style={{ marginBottom: 24 }}>
-    <h2 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>
-      Pendapatan Platform
-    </h2>
-    <p className="muted" style={{ fontSize: 12, margin: '5px 0 0' }}>
-      Tren pendapatan enam bulan terakhir.
-    </p>
-  </div>
-
-  <div style={{ width: '100%', overflow: 'hidden' }}>
-    <svg
-      viewBox="0 0 600 220"
-      width="100%"
-      role="img"
-      aria-label="Grafik garis pendapatan enam bulan terakhir"
-      style={{ display: 'block', overflow: 'visible' }}
-    >
-      {[0, 1, 2, 3].map((tick) => (
-        <line
-          key={tick}
-          x1="48"
-          y1={20 + tick * 48}
-          x2="580"
-          y2={20 + tick * 48}
-          stroke="var(--line)"
-          strokeWidth="1"
-          strokeDasharray="4 5"
+        <RevenueChart
+          monthlyRevenue={monthlyRevenue}
+          maxRevenue={maxRevenue}
+          totalPendapatan={totalPendapatan}
         />
-      ))}
 
-      <polyline
-        points={monthlyRevenue
-          .map((item, index) => {
-            const x = 55 + index * 104;
-            const y = 164 - (item.revenue / maxRevenue) * 132;
-            return `${x},${y}`;
-          })
-          .join(' ')}
-        fill="none"
-        stroke="#2563eb"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+        {/* WEBSITE STATUS */}
 
-      {monthlyRevenue.map((item, index) => {
-        const x = 55 + index * 104;
-        const y = 164 - (item.revenue / maxRevenue) * 132;
-
-        return (
-          <g key={`${item.label}-${index}`}>
-            <circle
-              cx={x}
-              cy={y}
-              r="5"
-              fill="#2563eb"
-              stroke="var(--panel, white)"
-              strokeWidth="2"
-            />
-            <text
-              x={x}
-              y="194"
-              textAnchor="middle"
-              fontSize="12"
-              fill="currentColor"
-            >
-              {item.label}
-            </text>
-            <title>{`${item.label}: ${formatRupiah(item.revenue)}`}</title>
-          </g>
-        );
-      })}
-    </svg>
-  </div>
-
-  <div
-    style={{
-      marginTop: 12,
-      paddingTop: 16,
-      borderTop: '1px solid var(--line)',
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      gap: 10,
-      flexWrap: 'wrap',
-    }}
-  >
-    <span className="muted" style={{ fontSize: 12 }}>
-      Total pendapatan tercatat
-    </span>
-    <strong style={{ fontSize: 15, color: '#16a34a' }}>
-      {formatRupiah(totalPendapatan)}
-    </strong>
-  </div>
-</div>
-
-
-
-        {/* Ringkasan website */}
         <div
           className="panel"
           style={{
@@ -572,118 +1073,214 @@ export default async function AdminPage() {
               margin: '0 0 22px',
             }}
           >
-            Ringkasan publikasi bisnis.
+            Status publikasi dan langganan bisnis.
           </p>
 
-          <div style={{ marginBottom: 20 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: 10,
-                marginBottom: 9,
-                fontSize: 13,
-              }}
-            >
-              <span>Website aktif</span>
-              <strong style={{ color: '#16a34a' }}>
-                {formatNumber(websiteAktif)}
-              </strong>
-            </div>
-
-            <div
-              style={{
-                height: 9,
-                background: 'var(--surface-secondary, #f1f5f9)',
-                borderRadius: 20,
-                overflow: 'hidden',
-              }}
-            >
+          {[
+            {
+              label: 'Website aktif',
+              value: websiteAktif,
+              color: '#16a34a',
+            },
+            {
+              label: 'Website nonaktif',
+              value: websiteNonaktif,
+              color: '#d97706',
+            },
+          ].map((item) => (
+            <div key={item.label} style={{ marginBottom: 20 }}>
               <div
                 style={{
-                  width: `${
-                    totalBisnis > 0
-                      ? (websiteAktif / totalBisnis) * 100
-                      : 0
-                  }%`,
-                  height: '100%',
-                  background: '#16a34a',
-                  borderRadius: 20,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  marginBottom: 9,
+                  fontSize: 13,
                 }}
-              />
-            </div>
-          </div>
+              >
+                <span>{item.label}</span>
 
-          <div style={{ marginBottom: 20 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: 10,
-                marginBottom: 9,
-                fontSize: 13,
-              }}
-            >
-              <span>Website nonaktif</span>
-              <strong style={{ color: '#d97706' }}>
-                {formatNumber(websiteNonaktif)}
-              </strong>
-            </div>
+                <strong style={{ color: item.color }}>
+                  {formatNumber(item.value)}
+                </strong>
+              </div>
 
-            <div
-              style={{
-                height: 9,
-                background: 'var(--surface-secondary, #f1f5f9)',
-                borderRadius: 20,
-                overflow: 'hidden',
-              }}
-            >
               <div
                 style={{
-                  width: `${
-                    totalBisnis > 0
-                      ? (websiteNonaktif / totalBisnis) * 100
-                      : 0
-                  }%`,
-                  height: '100%',
-                  background: '#d97706',
+                  height: 9,
+                  background: 'var(--surface-secondary, #f1f5f9)',
                   borderRadius: 20,
+                  overflow: 'hidden',
                 }}
-              />
+              >
+                <div
+                  style={{
+                    width: `${
+                      totalBisnis > 0
+                        ? (item.value / totalBisnis) * 100
+                        : 0
+                    }%`,
+                    height: '100%',
+                    background: item.color,
+                    borderRadius: 20,
+                  }}
+                />
+              </div>
             </div>
-          </div>
+          ))}
 
           <div
             style={{
               paddingTop: 16,
               borderTop: '1px solid var(--line)',
+              display: 'grid',
+              gap: 14,
             }}
           >
-            <div
-              className="muted"
-              style={{ fontSize: 12, marginBottom: 5 }}
-            >
-              Bisnis belum berlangganan
+            <div>
+              <div className="muted" style={{ fontSize: 12, marginBottom: 5 }}>
+                Bisnis belum berlangganan
+              </div>
+
+              <strong style={{ fontSize: 22 }}>
+                {formatNumber(bisnisBelumBerlangganan)}
+              </strong>
             </div>
 
-            <strong style={{ fontSize: 22 }}>
-              {formatNumber(
-                Math.max(0, totalBisnis - langgananAktif)
-              )}
-            </strong>
+            <div>
+              <div className="muted" style={{ fontSize: 12, marginBottom: 5 }}>
+                Bisnis belum dipublikasikan
+              </div>
+
+              <strong style={{ fontSize: 22 }}>
+                {formatNumber(bisnisBelumPublikasi)}
+              </strong>
+            </div>
           </div>
+        </div>
+      </div>
+
+
+      {/* BLOG SUMMARY */}
+
+      <section
+        className="panel"
+        style={{
+          padding: 22,
+          borderRadius: 16,
+          marginBottom: 22,
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            flexWrap: 'wrap',
+            marginBottom: 18,
+          }}
+        >
+          <div>
+            <h2 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>
+              Ringkasan Blog
+            </h2>
+
+            <p className="muted" style={{ fontSize: 12, margin: '5px 0 0' }}>
+              Statistik konten artikel platform LinkUsaha.
+            </p>
+          </div>
+
+          <Link
+            href="/dashboard/admin/blog"
+            style={{
+              fontSize: 12,
+              color: 'var(--primary, #2563eb)',
+              textDecoration: 'none',
+              fontWeight: 650,
+            }}
+          >
+            Kelola Blog →
+          </Link>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+            gap: 12,
+          }}
+        >
+          {[
+            {
+              label: 'Total Artikel',
+              value: totalArtikel,
+              color: '#2563eb',
+              background: '#eff6ff',
+            },
+            {
+              label: 'Terbit',
+              value: artikelTerbit,
+              color: '#15803d',
+              background: '#dcfce7',
+            },
+            {
+              label: 'Draft',
+              value: artikelDraft,
+              color: '#a16207',
+              background: '#fef9c3',
+            },
+            {
+              label: 'Arsip',
+              value: artikelArsip,
+              color: '#64748b',
+              background: '#f1f5f9',
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              style={{
+                padding: 16,
+                borderRadius: 12,
+                background: item.background,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 12,
+                  color: item.color,
+                  marginBottom: 7,
+                  fontWeight: 650,
+                }}
+              >
+                {item.label}
+              </div>
+
+              <strong
+                style={{
+                  fontSize: 25,
+                  color: item.color,
+                }}
+              >
+                {formatNumber(item.value)}
+              </strong>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Aktivitas terbaru */}
+      {/* RECENT ACTIVITIES */}
+
       <section
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
           gap: 16,
+          marginBottom: 22,
         }}
       >
-        {/* Bisnis terbaru */}
+        {/* LATEST BUSINESSES */}
+
         <div
           className="panel"
           style={{
@@ -723,64 +1320,60 @@ export default async function AdminPage() {
               Belum ada bisnis terdaftar.
             </p>
           ) : (
-            latestBusinesses.map((business) => (
-              <div
-                key={business.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                  padding: '12px 0',
-                  borderTop: '1px solid var(--line)',
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <strong
-                    style={{
-                      display: 'block',
-                      fontSize: 13,
-                      overflowWrap: 'anywhere',
-                    }}
-                  >
-                    {business.name}
-                  </strong>
+            latestBusinesses.map((business) => {
+              const isActive =
+                business.publication_status === 'published' &&
+                activeBusinessIds.has(business.id);
 
-                  <span
-                    className="muted"
-                    style={{ fontSize: 11 }}
-                  >
-                    {business.slug}
-                  </span>
-                </div>
-
-                <span
+              return (
+                <div
+                  key={business.id}
                   style={{
-                    fontSize: 10,
-                    fontWeight: 700,
-                    padding: '5px 8px',
-                    borderRadius: 20,
-                    whiteSpace: 'nowrap',
-                    background:
-                      business.publication_status === 'published'
-                        ? '#dcfce7'
-                        : '#f1f5f9',
-                    color:
-                      business.publication_status === 'published'
-                        ? '#15803d'
-                        : '#64748b',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    padding: '12px 0',
+                    borderTop: '1px solid var(--line)',
                   }}
                 >
-                  {business.publication_status === 'published'
-                    ? 'Aktif'
-                    : 'Nonaktif'}
-                </span>
-              </div>
-            ))
+                  <div style={{ minWidth: 0 }}>
+                    <strong
+                      style={{
+                        display: 'block',
+                        fontSize: 13,
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {business.name}
+                    </strong>
+
+                    <span className="muted" style={{ fontSize: 11 }}>
+                      {business.slug}
+                    </span>
+                  </div>
+
+                  <span
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 700,
+                      padding: '5px 8px',
+                      borderRadius: 20,
+                      whiteSpace: 'nowrap',
+                      background: isActive ? '#dcfce7' : '#f1f5f9',
+                      color: isActive ? '#15803d' : '#64748b',
+                    }}
+                  >
+                    {isActive ? 'Aktif' : 'Nonaktif'}
+                  </span>
+                </div>
+              );
+            })
           )}
         </div>
 
-        {/* Pembayaran terbaru */}
+        {/* LATEST PAYMENTS */}
+
         <div
           className="panel"
           style={{
@@ -847,10 +1440,7 @@ export default async function AdminPage() {
                       {business?.name || 'Bisnis'}
                     </strong>
 
-                    <span
-                      className="muted"
-                      style={{ fontSize: 11 }}
-                    >
+                    <span className="muted" style={{ fontSize: 11 }}>
                       {formatDate(payment.created_at)}
                     </span>
 
@@ -883,6 +1473,154 @@ export default async function AdminPage() {
             })
           )}
         </div>
+
+        {/* LATEST BLOG POSTS */}
+
+        <div
+          className="panel"
+          style={{
+            padding: 22,
+            borderRadius: 16,
+            minWidth: 0,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 10,
+              marginBottom: 14,
+            }}
+          >
+            <h2 style={{ fontSize: 16, margin: 0 }}>
+              Artikel Terbaru
+            </h2>
+
+            <Link
+              href="/dashboard/admin/blog"
+              style={{
+                fontSize: 12,
+                color: 'var(--primary, #2563eb)',
+                textDecoration: 'none',
+                fontWeight: 600,
+              }}
+            >
+              Kelola blog
+            </Link>
+          </div>
+
+          {latestBlogPosts.length === 0 ? (
+            <p className="muted" style={{ fontSize: 13 }}>
+              Belum ada artikel blog.
+            </p>
+          ) : (
+            latestBlogPosts.map((post) => {
+              const status = getPaymentStatus(
+                post.status === 'published'
+                  ? 'settlement'
+                  : post.status === 'draft'
+                    ? 'pending'
+                    : 'cancel'
+              );
+
+              return (
+                <div
+                  key={post.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    padding: '12px 0',
+                    borderTop: '1px solid var(--line)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong
+  style={{
+    display: 'block',
+    fontSize: 13,
+    overflowWrap: 'anywhere',
+  }}
+>
+  {post.title || 'Tanpa judul'}
+</strong>
+
+                    <span className="muted" style={{ fontSize: 11 }}>
+                      {formatDate(post.created_at)}
+                    </span>
+                  </div>
+
+                  <span
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 700,
+                      padding: '5px 8px',
+                      borderRadius: 20,
+                      whiteSpace: 'nowrap',
+                      color: status.color,
+                      background: status.background,
+                    }}
+                  >
+                    {post.status === 'published'
+                      ? 'Terbit'
+                      : post.status === 'draft'
+                        ? 'Draft'
+                        : 'Arsip'}
+                  </span>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
+      {/* PAYMENT SUMMARY */}
+
+      <section
+        className="panel"
+        style={{
+          padding: 20,
+          borderRadius: 16,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 15,
+          flexWrap: 'wrap',
+        }}
+      >
+        <div>
+          <div className="muted" style={{ fontSize: 12, marginBottom: 5 }}>
+            Total transaksi pembayaran tercatat
+          </div>
+
+          <strong style={{ fontSize: 24 }}>
+            {formatNumber(totalTransaksi)}
+          </strong>
+        </div>
+
+        <div>
+          <div className="muted" style={{ fontSize: 12, marginBottom: 5 }}>
+            Total pendapatan berhasil
+          </div>
+
+          <strong style={{ fontSize: 20, color: '#16a34a' }}>
+            {formatRupiah(totalPendapatan)}
+          </strong>
+        </div>
+
+        <Link
+          href="/dashboard/admin/pembayaran"
+          style={{
+            fontSize: 12,
+            color: 'var(--primary, #2563eb)',
+            textDecoration: 'none',
+            fontWeight: 650,
+          }}
+        >
+          Buka manajemen pembayaran →
+        </Link>
       </section>
     </div>
   );
