@@ -2,9 +2,14 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { adminUpdatePublication } from '@/lib/actions/business';
+import {
+  adminUpdatePublication,
+} from '@/lib/actions/business';
+import { ExtendSubscriptionForm } from '@/components/admin/extend-subscription-form';
 
-export const metadata = { title: 'Manajemen Bisnis' };
+export const metadata = {
+  title: 'Manajemen Bisnis',
+};
 
 function formatDate(date) {
   if (!date) return '-';
@@ -50,6 +55,10 @@ export default async function AdminPage({ searchParams }) {
 
   if (!user) redirect('/login');
 
+  // ====================================================
+  // VALIDASI ADMIN
+  // ====================================================
+
   const { data: profile } = await supabase
     .from('profiles')
     .select('role')
@@ -60,7 +69,10 @@ export default async function AdminPage({ searchParams }) {
     redirect('/dashboard');
   }
 
-  // Ambil seluruh data bisnis
+  // ====================================================
+  // AMBIL DATA BISNIS
+  // ====================================================
+
   const {
     data: businesses,
     error,
@@ -73,35 +85,55 @@ export default async function AdminPage({ searchParams }) {
 
   const businessList = businesses || [];
 
-  // Ambil data langganan
+  // ====================================================
+  // AMBIL DATA LANGGANAN
+  // ====================================================
+
   const {
     data: subscriptions,
     error: subscriptionError,
   } = await supabase
     .from('subscriptions')
-    .select('business_id,status,expires_at');
+    .select('business_id,status,started_at,expires_at');
 
-  // Hitung statistik bisnis
+  const subscriptionList = subscriptions || [];
+
+  // Buat lookup langganan berdasarkan business_id.
+  const subscriptionMap = new Map(
+    subscriptionList.map((subscription) => [
+      subscription.business_id,
+      subscription,
+    ])
+  );
+
+  // ====================================================
+  // HITUNG STATISTIK BISNIS
+  // ====================================================
+
   const totalBisnis = businessList.length;
 
   const websiteAktif = businessList.filter(
-    (b) => b.publication_status === 'published'
+    (business) =>
+      business.publication_status === 'published'
   ).length;
 
   const websiteNonaktif = totalBisnis - websiteAktif;
 
-  // Hitung bisnis yang memiliki langganan aktif
+  // ====================================================
+  // HITUNG LANGGANAN AKTIF
+  // ====================================================
+
   const now = Date.now();
 
   const activeBusinessIds = new Set(
-    (subscriptions || [])
+    subscriptionList
       .filter(
-        (s) =>
-          s.status === 'active' &&
-          s.expires_at &&
-          new Date(s.expires_at).getTime() > now
+        (subscription) =>
+          subscription.status === 'active' &&
+          subscription.expires_at &&
+          new Date(subscription.expires_at).getTime() > now
       )
-      .map((s) => s.business_id)
+      .map((subscription) => subscription.business_id)
   );
 
   const langgananAktif = activeBusinessIds.size;
@@ -111,7 +143,10 @@ export default async function AdminPage({ searchParams }) {
     totalBisnis - langgananAktif
   );
 
-  // Statistik
+  // ====================================================
+  // DATA STATISTIK
+  // ====================================================
+
   const stats = [
     {
       label: 'Total Bisnis',
@@ -143,9 +178,14 @@ export default async function AdminPage({ searchParams }) {
     },
   ];
 
-  // Pencarian dan filter
+  // ====================================================
+  // PENCARIAN DAN FILTER
+  // ====================================================
+
   const searchQuery =
-    typeof params?.q === 'string' ? params.q.trim() : '';
+    typeof params?.q === 'string'
+      ? params.q.trim()
+      : '';
 
   const allowedStatuses = [
     'published',
@@ -153,29 +193,32 @@ export default async function AdminPage({ searchParams }) {
     'unpublished',
   ];
 
-  const statusFilter = allowedStatuses.includes(params?.status)
+  const statusFilter = allowedStatuses.includes(
+    params?.status
+  )
     ? params.status
     : 'all';
 
-  const subscriptionFilter = ['active', 'inactive'].includes(
-    params?.subscription
-  )
+  const subscriptionFilter = [
+    'active',
+    'inactive',
+  ].includes(params?.subscription)
     ? params.subscription
     : 'all';
 
-  const filteredBusinesses = businessList.filter((b) => {
+  const filteredBusinesses = businessList.filter((business) => {
     const query = searchQuery.toLowerCase();
 
     const matchesSearch =
       !query ||
-      b.name?.toLowerCase().includes(query) ||
-      b.slug?.toLowerCase().includes(query);
+      business.name?.toLowerCase().includes(query) ||
+      business.slug?.toLowerCase().includes(query);
 
     const matchesStatus =
       statusFilter === 'all' ||
-      b.publication_status === statusFilter;
+      business.publication_status === statusFilter;
 
-    const isSubscribed = activeBusinessIds.has(b.id);
+    const isSubscribed = activeBusinessIds.has(business.id);
 
     const matchesSubscription =
       subscriptionFilter === 'all' ||
@@ -189,55 +232,73 @@ export default async function AdminPage({ searchParams }) {
     );
   });
 
+  // ====================================================
+  // RENDER HALAMAN
+  // ====================================================
+
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
 
-      {/* Header */}
+      {/* HEADER */}
       <div style={{ marginBottom: 26 }}>
-        <div className="eyebrow">AREA INTERNAL</div>
+        <div className="eyebrow">
+          AREA INTERNAL
+        </div>
 
         <h1
-  style={{
-    fontSize: 30,
-    fontWeight: 750,
-    letterSpacing: '-0.8px',
-    margin: '7px 0',
-  }}
->
-  Manajemen Bisnis
-</h1>
+          style={{
+            fontSize: 30,
+            fontWeight: 750,
+            letterSpacing: '-0.8px',
+            margin: '7px 0',
+          }}
+        >
+          Manajemen Bisnis
+        </h1>
 
-      <p className="muted" style={{ margin: 0 }}>
-  Pantau dan kelola seluruh bisnis yang terdaftar di LinkUsaha.
-</p>
+        <p className="muted" style={{ margin: 0 }}>
+          Pantau dan kelola seluruh bisnis yang terdaftar di LinkUsaha.
+        </p>
       </div>
 
-      {/* Notifikasi */}
+      {/* NOTIFIKASI */}
       {params?.error && (
-        <div className="notice error" style={{ marginBottom: 16 }}>
+        <div
+          className="notice error"
+          style={{ marginBottom: 16 }}
+        >
           {params.error}
         </div>
       )}
 
       {params?.message && (
-        <div className="notice success" style={{ marginBottom: 16 }}>
+        <div
+          className="notice success"
+          style={{ marginBottom: 16 }}
+        >
           {params.message}
         </div>
       )}
 
       {error && (
-        <div className="notice error" style={{ marginBottom: 16 }}>
+        <div
+          className="notice error"
+          style={{ marginBottom: 16 }}
+        >
           Gagal mengambil data bisnis: {error.message}
         </div>
       )}
 
       {subscriptionError && (
-        <div className="notice error" style={{ marginBottom: 16 }}>
+        <div
+          className="notice error"
+          style={{ marginBottom: 16 }}
+        >
           Gagal mengambil data langganan: {subscriptionError.message}
         </div>
       )}
 
-      {/* Statistik */}
+      {/* STATISTIK */}
       <section
         style={{
           display: 'grid',
@@ -277,7 +338,10 @@ export default async function AdminPage({ searchParams }) {
             <div>
               <div
                 className="muted"
-                style={{ fontSize: 12, marginBottom: 6 }}
+                style={{
+                  fontSize: 12,
+                  marginBottom: 6,
+                }}
               >
                 {stat.label}
               </div>
@@ -297,7 +361,7 @@ export default async function AdminPage({ searchParams }) {
         ))}
       </section>
 
-      {/* Manajemen Bisnis */}
+      {/* MANAJEMEN BISNIS */}
       <section
         className="panel"
         style={{
@@ -305,7 +369,8 @@ export default async function AdminPage({ searchParams }) {
           borderRadius: 16,
         }}
       >
-        {/* Judul */}
+
+        {/* JUDUL */}
         <div
           style={{
             display: 'flex',
@@ -351,92 +416,92 @@ export default async function AdminPage({ searchParams }) {
           </div>
         </div>
 
-       {/* Pencarian dan filter */}
-<form
-  method="GET"
-  action="/dashboard/admin/bisnis"
-  style={{
-    display: 'grid',
-    gridTemplateColumns:
-      'minmax(180px, 1fr) repeat(2, minmax(145px, 180px)) auto auto',
-    gap: 10,
-    marginBottom: 20,
-  }}
->
-  <input
-    type="search"
-    name="q"
-    placeholder="Cari nama bisnis atau slug..."
-    defaultValue={searchQuery}
-    aria-label="Cari bisnis"
-    style={{
-      width: '100%',
-      minHeight: 42,
-      boxSizing: 'border-box',
-      fontSize: 13,
-    }}
-  />
+        {/* PENCARIAN DAN FILTER */}
+        <form
+          method="GET"
+          action="/dashboard/admin/bisnis"
+          style={{
+            display: 'grid',
+            gridTemplateColumns:
+              'minmax(180px, 1fr) repeat(2, minmax(145px, 180px)) auto auto',
+            gap: 10,
+            marginBottom: 20,
+          }}
+        >
+          <input
+            type="search"
+            name="q"
+            placeholder="Cari nama bisnis atau slug..."
+            defaultValue={searchQuery}
+            aria-label="Cari bisnis"
+            style={{
+              width: '100%',
+              minHeight: 42,
+              boxSizing: 'border-box',
+              fontSize: 13,
+            }}
+          />
 
-  <select
-    name="status"
-    defaultValue={statusFilter}
-    aria-label="Filter status publikasi"
-    style={{
-      minHeight: 42,
-      fontSize: 13,
-    }}
-  >
-    <option value="all">Semua publikasi</option>
-    <option value="published">Published</option>
-    <option value="draft">Draft</option>
-    <option value="unpublished">Unpublished</option>
-  </select>
+          <select
+            name="status"
+            defaultValue={statusFilter}
+            aria-label="Filter status publikasi"
+            style={{
+              minHeight: 42,
+              fontSize: 13,
+            }}
+          >
+            <option value="all">Semua publikasi</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+            <option value="unpublished">Unpublished</option>
+          </select>
 
-  <select
-    name="subscription"
-    defaultValue={subscriptionFilter}
-    aria-label="Filter status langganan"
-    style={{
-      minHeight: 42,
-      fontSize: 13,
-    }}
-  >
-    <option value="all">Semua langganan</option>
-    <option value="active">Berlangganan</option>
-    <option value="inactive">Tidak berlangganan</option>
-  </select>
+          <select
+            name="subscription"
+            defaultValue={subscriptionFilter}
+            aria-label="Filter status langganan"
+            style={{
+              minHeight: 42,
+              fontSize: 13,
+            }}
+          >
+            <option value="all">Semua langganan</option>
+            <option value="active">Berlangganan</option>
+            <option value="inactive">Tidak berlangganan</option>
+          </select>
 
-  <button
-    className="btn"
-    type="submit"
-    style={{
-      minHeight: 42,
-      padding: '0 18px',
-      fontSize: 13,
-    }}
-  >
-    Cari
-  </button>
+          <button
+            className="btn"
+            type="submit"
+            style={{
+              minHeight: 42,
+              padding: '0 18px',
+              fontSize: 13,
+            }}
+          >
+            Cari
+          </button>
 
-  <Link
-    href="/dashboard/admin/bisnis"
-    className="btn"
-    style={{
-      minHeight: 42,
-      padding: '0 16px',
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      textDecoration: 'none',
-      fontSize: 13,
-      boxSizing: 'border-box',
-    }}
-  >
-    Reset
-  </Link>
-</form>
+          <Link
+            href="/dashboard/admin/bisnis"
+            className="btn"
+            style={{
+              minHeight: 42,
+              padding: '0 16px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textDecoration: 'none',
+              fontSize: 13,
+              boxSizing: 'border-box',
+            }}
+          >
+            Reset
+          </Link>
+        </form>
 
-        {/* Ringkasan langganan */}
+        {/* RINGKASAN LANGGANAN */}
         <div
           style={{
             display: 'flex',
@@ -454,16 +519,26 @@ export default async function AdminPage({ searchParams }) {
             Ringkasan langganan:
           </span>
 
-          <span style={{ color: '#15803d', fontWeight: 700 }}>
+          <span
+            style={{
+              color: '#15803d',
+              fontWeight: 700,
+            }}
+          >
             ● {langgananAktif} Berlangganan
           </span>
 
-          <span style={{ color: '#b91c1c', fontWeight: 700 }}>
+          <span
+            style={{
+              color: '#b91c1c',
+              fontWeight: 700,
+            }}
+          >
             ● {subscriptionError ? '-' : tidakBerlangganan} Tidak berlangganan
           </span>
         </div>
 
-        {/* Header daftar */}
+        {/* HEADER DAFTAR */}
         <div
           style={{
             borderTop: '1px solid var(--line)',
@@ -479,7 +554,7 @@ export default async function AdminPage({ searchParams }) {
           <span>STATUS BISNIS</span>
         </div>
 
-        {/* Daftar bisnis */}
+        {/* DAFTAR BISNIS */}
         {!filteredBusinesses.length ? (
           <div
             style={{
@@ -488,11 +563,21 @@ export default async function AdminPage({ searchParams }) {
               borderTop: '1px solid var(--line)',
             }}
           >
-            <div style={{ fontSize: 30, marginBottom: 10 }}>
+            <div
+              style={{
+                fontSize: 30,
+                marginBottom: 10,
+              }}
+            >
               🔎
             </div>
 
-            <strong style={{ display: 'block', marginBottom: 5 }}>
+            <strong
+              style={{
+                display: 'block',
+                marginBottom: 5,
+              }}
+            >
               {businessList.length === 0
                 ? 'Belum ada bisnis'
                 : 'Bisnis tidak ditemukan'}
@@ -500,7 +585,10 @@ export default async function AdminPage({ searchParams }) {
 
             <p
               className="muted"
-              style={{ fontSize: 13, margin: 0 }}
+              style={{
+                fontSize: 13,
+                margin: 0,
+              }}
             >
               {businessList.length === 0
                 ? 'Bisnis yang terdaftar akan muncul di sini.'
@@ -509,8 +597,15 @@ export default async function AdminPage({ searchParams }) {
           </div>
         ) : (
           filteredBusinesses.map((b) => {
-            const status = getStatusStyle(b.publication_status);
+            const status = getStatusStyle(
+              b.publication_status
+            );
+
             const isSubscribed = activeBusinessIds.has(b.id);
+
+            const subscription = subscriptionMap.get(b.id);
+
+            const expiryDate = subscription?.expires_at;
 
             return (
               <article
@@ -525,7 +620,7 @@ export default async function AdminPage({ searchParams }) {
                   flexWrap: 'wrap',
                 }}
               >
-                {/* Informasi bisnis */}
+                {/* INFORMASI BISNIS */}
                 <div
                   style={{
                     display: 'flex',
@@ -594,7 +689,7 @@ export default async function AdminPage({ searchParams }) {
                   </div>
                 </div>
 
-                {/* Status dan kontrol */}
+                {/* STATUS DAN KONTROL */}
                 <div
                   style={{
                     display: 'flex',
@@ -603,7 +698,7 @@ export default async function AdminPage({ searchParams }) {
                     flexWrap: 'wrap',
                   }}
                 >
-                  {/* Status publikasi */}
+                  {/* STATUS PUBLIKASI */}
                   <span
                     style={{
                       padding: '6px 10px',
@@ -618,7 +713,7 @@ export default async function AdminPage({ searchParams }) {
                     {status.label}
                   </span>
 
-                  {/* Status langganan */}
+                  {/* STATUS LANGGANAN */}
                   <span
                     style={{
                       padding: '6px 10px',
@@ -645,7 +740,28 @@ export default async function AdminPage({ searchParams }) {
                         : 'Tidak berlangganan'}
                   </span>
 
-                  {/* Ubah status publikasi */}
+                  {/* TANGGAL KEDALUWARSA */}
+                  {expiryDate && (
+                    <span
+                      className="muted"
+                      style={{
+                        fontSize: 11,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      Berakhir: {formatDate(expiryDate)}
+                    </span>
+                  )}
+
+                  {/* TOMBOL TAMBAH MASA AKTIF */}
+                  {!subscriptionError && (
+                    <ExtendSubscriptionForm
+                      businessId={b.id}
+                      businessName={b.name}
+                    />
+                  )}
+
+                  {/* UBAH STATUS PUBLIKASI */}
                   <form
                     action={adminUpdatePublication}
                     style={{

@@ -507,3 +507,76 @@ export async function adminUpdatePublication(formData) {
     '/dashboard/admin?message=Status website berhasil diperbarui.'
   );
 }
+
+// ======================================================
+// ADMIN: TAMBAH MASA AKTIF LANGGANAN 30 HARI
+// ======================================================
+
+export async function adminExtendSubscription30Days(formData) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) redirect('/login');
+
+  // Pastikan pengguna adalah Admin.
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (!['admin', 'super_admin'].includes(profile?.role)) {
+    redirect('/dashboard');
+  }
+
+  const businessId = String(
+    formData.get('business_id') || ''
+  );
+
+  if (!/^[0-9a-f-]{36}$/i.test(businessId)) {
+    redirect(
+      '/dashboard/admin/bisnis?error=ID bisnis tidak valid.'
+    );
+  }
+
+  // Pastikan bisnis tersedia dan ambil slug untuk cache.
+  const { data: business, error: businessError } =
+    await supabase
+      .from('businesses')
+      .select('id, slug')
+      .eq('id', businessId)
+      .maybeSingle();
+
+  if (businessError || !business) {
+    redirect(
+      '/dashboard/admin/bisnis?error=Data bisnis tidak ditemukan.'
+    );
+  }
+
+  // Perpanjang masa aktif melalui fungsi database.
+  const { error } = await supabase.rpc(
+    'admin_extend_subscription_30_days',
+    {
+      p_business_id: businessId,
+    }
+  );
+
+  if (error) {
+    redirect(
+      `/dashboard/admin/bisnis?error=${encodeURIComponent(error.message)}`
+    );
+  }
+
+  // Perbarui cache halaman terkait.
+  revalidatePath('/dashboard/admin');
+  revalidatePath('/dashboard/admin/bisnis');
+  revalidatePath('/dashboard/langganan');
+  revalidatePath(`/${business.slug}`);
+
+  redirect(
+    '/dashboard/admin/bisnis?message=Masa aktif langganan berhasil ditambahkan 30 hari.'
+  );
+}
