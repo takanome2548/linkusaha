@@ -16,10 +16,12 @@ import {
   Globe,
   Images,
   MessageSquareQuote,
+  MessageCircle,
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
 import { signOut } from '@/lib/actions/auth';
+import FloatingChat from '@/components/chat/FloatingChat';
 
 export default async function DashboardLayout({ children }) {
   const supabase = await createClient();
@@ -114,6 +116,11 @@ export default async function DashboardLayout({ children }) {
       href: '/dashboard/admin/banner',
       label: 'Banner',
       icon: Images,
+    },
+    {
+      href: '/dashboard/admin/chat',
+      label: 'Chat',
+      icon: MessageCircle,
     },
     {
       href: '/dashboard/admin/blog',
@@ -339,6 +346,9 @@ export default async function DashboardLayout({ children }) {
       <main className="dash-main">
         {children}
       </main>
+
+      {/* FLOATING CHAT KHUSUS USER */}
+      {!isPlatformAdmin && <FloatingChat />}
 
       {/* MOBILE BOTTOM NAVIGATION */}
       <nav
