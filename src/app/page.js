@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { ActionButton } from '@/components/ui/action-button';
 import { createClient } from '@/lib/supabase/server';
+import { LandingHeader } from '@/components/landing/landing-header';
 
 import {
   ArrowRight,
@@ -155,62 +156,34 @@ const showcases = [
   },
 ];
 
+
 const features = [
   {
-    icon: Store,
+    icon: Globe,
     title: 'Website usaha sendiri',
     description:
-      'Miliki halaman khusus untuk memperkenalkan profil, informasi bisnis, dan produk kepada pelanggan.',
+      'Tampilkan profil, alamat, kontak, dan informasi usaha dalam satu halaman website yang mudah dibagikan.',
   },
   {
     icon: ShoppingBag,
-    title: 'Katalog produk',
+    title: 'Katalog produk online',
     description:
-      'Tampilkan produk beserta foto, harga, dan informasi ketersediaannya agar pelanggan lebih mudah memilih.',
+      'Perkenalkan produk lengkap dengan foto, harga, dan informasi ketersediaannya.',
   },
   {
     icon: MessageCircle,
-    title: 'Pesanan melalui WhatsApp',
+    title: 'Pemesanan melalui WhatsApp',
     description:
-      'Hubungkan website dengan WhatsApp agar pelanggan dapat bertanya dan melakukan pemesanan langsung.',
-  },
-  {
-    icon: ImageIcon,
-    title: 'Galeri foto usaha',
-    description:
-      'Tampilkan foto produk, tempat usaha, atau aktivitas bisnis untuk memberikan gambaran kepada pelanggan.',
-  },
-  {
-    icon: Star,
-    title: 'Testimoni pelanggan',
-    description:
-      'Tampilkan ulasan pelanggan untuk membantu calon pembeli mengenal pengalaman pelanggan lainnya.',
-  },
-  {
-    icon: Palette,
-    title: 'Atur tampilan website',
-    description:
-      'Pilih preset desain, warna tema, dan atur bagian website melalui editor yang mudah digunakan.',
-  },
-  {
-    icon: MapPin,
-    title: 'Informasi lokasi usaha',
-    description:
-      'Cantumkan alamat dan tautan Google Maps agar pelanggan dapat menemukan lokasi usahamu.',
-  },
-  {
-    icon: Instagram,
-    title: 'Tautan media sosial',
-    description:
-      'Hubungkan website dengan media sosial dan kanal penjualan online yang digunakan oleh usahamu.',
+      'Pelanggan bisa bertanya dan mengirim pesanan langsung kepada pemilik usaha melalui WhatsApp.',
   },
   {
     icon: Smartphone,
-    title: 'Responsif di berbagai perangkat',
+    title: 'Mudah dikelola dan responsif',
     description:
-      'Website dirancang agar nyaman dibuka melalui smartphone, tablet, maupun komputer.',
+      'Atur tampilan, galeri, dan informasi usaha melalui dashboard. Website nyaman dibuka dari HP maupun komputer.',
   },
 ];
+
 
 const steps = [
   {
@@ -508,16 +481,13 @@ function LatestBlogSection({ articles }) {
   return (
     <section className="section lu-blog-section" id="artikel">
       <div className="container">
+        
         <div className="lu-blog-heading">
-          <SectionHeading
+           <SectionHeading
             eyebrow="Blog LinkUsaha"
             title="Informasi dan inspirasi untuk mengembangkan usahamu."
             description="Temukan tips, panduan, dan informasi seputar website, pemasaran digital, serta pengembangan UMKM."
           />
-
-          <Link href="/blog" className="lu-blog-all-link">
-            Lihat semua artikel <ArrowRight size={17} />
-          </Link>
         </div>
 
         {articles.length > 0 ? (
@@ -720,46 +690,7 @@ export default async function HomePage() {
           }}
         />
       )}
-
-      <header className="site-header lu-header">
-        <Link
-          href="/"
-          className="brand lu-header-brand"
-          aria-label="LinkUsaha - Beranda"
-        >
-          link<span>usaha</span>
-          <small>WEBSITE USAHA SENDIRI</small>
-        </Link>
-
-        <nav className="lu-nav lu-header-nav" aria-label="Navigasi utama">
-          <Link href="#fitur" className="lu-nav-link">
-            Fitur
-          </Link>
-          <Link href="#cara-kerja" className="lu-nav-link">
-            Cara kerja
-          </Link>
-          <Link href="#harga" className="lu-nav-link">
-            Harga
-          </Link>
-          <Link href="/blog" className="lu-nav-link">
-            Blog
-          </Link>
-          <Link href="#faq" className="lu-nav-link">
-            FAQ
-          </Link>
-        </nav>
-
-        <div className="lu-header-actions">
-          <Link href="/login" className="lu-login-link">
-            Masuk
-          </Link>
-
-          <Link href="/register" className="lu-header-cta">
-            Buat website
-            <ArrowRight size={16} />
-          </Link>
-        </div>
-      </header>
+      <LandingHeader /> 
 
       {/* BANNER: BELOW HEADER */}
       <HomepageBannerPlacement
@@ -768,53 +699,57 @@ export default async function HomePage() {
       />
 
       <main>
-        {/* HERO */}
-        <section className="container hero hero-showcase">
-          <div className="hero-copy">
-            <div className="eyebrow">
-              Website usaha sendiri, tanpa harus ribet.
-            </div>
+       
+{/* HERO */}
+<section className="container hero hero-showcase">
+  <div className="hero-copy">
+    <div className="eyebrow">
+      <Sparkles size={15} />
+      Website usaha sendiri, tanpa harus ribet.
+    </div>
 
-            <h1>
-              Buat website UMKM{' '}
-              <span style={{ color: 'var(--green)' }}>
-                tanpa perlu coding.
-              </span>
-            </h1>
+    <h1>
+      Usahamu layak punya
+      <span style={{ color: 'var(--green)' }}>
+        {' '}website sendiri.
+      </span>
+    </h1>
 
-            <p>
-              Tampilkan profil usaha, katalog produk, galeri, dan informasi
-              bisnismu dalam satu website. Terima pesanan langsung lewat
-              WhatsApp dan kelola semuanya sendiri dengan mudah.
-            </p>
+    <p>
+      Kenalkan usahamu lebih luas melalui satu website.
+      Tampilkan profil, katalog produk, foto, dan informasi
+      kontak agar pelanggan lebih mudah mengenal dan memesan
+      produkmu melalui WhatsApp.
+    </p>
 
-            <div className="hero-actions">
-              <ActionButton asChild>
-                <Link href="/register" className="btn">
-                  Mulai buat website <ArrowRight size={17} />
-                </Link>
-              </ActionButton>
+    <div className="hero-actions">
+      <ActionButton asChild>
+        <Link href="/register" className="btn">
+          Buat website sekarang <ArrowRight size={17} />
+        </Link>
+      </ActionButton>
 
-              <Link href="#harga" className="btn secondary">
-                Lihat harga
-              </Link>
-            </div>
+      <Link href="#cara-kerja" className="btn secondary">
+        Lihat cara kerja
+      </Link>
+    </div>
 
-            <div className="hero-benefits">
-              <span>
-                <Check size={15} /> Mudah dikelola
-              </span>
-              <span>
-                <Check size={15} /> Pesanan via WhatsApp
-              </span>
-              <span>
-                <Check size={15} /> Tampilan responsif
-              </span>
-            </div>
-          </div>
+    <div className="hero-benefits">
+      <span>
+        <Check size={15} /> Tanpa coding
+      </span>
+      <span>
+        <Check size={15} /> Mudah dikelola
+      </span>
+      <span>
+        <Check size={15} /> Pesanan via WhatsApp
+      </span>
+    </div>
+  </div>
 
-          <WebsiteShowcase />
-        </section>
+  <WebsiteShowcase />
+</section>
+
 
         {/* BANNER: BELOW HERO */}
         <HomepageBannerPlacement
@@ -837,32 +772,34 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* FEATURES */}
-        <section className="section lu-section" id="fitur">
-          <div className="container">
-            <SectionHeading
-              eyebrow="Fitur LinkUsaha"
-              title="Semua kebutuhan dasar website usahamu dalam satu tempat."
-              description="Mulai dari profil bisnis hingga katalog produk. LinkUsaha membantu UMKM memiliki website sendiri tanpa perlu membuat semuanya dari nol."
-            />
+       
+{/* FEATURES */}
+<section className="section lu-section" id="fitur">
+  <div className="container">
+    <SectionHeading
+      eyebrow="Fitur LinkUsaha"
+      title="Semua yang dibutuhkan usahamu, dalam satu website."
+      description="Tidak perlu banyak aplikasi. Kenalkan usaha, tampilkan produk, dan terhubung dengan pelanggan dari satu tempat."
+    />
 
-            <div className="lu-feature-grid">
-              {features.map((feature) => {
-                const Icon = feature.icon;
+    <div className="lu-feature-grid">
+      {features.map((feature) => {
+        const Icon = feature.icon;
 
-                return (
-                  <article className="lu-feature-card" key={feature.title}>
-                    <div className="lu-feature-icon">
-                      <Icon size={23} />
-                    </div>
-                    <h3>{feature.title}</h3>
-                    <p>{feature.description}</p>
-                  </article>
-                );
-              })}
+        return (
+          <article className="lu-feature-card" key={feature.title}>
+            <div className="lu-feature-icon">
+              <Icon size={22} />
             </div>
-          </div>
-        </section>
+            <h3>{feature.title}</h3>
+            <p>{feature.description}</p>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
 
         {/* BANNER: BETWEEN FEATURES */}
         <HomepageBannerPlacement
@@ -897,64 +834,6 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
-
-        {/* SHOWCASE CATEGORIES */}
-        <section className="section lu-category-section">
-          <div className="container">
-            <SectionHeading
-              eyebrow="Untuk berbagai jenis usaha"
-              title="Website untuk kuliner, fashion, jasa, dan lainnya."
-              description="Apa pun jenis bisnismu, tampilkan informasi usaha dan produk dengan halaman website yang lebih profesional."
-            />
-
-            <div className="lu-category-grid">
-              <article className="lu-category-card">
-                <img
-                  src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&q=85"
-                  alt="Contoh website usaha kuliner dan makanan"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div>
-                  <span>KULINER</span>
-                  <h3>Makanan & minuman</h3>
-                </div>
-              </article>
-
-              <article className="lu-category-card">
-                <img
-                  src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700&q=85"
-                  alt="Contoh website toko fashion dan produk"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div>
-                  <span>RETAIL</span>
-                  <h3>Fashion & produk</h3>
-                </div>
-              </article>
-
-              <article className="lu-category-card">
-                <img
-                  src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=700&q=85"
-                  alt="Contoh website usaha jasa dan layanan profesional"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div>
-                  <span>JASA</span>
-                  <h3>Jasa & profesional</h3>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        {/* BANNER: BETWEEN SHOWCASE */}
-        <HomepageBannerPlacement
-          banners={homepageBanners}
-          placement="between_showcase"
-        />
 
         {/* LATEST BLOG */}
         <LatestBlogSection articles={latestArticles} />
