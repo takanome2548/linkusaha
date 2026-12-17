@@ -5,7 +5,7 @@ import AnalyticsTracker from '@/components/analytics/analytics-tracker';
 import './globals.css';
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_APP_URL || 'https://www.linkusaha.my.id';
+  process.env.NEXT_PUBLIC_APP_URL || 'https://linkusaha.my.id';
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
