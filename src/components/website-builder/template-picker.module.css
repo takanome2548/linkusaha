@@ -749,3 +749,287 @@
     transition: none;
   }
 }
+
+/* ==========================================
+   GAMING NEON PREVIEW
+========================================== */
+
+.thumbnail[data-template='gaming-01'] {
+  background: #090d1b;
+  color: #fff;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingPreview {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 85% 30%, #35217b 0%, transparent 45%),
+    linear-gradient(135deg, #0b1021, #11152d 65%, #17102c);
+  font-family: Arial, sans-serif;
+}
+
+/* HEADER */
+
+.thumbnail[data-template='gaming-01'] .gamingHeader {
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9px;
+  background: #090c18;
+  border-bottom: 1px solid #29234d;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingBrand {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  letter-spacing: .3px;
+  color: #fff;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingBrand strong span {
+  color: #a78bfa;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingLogo {
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+
+.thumbnail[data-template='gaming-01'] .gamingNavigation {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingNavigation i {
+  width: 13px;
+  height: 3px;
+  border-radius: 4px;
+  background: #69708a;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingHeaderButton {
+  width: 17px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+
+/* HERO BANNER */
+
+.thumbnail[data-template='gaming-01'] .gamingHero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 65px;
+  margin: 7px 8px 0;
+  padding: 7px;
+  overflow: hidden;
+  border: 1px solid #4c3590;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 80% 50%, #5632b8 0%, transparent 35%),
+    linear-gradient(110deg, #21134c, #171c49 65%, #29205e);
+}
+
+.thumbnail[data-template='gaming-01'] .gamingHeroContent {
+  position: relative;
+  z-index: 2;
+  width: 70%;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 4px;
+  color: #c4b5fd;
+  font-size: 4.5px;
+  font-weight: 700;
+  letter-spacing: .7px;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingEyebrow i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #a78bfa;
+  box-shadow: 0 0 5px #a78bfa;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingHeroContent > strong {
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.05;
+  letter-spacing: .3px;
+  font-weight: 900;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingHeroContent > strong span {
+  color: #a78bfa;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingHeroContent p {
+  margin: 3px 0;
+  color: #c4c4e0;
+  font-size: 4.5px;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingHeroButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+  border-radius: 3px;
+  color: #fff;
+  background: linear-gradient(90deg, #7c3aed, #2563eb);
+  font-size: 4.5px;
+  font-weight: 800;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingHeroButton span {
+  font-size: 7px;
+}
+
+/* HERO ARTWORK */
+
+.thumbnail[data-template='gaming-01'] .gamingHeroArtwork {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 32%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingArtworkGlow {
+  position: absolute;
+  width: 47px;
+  height: 47px;
+  border-radius: 50%;
+  background: #813bff;
+  filter: blur(17px);
+  opacity: .7;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingArtworkCircle {
+  position: relative;
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b49aff;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(145deg, #5b35b5, #172c70);
+  box-shadow: 0 0 12px #824aff88;
+  transform: rotate(-12deg);
+}
+
+.thumbnail[data-template='gaming-01'] .gamingArtworkAccent {
+  position: absolute;
+  top: 8px;
+  right: 5px;
+  color: #a5f3fc;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+/* GAME CATALOG */
+
+.thumbnail[data-template='gaming-01'] .gamingCatalog {
+  padding: 7px 8px;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingCatalogHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingCatalogHeading strong {
+  color: #fff;
+  font-size: 6px;
+  letter-spacing: .5px;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingCatalogHeading span {
+  color: #a78bfa;
+  font-size: 4.5px;
+  font-weight: 700;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingGameGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingGameCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #302b52;
+  border-radius: 4px;
+  background: #171a30;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingGameImage {
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.thumbnail[data-template='gaming-01'] .gamingGameOne {
+  background: linear-gradient(135deg, #2563eb, #6d28d9);
+}
+
+.thumbnail[data-template='gaming-01'] .gamingGameTwo {
+  background: linear-gradient(135deg, #ea580c, #b91c1c);
+}
+
+.thumbnail[data-template='gaming-01'] .gamingGameThree {
+  background: linear-gradient(135deg, #0891b2, #1d4ed8);
+}
+
+.thumbnail[data-template='gaming-01'] .gamingGameCard > span {
+  display: block;
+  padding: 4px 2px;
+  overflow: hidden;
+  color: #d8d8f0;
+  font-size: 4px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* GAMING BADGE */
+
+.thumbnail[data-template='gaming-01'] .featured {
+  color: #e9d5ff;
+  background: #542c91;
+}
+
+.thumbnail[data-template='gaming-01'] .selectedCheck {
+  color: #fff;
+  background: #7c3aed;
+  box-shadow: 0 0 10px #8b5cf688;
+}

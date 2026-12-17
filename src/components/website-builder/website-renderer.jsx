@@ -1,6 +1,8 @@
 
 'use client';
 
+import { useState } from 'react';
+
 import {
   Store,
   ShoppingBag,
@@ -12,6 +14,10 @@ import {
   Star,
   ArrowUpRight,
   Plus,
+  Gamepad2,
+  Zap,
+  ShieldCheck,
+  CheckCircle2,
 } from 'lucide-react';
 
 import styles from './website-renderer.module.css';
@@ -60,6 +66,35 @@ function getValue(...values) {
         value !== null &&
         String(value).trim() !== ''
     ) || ''
+  );
+}
+
+function isGamingTemplate(designConfig) {
+  return designConfig?.templateId === 'gaming-01';
+}
+
+function getProductNominal(product) {
+  return getValue(
+    product?.nominal,
+    product?.denomination,
+    product?.amount_label,
+    product?.amountLabel,
+    product?.package_name,
+    product?.packageName,
+    product?.name,
+    'Top Up'
+  );
+}
+
+function getProductGameName(product) {
+  return getValue(
+    product?.game_name,
+    product?.gameName,
+    product?.game,
+    product?.category_name,
+    product?.categoryName,
+    product?.category,
+    'Game Digital'
   );
 }
 
@@ -226,6 +261,7 @@ export default function WebsiteRenderer({
   designConfig = {},
   contentConfig = {},
   products = [],
+  productCategories = [],
   cartEnabled = false,
   previewMode = false,
   onAddToCart,
@@ -233,8 +269,16 @@ export default function WebsiteRenderer({
   onSectionClick,
   selectedSectionId,
 }) {
+  // ========================================
+  // CATEGORY FILTER STATE
+  // ========================================
+
+  const [selectedCategoryId, setSelectedCategoryId] = useState('all');
+
   const contentBusiness = contentConfig?.business || {};
   const sectionsContent = contentConfig?.sections || {};
+
+  const gamingMode = isGamingTemplate(designConfig);
 
   const theme =
     themes[designConfig?.themeId] || themes['fresh-green'];
@@ -321,6 +365,41 @@ export default function WebsiteRenderer({
   )
     .filter((product) => product.is_active !== false)
     .filter((product) => product.isActive !== false);
+
+  // ========================================
+  // GAMING PRODUCT CATEGORIES
+  // ========================================
+
+  const activeCategories = (
+    Array.isArray(productCategories)
+      ? productCategories
+      : []
+  )
+    .filter((category) => category.is_active !== false)
+    .sort(
+      (a, b) =>
+        (a.sort_order ?? 0) - (b.sort_order ?? 0)
+    );
+
+  // Pastikan kategori terpilih masih tersedia.
+  const selectedCategoryExists = activeCategories.some(
+    (category) =>
+      String(category.id) === String(selectedCategoryId)
+  );
+
+  const effectiveCategoryId = selectedCategoryExists
+    ? selectedCategoryId
+    : 'all';
+
+  // Filter kategori hanya berlaku untuk Gaming Store.
+  const visibleProducts =
+    gamingMode && effectiveCategoryId !== 'all'
+      ? activeProducts.filter(
+          (product) =>
+            String(product.category_id || '') ===
+            String(effectiveCategoryId)
+        )
+      : activeProducts;
 
   const whatsappUrl = getWhatsAppUrl(
     businessData.whatsapp,
@@ -412,7 +491,61 @@ export default function WebsiteRenderer({
       // ====================================
 
       case 'header':
-        return (
+        return gamingMode ? (
+          <header
+            key={sectionId}
+            {...commonProps}
+            className={`${styles.header} ${styles.gamingHeader}`}
+            data-header-preset={presetId}
+          >
+            <a
+              href="#beranda"
+              className={`${styles.brand} ${styles.gamingBrand}`}
+            >
+              {businessData.logo ? (
+                <img
+                  src={businessData.logo}
+                  alt={businessData.name}
+                  className={styles.logo}
+                />
+              ) : (
+                <span className={styles.gamingLogoPlaceholder}>
+                  <Gamepad2 size={24} />
+                </span>
+              )}
+
+              <span>
+                <strong>{businessData.name}</strong>
+
+                {businessData.tagline && (
+                  <small>{businessData.tagline}</small>
+                )}
+              </span>
+            </a>
+
+            <nav
+              className={`${styles.navigation} ${styles.gamingNavigation}`}
+            >
+              <a href="#beranda">Beranda</a>
+              <a href="#produk">Game & Top Up</a>
+              <a href="#tentang">Tentang</a>
+              <a href="#kontak">Kontak</a>
+            </nav>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`${styles.headerContact} ${styles.gamingHeaderContact}`}
+              onClick={(event) => {
+                if (previewMode) event.preventDefault();
+              }}
+            >
+              <Zap size={16} />
+              Hubungi Kami
+            </a>
+          </header>
+        ) : (
           <header
             key={sectionId}
             {...commonProps}
@@ -470,7 +603,97 @@ export default function WebsiteRenderer({
       case 'hero': {
         const hero = sectionsContent.hero || {};
 
-        return (
+        return gamingMode ? (
+          <section
+            key={sectionId}
+            {...commonProps}
+            id="beranda"
+            className={`${styles.hero} ${styles.gamingHero}`}
+            data-hero-preset={presetId}
+            data-template={designConfig.templateId}
+          >
+            <div className={styles.gamingHeroContent}>
+              <span className={styles.gamingEyebrow}>
+                <Zap size={14} />
+                {getValue(hero.eyebrow, 'TOP UP GAME FAVORIT')}
+              </span>
+
+              <h1>
+                {getValue(
+                  hero.title,
+                  'LEVEL UP YOUR GAME'
+                )}
+              </h1>
+
+              <p>
+                {getValue(
+                  hero.description,
+                  businessData.description,
+                  'Temukan berbagai pilihan game dan top up favoritmu dengan mudah.'
+                )}
+              </p>
+
+              <div className={styles.gamingHeroActions}>
+                <a
+                  href="#produk"
+                  className={styles.gamingPrimaryButton}
+                  onClick={(event) => {
+                    if (previewMode) event.preventDefault();
+                  }}
+                >
+                  <Gamepad2 size={18} />
+                  Lihat Game
+                  <ArrowUpRight size={17} />
+                </a>
+
+                <a
+                  href={whatsappUrl}
+                  className={styles.gamingSecondaryButton}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(event) => {
+                    if (previewMode) event.preventDefault();
+                  }}
+                >
+                  <MessageCircle size={17} />
+                  Hubungi Kami
+                </a>
+              </div>
+
+              <div className={styles.gamingTrust}>
+                <span>
+                  <ShieldCheck size={16} />
+                  Pemesanan mudah
+                </span>
+
+                <span>
+                  <CheckCircle2 size={16} />
+                  Layanan langsung
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.gamingHeroArtwork}>
+              {businessData.cover ? (
+                <img
+                  src={businessData.cover}
+                  alt={businessData.name}
+                />
+              ) : (
+                <div className={styles.gamingHeroPlaceholder}>
+                  <div className={styles.gamingHeroGlow} />
+                  <Gamepad2 size={100} strokeWidth={1.2} />
+                  <span>YOUR GAME STARTS HERE</span>
+                </div>
+              )}
+
+              <div className={styles.gamingHeroFloating}>
+                <Zap size={17} />
+                <span>READY TO PLAY?</span>
+              </div>
+            </div>
+          </section>
+        ) : (
           <section
             key={sectionId}
             {...commonProps}
@@ -550,8 +773,13 @@ export default function WebsiteRenderer({
             className={styles.about}
           >
             <div className={styles.sectionHeading}>
-              <span className={styles.eyebrow}>TENTANG KAMI</span>
-              <h2>{getValue(about.title, 'Tentang Usaha Kami')}</h2>
+              <span className={styles.eyebrow}>
+                {gamingMode ? 'ABOUT OUR STORE' : 'TENTANG KAMI'}
+              </span>
+
+              <h2>
+                {getValue(about.title, 'Tentang Usaha Kami')}
+              </h2>
             </div>
 
             <p>
@@ -577,28 +805,199 @@ export default function WebsiteRenderer({
             key={sectionId}
             {...commonProps}
             id="produk"
-            className={styles.products}
+            className={
+              gamingMode
+                ? `${styles.products} ${styles.gamingProducts}`
+                : styles.products
+            }
           >
-            <div className={styles.sectionHeading}>
-              <span className={styles.eyebrow}>KOLEKSI KAMI</span>
-              <h2>{getValue(productContent.title, 'Produk Kami')}</h2>
+            <div
+              className={
+                gamingMode
+                  ? `${styles.sectionHeading} ${styles.gamingSectionHeading}`
+                  : styles.sectionHeading
+              }
+            >
+              <span className={styles.eyebrow}>
+                {gamingMode ? 'CHOOSE YOUR GAME' : 'KOLEKSI KAMI'}
+              </span>
+
+              <h2>
+                {getValue(
+                  productContent.title,
+                  gamingMode ? 'GAME & TOP UP' : 'Produk Kami'
+                )}
+              </h2>
 
               {productContent.description && (
                 <p>{productContent.description}</p>
               )}
+
+              {gamingMode && (
+                <span className={styles.gamingSectionSubtitle}>
+                  Pilih game favorit dan temukan nominal top up yang kamu inginkan.
+                </span>
+              )}
             </div>
 
-            {activeProducts.length > 0 ? (
+            {/* GAMING CATEGORY FILTER */}
+
+            {gamingMode && (
               <div
-                className={styles.productGrid}
+                className={styles.gamingCategoryFilter}
+                aria-label="Filter kategori game"
+              >
+                <button
+                  type="button"
+                  className={
+                    effectiveCategoryId === 'all'
+                      ? `${styles.gamingCategoryButton} ${styles.gamingCategoryButtonActive}`
+                      : styles.gamingCategoryButton
+                  }
+                  aria-pressed={effectiveCategoryId === 'all'}
+                  onClick={() => setSelectedCategoryId('all')}
+                >
+                  Semua Game
+                </button>
+
+                {activeCategories.map((category) => {
+                  const isActive =
+                    String(effectiveCategoryId) ===
+                    String(category.id);
+
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      className={
+                        isActive
+                          ? `${styles.gamingCategoryButton} ${styles.gamingCategoryButtonActive}`
+                          : styles.gamingCategoryButton
+                      }
+                      aria-pressed={isActive}
+                      onClick={() =>
+                        setSelectedCategoryId(String(category.id))
+                      }
+                    >
+                      {category.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* PRODUCT GRID */}
+
+            {visibleProducts.length > 0 ? (
+              <div
+                className={
+                  gamingMode
+                    ? `${styles.productGrid} ${styles.gamingProductGrid}`
+                    : styles.productGrid
+                }
                 data-product-preset={presetId}
               >
-                {activeProducts.map((product) => {
+                {visibleProducts.map((product) => {
                   const image = getImage(product);
 
                   const available =
                     product.is_available !== false &&
                     product.isAvailable !== false;
+
+                  if (gamingMode) {
+                    const nominal = getProductNominal(product);
+                    const gameName = getProductGameName(product);
+
+                    return (
+                      <article
+                        className={styles.gamingProductCard}
+                        key={product.id}
+                      >
+                        <div className={styles.gamingProductImage}>
+                          {image ? (
+                            <img
+                              src={image}
+                              alt={product.name || 'Game'}
+                              loading="lazy"
+                              onError={(event) => {
+                                event.currentTarget.style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <div className={styles.gamingProductPlaceholder}>
+                              <Gamepad2 size={42} />
+                            </div>
+                          )}
+
+                          <span className={styles.gamingProductBadge}>
+                            <Zap size={12} />
+                            DIGITAL
+                          </span>
+
+                          {!available && (
+                            <span className={styles.gamingUnavailable}>
+                              Tidak tersedia
+                            </span>
+                          )}
+                        </div>
+
+                        <div className={styles.gamingProductInfo}>
+                          <span className={styles.gamingGameName}>
+                            {gameName}
+                          </span>
+
+                          <h3>{product.name}</h3>
+
+                          {product.description && (
+                            <p>{product.description}</p>
+                          )}
+
+                          <div className={styles.gamingProductNominal}>
+                            <span>Nominal / Paket</span>
+                            <strong>{nominal}</strong>
+                          </div>
+
+                          <div className={styles.gamingProductBottom}>
+                            <div>
+                              <span>Harga</span>
+                              <strong className={styles.gamingProductPrice}>
+                                {formatCurrency(product.price)}
+                              </strong>
+                            </div>
+
+                            <button
+                              type="button"
+                              className={styles.gamingProductButton}
+                              disabled={
+                                previewMode ||
+                                !available ||
+                                (!onAddToCart &&
+                                  !onOrderProduct &&
+                                  !businessData.whatsapp)
+                              }
+                              onClick={() =>
+                                cartEnabled
+                                  ? handleAddToCart(product)
+                                  : handleOrder(product)
+                              }
+                            >
+                              {cartEnabled ? (
+                                <>
+                                  <Plus size={16} />
+                                  Tambah
+                                </>
+                              ) : (
+                                <>
+                                  <Zap size={16} />
+                                  Beli
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  }
 
                   return (
                     <article
@@ -671,10 +1070,40 @@ export default function WebsiteRenderer({
                 })}
               </div>
             ) : (
-              <div className={styles.emptyProducts}>
-                <ShoppingBag size={30} />
-                <strong>Produk belum tersedia</strong>
-                <span>Silakan kunjungi kembali nanti.</span>
+              <div
+                className={
+                  gamingMode
+                    ? styles.gamingEmptyProducts
+                    : styles.emptyProducts
+                }
+              >
+                {gamingMode ? (
+                  <Gamepad2 size={36} />
+                ) : (
+                  <ShoppingBag size={30} />
+                )}
+
+                <strong>
+                  {gamingMode
+                    ? effectiveCategoryId === 'all'
+                      ? 'Game belum tersedia'
+                      : 'Belum ada produk dalam kategori ini'
+                    : 'Produk belum tersedia'}
+                </strong>
+
+                <span>
+                  Silakan kunjungi kembali nanti.
+                </span>
+
+                {gamingMode && effectiveCategoryId !== 'all' && (
+                  <button
+                    type="button"
+                    className={styles.gamingBackToAll}
+                    onClick={() => setSelectedCategoryId('all')}
+                  >
+                    Lihat Semua Game
+                  </button>
+                )}
               </div>
             )}
           </section>
@@ -1042,7 +1471,11 @@ export default function WebsiteRenderer({
 
   return (
     <div
-      className={styles.website}
+      className={
+        gamingMode
+          ? `${styles.website} ${styles.gamingWebsite}`
+          : styles.website
+      }
       style={{
         '--website-primary': theme.primary,
         '--website-soft': theme.soft,

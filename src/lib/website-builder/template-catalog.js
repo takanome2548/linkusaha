@@ -28,6 +28,11 @@ export const templateCategories = [
     name: 'Creative',
     description: 'Desain unik dan ekspresif.',
   },
+  {
+    id: 'gaming',
+    name: 'Gaming Store',
+    description: 'Desain futuristik untuk toko game dan top-up digital.',
+  },
 ];
 
 export const templates = [
@@ -169,6 +174,26 @@ export const templates = [
     thumbnail: '/images/website-builder/templates/creative-02.webp',
     isActive: true,
     isFeatured: false,
+  },
+
+  // ==========================================
+  // GAMING STORE
+  // ==========================================
+
+  {
+    id: 'gaming-01',
+    name: 'Gaming Neon',
+    category: 'gaming',
+    description: 'Toko game futuristik dengan aksen neon dan katalog top-up digital.',
+    layout: 'gaming-store',
+    style: 'gaming-neon',
+    heroVariant: 'gaming-banner',
+    productVariant: 'game-cards',
+    headerVariant: 'gaming-dark',
+    suitableFor: ['gaming', 'digital', 'topup'],
+    thumbnail: '/images/website-builder/templates/gaming-01.webp',
+    isActive: true,
+    isFeatured: true,
   },
 ];
 

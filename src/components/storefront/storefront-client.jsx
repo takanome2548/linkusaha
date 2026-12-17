@@ -78,6 +78,7 @@ function getValue(...values) {
 export function StorefrontClient({
   business,
   products,
+  productCategories = [],
   cartEnabled,
   previewMode = false,
   designConfig = {},
@@ -567,6 +568,7 @@ export function StorefrontClient({
         designConfig={designConfig}
         contentConfig={contentConfig}
         products={liveProducts}
+        productCategories={productCategories}
         cartEnabled={Boolean(cartEnabled)}
         previewMode={previewMode}
         onAddToCart={add}

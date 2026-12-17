@@ -1,7 +1,8 @@
 
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 import {
   ArrowLeft,
@@ -222,7 +223,6 @@ function PresetThumbnail({ sectionId, presetId }) {
     boxSizing: 'border-box',
   };
 
-  // HERO PREVIEW
   if (sectionId === 'hero') {
     if (isFull) {
       return (
@@ -374,7 +374,6 @@ function PresetThumbnail({ sectionId, presetId }) {
     );
   }
 
-  // PRODUCTS PREVIEW
   if (sectionId === 'products') {
     return (
       <div style={baseStyle}>
@@ -430,7 +429,6 @@ function PresetThumbnail({ sectionId, presetId }) {
     );
   }
 
-  // OTHER SECTION PREVIEW
   return (
     <div style={baseStyle}>
       <div
@@ -486,6 +484,8 @@ function PresetThumbnail({ sectionId, presetId }) {
 // ==========================================
 
 export default function WebsiteEditorPage() {
+  const router = useRouter();
+
   // ========================================
   // DATABASE DRAFT
   // ========================================
@@ -501,6 +501,14 @@ export default function WebsiteEditorPage() {
     publishWebsite,
     publishStatus,
   } = useWebsiteDraft();
+
+  // ========================================
+  // TEMPLATE REFRESH CONTROL
+  // ========================================
+
+  const pendingTemplateRefresh = useRef(false);
+  const templateSaveStarted = useRef(false);
+  const previousTemplateId = useRef(null);
 
   // ========================================
   // LOCAL UI STATE
@@ -527,6 +535,40 @@ export default function WebsiteEditorPage() {
 
   const business = contentConfig.business;
   const content = contentConfig.sections;
+
+  // ========================================
+  // REFRESH SIDEBAR AFTER TEMPLATE SAVE
+  // ========================================
+
+  useEffect(() => {
+    if (!pendingTemplateRefresh.current) return;
+
+    if (saveStatus === 'saving') {
+      templateSaveStarted.current = true;
+      return;
+    }
+
+    if (saveStatus === 'error') {
+      pendingTemplateRefresh.current = false;
+      templateSaveStarted.current = false;
+
+      console.error(
+        'Template berubah, tetapi draft gagal disimpan.'
+      );
+
+      return;
+    }
+
+    if (
+      saveStatus === 'saved' &&
+      templateSaveStarted.current
+    ) {
+      pendingTemplateRefresh.current = false;
+      templateSaveStarted.current = false;
+
+      router.refresh();
+    }
+  }, [saveStatus, router]);
 
   // ========================================
   // MOBILE EDITOR MODE
@@ -667,6 +709,12 @@ export default function WebsiteEditorPage() {
     const template = getTemplate(templateId);
 
     if (!template || template.id !== templateId) return;
+
+    if (designConfig.templateId === templateId) return;
+
+    // Tandai perubahan template yang harus disimpan.
+    pendingTemplateRefresh.current = true;
+    templateSaveStarted.current = false;
 
     setDesignConfig((current) => {
       let next = changeTemplate(current, templateId);
@@ -926,28 +974,28 @@ export default function WebsiteEditorPage() {
             />
 
             <div className={styles.propertyGroup}>
-               <a
-        href="/dashboard/produk"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          width: '100%',
-          padding: '11px 14px',
-          marginTop: 12,
-          borderRadius: 9,
-          background: '#2879c7',
-          color: '#ffffff',
-          fontSize: 13,
-          fontWeight: 600,
-          textDecoration: 'none',
-          transition: 'background .2s',
-        }}
-      >
-        <Plus size={16} />
-        Tambah Produk
-      </a>
+              <a
+                href="/dashboard/produk"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  width: '100%',
+                  padding: '11px 14px',
+                  marginTop: 12,
+                  borderRadius: 9,
+                  background: '#2879c7',
+                  color: '#ffffff',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  transition: 'background .2s',
+                }}
+              >
+                <Plus size={16} />
+                Tambah Produk
+              </a>
             </div>
           </>
         );
@@ -1682,34 +1730,34 @@ export default function WebsiteEditorPage() {
               data-theme={designConfig.themeId}
             >
               <WebsiteRenderer
-  business={business}
-  designConfig={designConfig}
-  contentConfig={contentConfig}
-  products={(content.products?.items || [])
-    .filter((product) => product.isActive !== false)
-    .map((product) => ({
-      ...product,
-      is_active: true,
-      is_available: true,
-      image_url:
-        product.image_url ||
-        product.imageUrl ||
-        product.image_path ||
-        product.imagePath ||
-        product.photo_url ||
-        product.photo_path ||
-        product.photo ||
-        product.image ||
-        '',
-    }))}
-  cartEnabled={false}
-  previewMode={true}
-  onSectionClick={(sectionId) => {
-    setActiveSection(sectionId);
-    setShowRightPanel(true);
-  }}
-  selectedSectionId={activeSection}
-/>
+                business={business}
+                designConfig={designConfig}
+                contentConfig={contentConfig}
+                products={(content.products?.items || [])
+                  .filter((product) => product.isActive !== false)
+                  .map((product) => ({
+                    ...product,
+                    is_active: true,
+                    is_available: true,
+                    image_url:
+                      product.image_url ||
+                      product.imageUrl ||
+                      product.image_path ||
+                      product.imagePath ||
+                      product.photo_url ||
+                      product.photo_path ||
+                      product.photo ||
+                      product.image ||
+                      '',
+                  }))}
+                cartEnabled={false}
+                previewMode={true}
+                onSectionClick={(sectionId) => {
+                  setActiveSection(sectionId);
+                  setShowRightPanel(true);
+                }}
+                selectedSectionId={activeSection}
+              />
             </div>
           </div>
         </section>
@@ -1741,7 +1789,7 @@ export default function WebsiteEditorPage() {
                 </div>
               </div>
 
-              {/* VARIASI DESAIN - DI ATAS */}
+              {/* VARIASI DESAIN */}
 
               {selectedSectionDefinition && (
                 <div className={styles.propertyGroup}>

@@ -19,6 +19,14 @@ const SECTION_IDS = [
 const DEFAULT_TEMPLATE_ID = 'modern-01';
 const DEFAULT_THEME_ID = 'fresh-green';
 
+const GAMING_TEMPLATE_ID = 'gaming-01';
+
+const GAMING_SECTION_PRESETS = {
+  header: 'gaming-dark',
+  hero: 'gaming-banner',
+  products: 'game-cards',
+};
+
 function getPresetId(preset) {
   if (typeof preset === 'string') return preset;
 
@@ -41,9 +49,6 @@ function getFirstPresetId(section) {
 function ensureTemplate(templateId) {
   const template = getTemplate(templateId);
 
-  // getTemplate memiliki fallback ke modern-01.
-  // Karena itu, kita harus memastikan ID yang dikembalikan
-  // benar-benar sama dengan ID yang diminta.
   if (!template || template.id !== templateId) {
     throw new Error(`Template "${templateId}" tidak ditemukan.`);
   }
@@ -84,17 +89,10 @@ function ensureConfig(config) {
 }
 
 /**
- * Membuat konfigurasi desain awal.
- * Konten usaha tidak disimpan di konfigurasi desain ini.
+ * Mengambil preset default semua section.
  */
-export function createDefaultDesignConfig(options = {}) {
-  const templateId = options.templateId || DEFAULT_TEMPLATE_ID;
-  const themeId = options.themeId || DEFAULT_THEME_ID;
-
-  ensureTemplate(templateId);
-  ensureTheme(themeId);
-
-  const sections = SECTION_IDS.map((sectionId, index) => {
+function createDefaultSections() {
+  return SECTION_IDS.map((sectionId, index) => {
     const definition = ensureSection(sectionId);
     const presetId = getFirstPresetId(definition);
 
@@ -113,6 +111,72 @@ export function createDefaultDesignConfig(options = {}) {
       settings: {},
     };
   });
+}
+
+/**
+ * Menerapkan preset khusus Gaming Store.
+ */
+function applyGamingPresets(sections) {
+  return sections.map((section) => {
+    const gamingPreset = GAMING_SECTION_PRESETS[section.id];
+
+    if (!gamingPreset) return section;
+
+    const definition = ensureSection(section.id);
+
+    const presetExists = definition.presets.some(
+      (preset) => getPresetId(preset) === gamingPreset
+    );
+
+    if (!presetExists) {
+      throw new Error(
+        `Preset gaming "${gamingPreset}" tidak tersedia untuk section "${section.id}".`
+      );
+    }
+
+    return {
+      ...section,
+      presetId: gamingPreset,
+    };
+  });
+}
+
+/**
+ * Mengembalikan preset section gaming ke preset default.
+ */
+function resetGamingPresets(sections) {
+  return sections.map((section) => {
+    const gamingPreset = GAMING_SECTION_PRESETS[section.id];
+
+    if (!gamingPreset || section.presetId !== gamingPreset) {
+      return section;
+    }
+
+    const definition = ensureSection(section.id);
+    const defaultPreset = getFirstPresetId(definition);
+
+    return {
+      ...section,
+      presetId: defaultPreset,
+    };
+  });
+}
+
+/**
+ * Membuat konfigurasi desain awal.
+ */
+export function createDefaultDesignConfig(options = {}) {
+  const templateId = options.templateId || DEFAULT_TEMPLATE_ID;
+  const themeId = options.themeId || DEFAULT_THEME_ID;
+
+  ensureTemplate(templateId);
+  ensureTheme(themeId);
+
+  let sections = createDefaultSections();
+
+  if (templateId === GAMING_TEMPLATE_ID) {
+    sections = applyGamingPresets(sections);
+  }
 
   return {
     version: 1,
@@ -123,15 +187,25 @@ export function createDefaultDesignConfig(options = {}) {
 }
 
 /**
- * Mengganti template tanpa menghapus konfigurasi section.
+ * Mengganti template.
+ * Preset khusus Gaming Store diterapkan otomatis.
  */
 export function changeTemplate(config, templateId) {
   ensureConfig(config);
   ensureTemplate(templateId);
 
+  let sections = config.sections;
+
+  if (templateId === GAMING_TEMPLATE_ID) {
+    sections = applyGamingPresets(sections);
+  } else if (config.templateId === GAMING_TEMPLATE_ID) {
+    sections = resetGamingPresets(sections);
+  }
+
   return {
     ...config,
     templateId,
+    sections,
   };
 }
 
@@ -205,7 +279,6 @@ export function setSectionVisibility(config, sectionId, visible) {
 
 /**
  * Mengubah urutan section.
- * Semua section yang terdaftar harus tetap dipertahankan.
  */
 export function reorderSections(config, orderedIds) {
   ensureConfig(config);
@@ -343,7 +416,6 @@ export function validateDesignConfig(config) {
       }
     }
 
-    // Memastikan setiap section mempunyai urutan unik.
     if (
       new Set(orders).size !== SECTION_IDS.length ||
       !orders.every((order) => order < SECTION_IDS.length)

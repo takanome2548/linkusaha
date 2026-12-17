@@ -6,6 +6,8 @@ import {
   Check,
   LayoutTemplate,
   Sparkles,
+  Gamepad2,
+  Zap,
 } from 'lucide-react';
 
 import {
@@ -75,6 +77,7 @@ export default function TemplatePicker({
       <div className={styles.templateGrid}>
         {visibleTemplates.map((template) => {
           const isSelected = selectedTemplateId === template.id;
+          const isGaming = template.id === 'gaming-01';
 
           return (
             <button
@@ -91,39 +94,131 @@ export default function TemplatePicker({
                 className={styles.thumbnail}
                 data-template={template.id}
               >
-                <div className={styles.thumbnailHeader}>
-                  <span />
-                  <span />
-                  <span />
+                {isGaming ? (
+                  <div className={styles.gamingPreview}>
+                    {/* GAMING HEADER */}
+                    <div className={styles.gamingHeader}>
+                      <div className={styles.gamingBrand}>
+                        <span className={styles.gamingLogo}>
+                          <Gamepad2 size={12} />
+                        </span>
 
-                  <div className={styles.miniBrand}>
-                    <i />
-                    <i />
-                  </div>
-                </div>
+                        <strong>GAME<span>ZONE</span></strong>
+                      </div>
 
-                <div className={styles.thumbnailBody}>
-                  <div className={styles.thumbnailHero}>
-                    <div className={styles.thumbnailText}>
-                      <span />
-                      <span />
-                      <span />
-                      <span />
+                      <div className={styles.gamingNavigation}>
+                        <i />
+                        <i />
+                        <i />
+                      </div>
+
+                      <div className={styles.gamingHeaderButton}>
+                        <Zap size={9} />
+                      </div>
                     </div>
 
-                    <div className={styles.thumbnailImage}>
-                      <i />
-                      <i />
-                      <i />
+                    {/* GAMING HERO */}
+                    <div className={styles.gamingHero}>
+                      <div className={styles.gamingHeroContent}>
+                        <span className={styles.gamingEyebrow}>
+                          <i />
+                          TOP UP GAME FAVORIT
+                        </span>
+
+                        <strong>
+                          LEVEL UP
+                          <span>YOUR GAME</span>
+                        </strong>
+
+                        <p>
+                          Top up cepat, aman, dan mudah.
+                        </p>
+
+                        <div className={styles.gamingHeroButton}>
+                          TOP UP SEKARANG
+                          <span>→</span>
+                        </div>
+                      </div>
+
+                      <div className={styles.gamingHeroArtwork}>
+                        <div className={styles.gamingArtworkGlow} />
+                        <div className={styles.gamingArtworkCircle}>
+                          <Gamepad2 size={35} />
+                        </div>
+                        <span className={styles.gamingArtworkAccent}>
+                          +
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* GAME CATALOG */}
+                    <div className={styles.gamingCatalog}>
+                      <div className={styles.gamingCatalogHeading}>
+                        <strong>GAME POPULER</strong>
+                        <span>LIHAT SEMUA →</span>
+                      </div>
+
+                      <div className={styles.gamingGameGrid}>
+                        <div className={styles.gamingGameCard}>
+                          <div className={`${styles.gamingGameImage} ${styles.gamingGameOne}`}>
+                            <Gamepad2 size={17} />
+                          </div>
+                          <span>MOBILE LEGENDS</span>
+                        </div>
+
+                        <div className={styles.gamingGameCard}>
+                          <div className={`${styles.gamingGameImage} ${styles.gamingGameTwo}`}>
+                            <Zap size={17} />
+                          </div>
+                          <span>FREE FIRE</span>
+                        </div>
+
+                        <div className={styles.gamingGameCard}>
+                          <div className={`${styles.gamingGameImage} ${styles.gamingGameThree}`}>
+                            <Gamepad2 size={17} />
+                          </div>
+                          <span>PUBG MOBILE</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
+                ) : (
+                  <>
+                    <div className={styles.thumbnailHeader}>
+                      <span />
+                      <span />
+                      <span />
 
-                  <div className={styles.thumbnailProducts}>
-                    <span><i /></span>
-                    <span><i /></span>
-                    <span><i /></span>
-                  </div>
-                </div>
+                      <div className={styles.miniBrand}>
+                        <i />
+                        <i />
+                      </div>
+                    </div>
+
+                    <div className={styles.thumbnailBody}>
+                      <div className={styles.thumbnailHero}>
+                        <div className={styles.thumbnailText}>
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                        </div>
+
+                        <div className={styles.thumbnailImage}>
+                          <i />
+                          <i />
+                          <i />
+                        </div>
+                      </div>
+
+                      <div className={styles.thumbnailProducts}>
+                        <span><i /></span>
+                        <span><i /></span>
+                        <span><i /></span>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 {template.isFeatured && (
                   <span className={styles.featured}>

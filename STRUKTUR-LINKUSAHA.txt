@@ -1,0 +1,221 @@
+﻿===== SRC =====
+Folder PATH listing
+Volume serial number is 0000005C E298:4CE9
+C:\PROJECT\LINKUSAHA\LINKUSAHA\SRC
+|   middleware.js
+|   
++---app
+|   |   globals.css
+|   |   layout.js
+|   |   not-found.js
+|   |   page.js
+|   |   robots.js
+|   |   sitemap.js
+|   |   
+|   +---(auth)
+|   |   +---forgot-password
+|   |   |       page.js
+|   |   |       
+|   |   +---login
+|   |   |       page.js
+|   |   |       
+|   |   +---register
+|   |   |       page.js
+|   |   |       
+|   |   \---reset-password
+|   |           page.js
+|   |           
+|   +---(dashboard)
+|   |   |   layout.js
+|   |   |   
+|   |   \---dashboard
+|   |       |   page.js
+|   |       |   
+|   |       +---admin
+|   |       |   |   page.js
+|   |       |   |   
+|   |       |   +---banner
+|   |       |   |       page.js
+|   |       |   |       
+|   |       |   +---bisnis
+|   |       |   |       page.js
+|   |       |   |       
+|   |       |   +---blog
+|   |       |   |   |   page.js
+|   |       |   |   |   
+|   |       |   |   +---kategori
+|   |       |   |   |       page.js
+|   |       |   |   |       
+|   |       |   |   +---tambah
+|   |       |   |   |       blog-editor-form.js
+|   |       |   |   |       page.js
+|   |       |   |   |       unsplash-cover-picker.js
+|   |       |   |   |       
+|   |       |   |   \---[id]
+|   |       |   |       \---edit
+|   |       |   |               edit-blog-cover-picker.js
+|   |       |   |               page.js
+|   |       |   |               
+|   |       |   +---chat
+|   |       |   |       chat-inbox.css
+|   |       |   |       ChatInbox.js
+|   |       |   |       page.js
+|   |       |   |       
+|   |       |   +---pembayaran
+|   |       |   |       ManualPaymentReview.js
+|   |       |   |       page.js
+|   |       |   |       
+|   |       |   \---pengguna
+|   |       |           page.js
+|   |       |           
+|   |       +---desain-website
+|   |       |       editor.module.css
+|   |       |       page.js
+|   |       |       
+|   |       +---galeri
+|   |       |       gallery.module.css
+|   |       |       page.js
+|   |       |       
+|   |       +---langganan
+|   |       |       CopyAccountButton.js
+|   |       |       ManualPaymentForm.js
+|   |       |       page.js
+|   |       |       PaymentButton.js
+|   |       |       
+|   |       +---pengaturan
+|   |       |       page.js
+|   |       |       
+|   |       +---produk
+|   |       |       page.js
+|   |       |       
+|   |       +---profil
+|   |       |       page.js
+|   |       |       
+|   |       \---testimoni
+|   |               page.js
+|   |               testimonial.module.css
+|   |               
+|   +---api
+|   |   +---analytics
+|   |   |       route.js
+|   |   |       
+|   |   +---storefront
+|   |   |   \---[slug]
+|   |   |       \---availability
+|   |   |               route.js
+|   |   |               
+|   |   +---subscriptions
+|   |   |   +---create-payment
+|   |   |   |       route.js
+|   |   |   |       
+|   |   |   \---reconcile-payment
+|   |   |           route.js
+|   |   |           
+|   |   \---webhooks
+|   |       \---midtrans
+|   |               route.js
+|   |               
+|   +---auth
+|   |   \---callback
+|   |           route.js
+|   |           
+|   +---blog
+|   |   |   page.js
+|   |   |   
+|   |   +---kategori
+|   |   |   \---[slug]
+|   |   |           page.js
+|   |   |           
+|   |   \---[slug]
+|   |           page.js
+|   |           
+|   \---[slug]
+|           page.js
+|           
++---components
+|   +---admin
+|   |       admin-statistics-charts.js
+|   |       extend-subscription-form.js
+|   |       qris-settings-form.js
+|   |       
+|   +---analytics
+|   |       analytics-tracker.js
+|   |       
+|   +---auth
+|   |       auth-message.jsx
+|   |       
+|   +---banner
+|   |       banner-manager.js
+|   |       banner-manager.module.css
+|   |       
+|   +---chat
+|   |       floating-chat.css
+|   |       FloatingChat.js
+|   |       
+|   +---dashboard
+|   |       dashboard-link-actions.js
+|   |       
+|   +---landing
+|   |       landing-header.js
+|   |       landing-header.module.css
+|   |       
+|   +---storefront
+|   |       storefront-client.jsx
+|   |       
+|   +---ui
+|   |       action-button.jsx
+|   |       provider.jsx
+|   |       
+|   \---website-builder
+|           template-picker.jsx
+|           template-picker.module.css
+|           ui.jsx
+|           ui.module.css
+|           website-renderer.jsx
+|           website-renderer.module.css
+|           
+\---lib
+    |   midtrans.js
+    |   
+    +---actions
+    |       auth.js
+    |       blog-ai.js
+    |       blog-categories.js
+    |       blog-unsplash.js
+    |       blog.js
+    |       business.js
+    |       chat.js
+    |       manual-payment.js
+    |       payment-settings.js
+    |       products.js
+    |       site-banners.js
+    |       website-sections.js
+    |       
+    +---supabase
+    |       admin.js
+    |       client.js
+    |       server.js
+    |       
+    +---utils
+    |       format.js
+    |       ordering.js
+    |       ordering.test.js
+    |       
+    \---website-builder
+            content-config.js
+            design-systems.js
+            preset-engine.js
+            section-catalog.js
+            template-catalog.js
+            themes.js
+            use-website-draft.js
+            
+
+===== PUBLIC =====
+Folder PATH listing
+Volume serial number is 00000069 E298:4CE9
+C:\PROJECT\LINKUSAHA\LINKUSAHA\PUBLIC
+    opengraph-image.png
+    
+No subfolders exist 
+

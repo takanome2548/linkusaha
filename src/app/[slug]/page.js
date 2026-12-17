@@ -6,7 +6,7 @@ import { StorefrontClient } from '@/components/storefront/storefront-client';
 export const dynamic = 'force-dynamic';
 
 const appUrl = (
-  process.env.NEXT_PUBLIC_APP_URL || 'https://linkusaha.vercel.app'
+  process.env.NEXT_PUBLIC_APP_URL || 'https://linkusaha.my.id'
 ).replace(/\/+$/, '');
 
 // ==========================================
@@ -99,8 +99,10 @@ export default async function BusinessStorefront({ params }) {
   const { slug } = await params;
   const supabase = await createClient();
 
-  // Hanya bisnis yang memenuhi syarat publik
-  // tersedia melalui business_storefronts.
+  // ==========================================
+  // AMBIL DATA BISNIS PUBLIK
+  // ==========================================
+
   const { data: business, error: businessError } = await supabase
     .from('business_storefronts')
     .select('*')
@@ -112,7 +114,7 @@ export default async function BusinessStorefront({ params }) {
   }
 
   // ==========================================
-  // AMBIL KONFIGURASI WEBSITE YANG DIPUBLIKASIKAN
+  // AMBIL KONFIGURASI WEBSITE TERPUBLIKASI
   // ==========================================
 
   const {
@@ -139,13 +141,40 @@ export default async function BusinessStorefront({ params }) {
   const contentConfig = publishedConfig.content;
 
   // ==========================================
-  // AMBIL PRODUK DAN PENGATURAN KERANJANG
+  // IDENTIFIKASI TEMPLATE
+  // ==========================================
+
+  const isGamingStore = designConfig?.templateId === 'gaming-01';
+
+  // ==========================================
+  // AMBIL KATEGORI PRODUK
+  // HANYA UNTUK GAMING STORE
+  // ==========================================
+
+  const categoriesQuery = isGamingStore
+    ? supabase
+        .from('product_categories')
+        .select(
+          'id, name, description, image_path, sort_order, is_active'
+        )
+        .eq('business_id', business.id)
+        .eq('is_active', true)
+        .order('sort_order')
+    : Promise.resolve({
+        data: [],
+        error: null,
+      });
+
+  // ==========================================
+  // AMBIL PRODUK, KATEGORI, DAN PENGATURAN
   // ==========================================
 
   const [
     { data: products, error: productsError },
+    { data: categories, error: categoriesError },
     { data: settings },
   ] = await Promise.all([
+    // Produk aktif
     supabase
       .from('products')
       .select('*')
@@ -154,6 +183,10 @@ export default async function BusinessStorefront({ params }) {
       .order('sort_order')
       .order('created_at'),
 
+    // Kategori aktif
+    categoriesQuery,
+
+    // Pengaturan keranjang
     supabase
       .from('business_settings')
       .select('cart_enabled')
@@ -162,7 +195,13 @@ export default async function BusinessStorefront({ params }) {
   ]);
 
   if (productsError) {
+    console.error('Gagal memuat produk:', productsError);
     throw new Error('Gagal memuat produk website.');
+  }
+
+  if (categoriesError) {
+    console.error('Gagal memuat kategori produk:', categoriesError);
+    throw new Error('Gagal memuat kategori website.');
   }
 
   // ==========================================
@@ -192,12 +231,21 @@ export default async function BusinessStorefront({ params }) {
   };
 
   // ==========================================
-  // PREPARE PRODUCTS
+  // NORMALISASI PRODUK
   // ==========================================
 
   const safeProducts = (products || []).map((product) => ({
     ...product,
     image_url: publicUrl(product.image_path),
+  }));
+
+  // ==========================================
+  // NORMALISASI KATEGORI
+  // ==========================================
+
+  const safeCategories = (categories || []).map((category) => ({
+    ...category,
+    image_url: publicUrl(category.image_path),
   }));
 
   // ==========================================
@@ -317,6 +365,7 @@ export default async function BusinessStorefront({ params }) {
       <StorefrontClient
         business={safeBusiness}
         products={safeProducts}
+        productCategories={safeCategories}
         cartEnabled={Boolean(settings?.cart_enabled)}
         designConfig={designConfig}
         contentConfig={contentConfig}

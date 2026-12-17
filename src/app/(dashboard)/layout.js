@@ -17,6 +17,7 @@ import {
   Images,
   MessageSquareQuote,
   MessageCircle,
+  Gamepad2,
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
@@ -45,18 +46,60 @@ export default async function DashboardLayout({ children }) {
   const isSuperAdmin = profile?.role === 'super_admin';
 
   let business = null;
+  let isGamingTemplate = false;
+
+  // ==========================================
+  // AMBIL DATA USAHA DAN TEMPLATE WEBSITE
+  // ==========================================
 
   if (!isPlatformAdmin) {
-    const { data } = await supabase
-      .from('businesses')
-      .select('slug, name')
-      .eq('owner_id', user.id)
-      .maybeSingle();
+    const { data: businessData, error: businessError } =
+      await supabase
+        .from('businesses')
+        .select('id, slug, name')
+        .eq('owner_id', user.id)
+        .maybeSingle();
 
-    business = data;
+    if (businessError) {
+      console.error(
+        'Gagal mengambil data usaha:',
+        businessError
+      );
+    }
+
+    business = businessData;
+
+    // Template disimpan di business_website_configs,
+    // bukan di tabel businesses.
+    if (business?.id) {
+      const {
+        data: websiteConfig,
+        error: websiteConfigError,
+      } = await supabase
+        .from('business_website_configs')
+        .select('draft_config')
+        .eq('business_id', business.id)
+        .maybeSingle();
+
+      if (websiteConfigError) {
+        console.error(
+          'Gagal mengambil konfigurasi website:',
+          websiteConfigError
+        );
+      }
+
+      const selectedTemplateId =
+        websiteConfig?.draft_config?.design?.templateId || '';
+
+      isGamingTemplate =
+        selectedTemplateId === 'gaming-01';
+    }
   }
 
+  // ==========================================
   // MENU PEMILIK USAHA
+  // ==========================================
+
   const businessNavigation = [
     {
       href: '/dashboard',
@@ -73,6 +116,18 @@ export default async function DashboardLayout({ children }) {
       label: 'Produk',
       icon: Package,
     },
+
+    // Hanya tampil untuk template Gaming Store.
+    ...(isGamingTemplate
+      ? [
+          {
+            href: '/dashboard/kategori-produk',
+            label: 'Kategori Produk',
+            icon: Gamepad2,
+          },
+        ]
+      : []),
+
     {
       href: '/dashboard/galeri',
       label: 'Galeri',
@@ -100,7 +155,10 @@ export default async function DashboardLayout({ children }) {
     },
   ];
 
+  // ==========================================
   // MENU ADMIN PLATFORM
+  // ==========================================
+
   const adminNavigation = [
     {
       href: '/dashboard/admin',

@@ -23,6 +23,7 @@ export const sectionCatalog = [
       { id: 'floating', name: 'Floating Header', description: 'Header dengan tampilan mengambang.' },
       { id: 'classic', name: 'Classic Header', description: 'Navigasi klasik dan elegan.' },
       { id: 'overlay', name: 'Overlay Header', description: 'Header di atas gambar hero.' },
+      { id: 'gaming-dark', name: 'Gaming Dark Header', description: 'Header gelap dengan navigasi bergaya gaming.' },
     ],
   },
 
@@ -45,6 +46,7 @@ export const sectionCatalog = [
       { id: 'product-focus', name: 'Product Focus', description: 'Produk menjadi fokus utama.' },
       { id: 'shape-image', name: 'Shape Image', description: 'Gambar dengan bentuk dekoratif.' },
       { id: 'layered-image', name: 'Layered Image', description: 'Komposisi gambar bertumpuk.' },
+      { id: 'gaming-banner', name: 'Gaming Promo Banner', description: 'Banner promosi untuk game dan top-up digital.' },
     ],
   },
 
@@ -84,6 +86,7 @@ export const sectionCatalog = [
       { id: 'compact-grid', name: 'Compact Grid', description: 'Menampilkan lebih banyak produk.' },
       { id: 'colorful-grid', name: 'Colorful Grid', description: 'Kartu produk dengan aksen kreatif.' },
       { id: 'masonry', name: 'Masonry', description: 'Susunan kartu dengan tinggi bervariasi.' },
+      { id: 'game-cards', name: 'Gaming Cards', description: 'Kartu game dan produk digital dengan aksen neon.' },
     ],
   },
 

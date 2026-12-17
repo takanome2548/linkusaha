@@ -105,7 +105,7 @@ export default async function DashboardPage({ searchParams }) {
                 <label htmlFor="slug">Alamat website</label>
 
                 <div className="dashboard-slug-input">
-                  <span>linkusaha.vercel.app/</span>
+                  <span>'linkusaha.my.id</span>
                   <input
                     id="slug"
                     name="slug"
@@ -310,7 +310,7 @@ export default async function DashboardPage({ searchParams }) {
 
   const appUrl = (
     process.env.NEXT_PUBLIC_APP_URL ||
-    'https://linkusaha.vercel.app'
+    'https://linkusaha.my.id'
   ).replace(/\/+$/, '');
 
   const websiteUrl = `${appUrl}/${business.slug}`;
