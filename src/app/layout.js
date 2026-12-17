@@ -31,9 +31,6 @@ export const metadata = {
 
   authors: [{ name: 'LinkUsaha' }],
 
-  verification: {
-    google: 'HMRewUcypy6_6p66RLpO-dThw2WfjTm4OppEmYnLdFw',
-  },
 
   openGraph: {
     type: 'website',
