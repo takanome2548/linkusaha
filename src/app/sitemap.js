@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 const siteUrl = (
-  process.env.NEXT_PUBLIC_APP_URL || 'https://linkusaha.my.id'
+  process.env.NEXT_PUBLIC_APP_URL || 'https://www.linkusaha.my.id'
 ).replace(/\/+$/, '');
 
 export default async function sitemap() {

@@ -310,7 +310,7 @@ export default async function DashboardPage({ searchParams }) {
 
   const appUrl = (
     process.env.NEXT_PUBLIC_APP_URL ||
-    'https://linkusaha.my.id'
+    'https://www.linkusaha.my.id'
   ).replace(/\/+$/, '');
 
   const websiteUrl = `${appUrl}/${business.slug}`;

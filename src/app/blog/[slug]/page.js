@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 
 const siteUrl = (
-  process.env.NEXT_PUBLIC_APP_URL || 'https://linkusaha.my.id'
+  process.env.NEXT_PUBLIC_APP_URL || 'https://www.linkusaha.my.id'
 ).replace(/\/+$/, '');
 
 const BANNER_BUCKET = 'site-banners';
