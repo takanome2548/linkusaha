@@ -1,5 +1,6 @@
 
 import { redirect } from 'next/navigation';
+import { Pencil, Trash2 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
 
@@ -12,9 +13,121 @@ import {
 
 import { formatRupiah } from '@/lib/utils/format';
 
+import ProductForm from './ProductForm';
+
 export const metadata = {
   title: 'Produk',
 };
+
+const compactInput = {
+  width: '100%',
+  minHeight: 39,
+  padding: '8px 11px',
+  fontSize: 13,
+  borderRadius: 8,
+};
+
+const compactLabel = {
+  display: 'block',
+  fontSize: 12,
+  fontWeight: 600,
+  marginBottom: 6,
+};
+
+const compactButton = {
+  minHeight: 34,
+  padding: '7px 12px',
+  fontSize: 12,
+  borderRadius: 8,
+};
+
+function Status({ active, children }) {
+  return (
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 5,
+        padding: '4px 8px',
+        borderRadius: 20,
+        fontSize: 11,
+        fontWeight: 600,
+        background: active ? '#e9f7ef' : '#f1f2f3',
+        color: active ? '#21834e' : '#737980',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <span
+        style={{
+          width: 6,
+          height: 6,
+          borderRadius: '50%',
+          background: active ? '#2b9b5d' : '#969da4',
+        }}
+      />
+      {children}
+    </span>
+  );
+}
+
+function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  count,
+}) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 12,
+        flexWrap: 'wrap',
+      }}
+    >
+      <div>
+        {eyebrow && (
+          <div className="eyebrow" style={{ fontSize: 10 }}>
+            {eyebrow}
+          </div>
+        )}
+
+        <h2 style={{ fontSize: 16, margin: '4px 0' }}>
+          {title}
+        </h2>
+
+        {description && (
+          <p
+            className="muted"
+            style={{
+              fontSize: 12,
+              margin: 0,
+              lineHeight: 1.5,
+            }}
+          >
+            {description}
+          </p>
+        )}
+      </div>
+
+      {count !== undefined && (
+        <span
+          style={{
+            padding: '5px 10px',
+            borderRadius: 20,
+            background: '#eef8f1',
+            color: '#287c4c',
+            fontSize: 11,
+            fontWeight: 600,
+          }}
+        >
+          {count}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default async function ProductsPage({ searchParams }) {
   const params = await searchParams;
@@ -35,7 +148,7 @@ export default async function ProductsPage({ searchParams }) {
 
   if (!business) redirect('/dashboard');
 
-  // Deteksi template dari konfigurasi draft.
+  // Deteksi template.
   const { data: websiteConfig } = await supabase
     .from('business_website_configs')
     .select('draft_config')
@@ -45,25 +158,110 @@ export default async function ProductsPage({ searchParams }) {
   const isGamingStore =
     websiteConfig?.draft_config?.design?.templateId === 'gaming-01';
 
-  const { data: products } = await supabase
+  // Ambil produk.
+  const { data: products, error: productsError } = await supabase
     .from('products')
     .select('*')
     .eq('business_id', business.id)
     .order('sort_order')
     .order('created_at');
 
+  if (productsError) {
+    console.error('Gagal mengambil produk:', productsError);
+  }
+
+  const productList = products || [];
+
+  // Ambil kategori Gaming Store.
   let categories = [];
 
   if (isGamingStore) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('product_categories')
       .select('*')
       .eq('business_id', business.id)
       .order('sort_order')
       .order('created_at');
 
+    if (error) {
+      console.error('Gagal mengambil kategori:', error);
+    }
+
     categories = data || [];
   }
+
+  // Ambil nominal dan field pelanggan.
+  const productIds = productList.map((product) => product.id);
+
+  let denominations = [];
+  let formFields = [];
+
+  if (productIds.length > 0) {
+    const [
+      { data: denominationData, error: denominationError },
+      { data: fieldData, error: fieldError },
+    ] = await Promise.all([
+      supabase
+        .from('product_denominations')
+        .select('*')
+        .in('product_id', productIds)
+        .order('sort_order')
+        .order('created_at'),
+
+      supabase
+        .from('product_form_fields')
+        .select('*')
+        .in('product_id', productIds)
+        .order('sort_order')
+        .order('created_at'),
+    ]);
+
+    if (denominationError) {
+      console.error(
+        'Gagal mengambil nominal produk:',
+        denominationError
+      );
+    }
+
+    if (fieldError) {
+      console.error(
+        'Gagal mengambil field pelanggan:',
+        fieldError
+      );
+    }
+
+    denominations = denominationData || [];
+    formFields = fieldData || [];
+  }
+
+  // Kelompokkan nominal berdasarkan produk.
+  const denominationsMap = new Map();
+
+  for (const item of denominations) {
+    if (!denominationsMap.has(item.product_id)) {
+      denominationsMap.set(item.product_id, []);
+    }
+
+    denominationsMap.get(item.product_id).push(item);
+  }
+
+  // Kelompokkan field pelanggan berdasarkan produk.
+  const formFieldsMap = new Map();
+
+  for (const item of formFields) {
+    if (!formFieldsMap.has(item.product_id)) {
+      formFieldsMap.set(item.product_id, []);
+    }
+
+    formFieldsMap.get(item.product_id).push(item);
+  }
+
+  // Gabungkan detail dengan produk.
+  const productsWithDetails = productList.map((product) => ({
+    ...product,
+    denominations: denominationsMap.get(product.id) || [],
+    form_fields: formFieldsMap.get(product.id) || [],
+  }));
 
   const categoryMap = new Map(
     categories.map((category) => [category.id, category])
@@ -71,7 +269,7 @@ export default async function ProductsPage({ searchParams }) {
 
   const categoryCounts = {};
 
-  (products || []).forEach((product) => {
+  productList.forEach((product) => {
     if (product.category_id) {
       categoryCounts[product.category_id] =
         (categoryCounts[product.category_id] || 0) + 1;
@@ -90,681 +288,834 @@ export default async function ProductsPage({ searchParams }) {
     ...category,
   }));
 
+  const activeProducts = productList.filter(
+    (product) => product.is_active
+  ).length;
+
   return (
-    <>
-      <div className="dash-top">
+    <div style={{ display: 'grid', gap: 18 }}>
+      {/* HEADER */}
+      <div
+        className="dash-top"
+        style={{
+          alignItems: 'center',
+          marginBottom: 0,
+        }}
+      >
         <div>
           <div className="eyebrow">Katalog usaha</div>
-          <h1 style={{ fontSize: 30, margin: '7px 0' }}>
+
+          <h1 style={{ fontSize: 22, margin: '5px 0' }}>
             Produk
           </h1>
-          <p className="muted" style={{ margin: 0 }}>
-            Tambahkan dan atur produk yang ingin ditampilkan.
+
+          <p
+            className="muted"
+            style={{ fontSize: 12, margin: 0 }}
+          >
+            Kelola produk dan katalog yang ditampilkan di website usahamu.
           </p>
         </div>
 
-        <span className="notice success">
-          {products?.length || 0} produk
+        <span
+          style={{
+            padding: '6px 11px',
+            borderRadius: 20,
+            background: '#eef8f1',
+            color: '#287c4c',
+            fontSize: 12,
+            fontWeight: 600,
+          }}
+        >
+          {productList.length} produk
         </span>
       </div>
 
+      {/* NOTIFIKASI */}
       {params?.error && (
-        <div className="notice error" style={{ marginBottom: 16 }}>
+        <div className="notice error" style={{ fontSize: 12 }}>
           {params.error}
         </div>
       )}
 
       {params?.message && (
-        <div className="notice success" style={{ marginBottom: 16 }}>
+        <div className="notice success" style={{ fontSize: 12 }}>
           {params.message}
         </div>
       )}
 
       {params?.category_error && (
-        <div className="notice error" style={{ marginBottom: 16 }}>
+        <div className="notice error" style={{ fontSize: 12 }}>
           {params.category_error}
         </div>
       )}
 
       {params?.category_message && (
-        <div className="notice success" style={{ marginBottom: 16 }}>
+        <div className="notice success" style={{ fontSize: 12 }}>
           {params.category_message}
         </div>
       )}
 
-      {/* ================================== */}
       {/* KATEGORI GAMING */}
-      {/* ================================== */}
-
       {isGamingStore && (
         <section
           className="panel"
-          style={{ padding: 22, marginBottom: 22 }}
+          style={{
+            padding: 18,
+            display: 'grid',
+            gap: 16,
+          }}
         >
-          <div
+          <SectionHeading
+            eyebrow="Gaming Store"
+            title="Kategori produk"
+            description="Kelompokkan produk berdasarkan game atau layanan."
+            count={`${categories.length} kategori`}
+          />
+
+          {/* FORM TAMBAH KATEGORI */}
+          <details
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 12,
-              flexWrap: 'wrap',
-              marginBottom: 18,
+              border: '1px solid var(--line)',
+              borderRadius: 10,
+              overflow: 'hidden',
+              background: '#fbfdfb',
             }}
           >
-            <div>
-              <div className="eyebrow">Gaming Store</div>
-              <h2 style={{ fontSize: 20, margin: '5px 0' }}>
-                Kategori Produk
-              </h2>
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                Kelompokkan produk berdasarkan game atau layanan.
-              </p>
-            </div>
-
-            <span className="notice success">
-              {categories.length} kategori
-            </span>
-          </div>
-
-          {/* Form tambah kategori */}
-
-          <details style={{ marginBottom: 20 }}>
             <summary
               style={{
-                cursor: 'pointer',
-                fontWeight: 600,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
                 padding: '12px 14px',
-                border: '1px solid var(--line)',
-                borderRadius: 10,
+                cursor: 'pointer',
+                listStyle: 'none',
+                fontSize: 12,
+                fontWeight: 600,
               }}
             >
-              + Tambah kategori baru
+              <span
+                style={{
+                  display: 'grid',
+                  placeItems: 'center',
+                  width: 27,
+                  height: 27,
+                  borderRadius: 7,
+                  background: '#e9f6ed',
+                  color: '#25804a',
+                  fontSize: 17,
+                  fontWeight: 400,
+                }}
+              >
+                +
+              </span>
+
+              <span style={{ flex: 1 }}>
+                Tambah kategori baru
+                <span
+                  className="muted"
+                  style={{
+                    display: 'block',
+                    fontSize: 11,
+                    fontWeight: 400,
+                    marginTop: 2,
+                  }}
+                >
+                  Buat kelompok untuk produk sejenis.
+                </span>
+              </span>
+
+              <span className="muted" style={{ fontSize: 11 }}>
+                Buka form ↓
+              </span>
             </summary>
 
-            <form
-              action={saveCategory}
+            <div
               style={{
-                display: 'grid',
-                gap: 12,
-                paddingTop: 16,
+                borderTop: '1px solid var(--line)',
+                padding: 14,
               }}
             >
-              <div className="grid-auto">
-                <div className="field">
-                  <label htmlFor="new-category-name">
-                    Nama kategori *
-                  </label>
-                  <input
-                    id="new-category-name"
-                    name="name"
-                    required
-                    maxLength="80"
-                    placeholder="Contoh: Mobile Legends"
-                  />
-                </div>
-
-                <div className="field">
-                  <label htmlFor="new-category-order">
-                    Urutan tampil
-                  </label>
-                  <input
-                    id="new-category-order"
-                    name="sort_order"
-                    type="number"
-                    min="0"
-                    defaultValue="0"
-                  />
-                </div>
-              </div>
-
-              <div className="field">
-                <label htmlFor="new-category-description">
-                  Deskripsi kategori
-                </label>
-                <textarea
-                  id="new-category-description"
-                  name="description"
-                  maxLength="500"
-                  placeholder="Deskripsi singkat kategori (opsional)"
-                />
-              </div>
-
-              <label style={{ fontSize: 14 }}>
-                <input
-                  type="checkbox"
-                  name="is_active"
-                  defaultChecked
-                />{' '}
-                Aktif
-              </label>
-
-              <button
-                className="btn"
-                type="submit"
-                style={{ justifySelf: 'start' }}
+              <form
+                action={saveCategory}
+                style={{ display: 'grid', gap: 12 }}
               >
-                Simpan kategori
-              </button>
-            </form>
+                <div className="grid-auto">
+                  <div className="field">
+                    <label
+                      htmlFor="new-category-name"
+                      style={compactLabel}
+                    >
+                      Nama kategori *
+                    </label>
+
+                    <input
+                      id="new-category-name"
+                      name="name"
+                      style={compactInput}
+                      required
+                      maxLength={80}
+                      placeholder="Contoh: Mobile Legends"
+                    />
+                  </div>
+
+                  <div className="field">
+                    <label
+                      htmlFor="new-category-order"
+                      style={compactLabel}
+                    >
+                      Urutan tampil
+                    </label>
+
+                    <input
+                      id="new-category-order"
+                      name="sort_order"
+                      type="number"
+                      min="0"
+                      defaultValue="0"
+                      style={compactInput}
+                    />
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label
+                    htmlFor="new-category-description"
+                    style={compactLabel}
+                  >
+                    Deskripsi kategori (opsional)
+                  </label>
+
+                  <textarea
+                    id="new-category-description"
+                    name="description"
+                    maxLength={500}
+                    rows={2}
+                    style={{
+                      ...compactInput,
+                      minHeight: 65,
+                      resize: 'vertical',
+                    }}
+                    placeholder="Tuliskan deskripsi singkat kategori..."
+                  />
+                </div>
+
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 7,
+                    fontSize: 12,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    name="is_active"
+                    defaultChecked
+                  />
+                  Kategori langsung diaktifkan
+                </label>
+
+                <div>
+                  <button
+                    className="btn"
+                    type="submit"
+                    style={compactButton}
+                  >
+                    Simpan kategori
+                  </button>
+                </div>
+              </form>
+            </div>
           </details>
 
-          {/* Daftar kategori */}
+          {/* DAFTAR KATEGORI */}
+          <div style={{ display: 'grid', gap: 9 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <strong style={{ fontSize: 12 }}>
+                Daftar kategori
+              </strong>
 
-          {!categories.length ? (
-            <div className="empty">
-              Belum ada kategori. Tambahkan kategori pertama untuk
-              mengelompokkan produk Gaming Store.
+              <span className="muted" style={{ fontSize: 11 }}>
+                {categories.length} kategori
+              </span>
             </div>
-          ) : (
-            <div>
-              {categories.map((category) => (
+
+            {!categories.length ? (
+              <div
+                className="empty"
+                style={{ padding: 18, fontSize: 12 }}
+              >
+                Belum ada kategori. Tambahkan kategori pertama untuk
+                mengelompokkan produk Gaming Store.
+              </div>
+            ) : (
+              categories.map((category) => (
                 <details
                   key={category.id}
                   style={{
-                    borderTop: '1px solid var(--line)',
-                    padding: '15px 0',
+                    border: '1px solid var(--line)',
+                    borderRadius: 9,
+                    overflow: 'hidden',
+                    background: '#fff',
                   }}
                 >
                   <summary
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 12,
+                      gap: 10,
+                      padding: '11px 12px',
                       cursor: 'pointer',
                       listStyle: 'none',
                     }}
                   >
+                    <div
+                      style={{
+                        width: 32,
+                        height: 32,
+                        display: 'grid',
+                        placeItems: 'center',
+                        borderRadius: 8,
+                        background: '#f0f7f2',
+                        color: '#388255',
+                        fontSize: 13,
+                        flexShrink: 0,
+                      }}
+                    >
+                      ▦
+                    </div>
+
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <strong>{category.name}</strong>
+                      <strong style={{ fontSize: 12 }}>
+                        {category.name}
+                      </strong>
 
                       <div
                         className="muted"
-                        style={{ fontSize: 13, marginTop: 4 }}
+                        style={{ fontSize: 11, marginTop: 3 }}
                       >
                         {categoryCounts[category.id] || 0} produk
                         {' · '}
-                        {category.is_active ? 'Aktif' : 'Nonaktif'}
+                        Urutan {category.sort_order ?? 0}
                       </div>
                     </div>
 
+                    <Status active={category.is_active}>
+                      {category.is_active ? 'Aktif' : 'Nonaktif'}
+                    </Status>
+
                     <span
                       className="muted"
-                      style={{ fontSize: 12 }}
+                      style={{ fontSize: 11, marginLeft: 3 }}
                     >
                       Edit⌄
                     </span>
                   </summary>
 
-                  <form
-                    action={saveCategory}
+                  <div
                     style={{
-                      display: 'grid',
-                      gap: 12,
-                      padding: '16px 0 4px',
+                      borderTop: '1px solid var(--line)',
+                      padding: 13,
+                      background: '#fcfdfc',
                     }}
                   >
-                    <input
-                      type="hidden"
-                      name="id"
-                      value={category.id}
-                    />
-
-                    <div className="grid-auto">
-                      <div className="field">
-                        <label>Nama kategori</label>
-                        <input
-                          name="name"
-                          defaultValue={category.name}
-                          required
-                          maxLength="80"
-                        />
-                      </div>
-
-                      <div className="field">
-                        <label>Urutan tampil</label>
-                        <input
-                          name="sort_order"
-                          type="number"
-                          min="0"
-                          defaultValue={category.sort_order}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="field">
-                      <label>Deskripsi</label>
-                      <textarea
-                        name="description"
-                        maxLength="500"
-                        defaultValue={category.description || ''}
-                      />
-                    </div>
-
-                    <label style={{ fontSize: 14 }}>
-                      <input
-                        type="checkbox"
-                        name="is_active"
-                        defaultChecked={category.is_active}
-                      />{' '}
-                      Kategori aktif
-                    </label>
-
-                    <button className="btn" type="submit">
-                      Simpan kategori
-                    </button>
-                  </form>
-
-                  <form
-                    action={deleteCategory}
-                    style={{ marginTop: 10 }}
-                  >
-                    <input
-                      type="hidden"
-                      name="id"
-                      value={category.id}
-                    />
-
-                    <button
-                      className="btn outline"
-                      type="submit"
-                      style={{ color: '#a5322b' }}
+                    <form
+                      action={saveCategory}
+                      style={{ display: 'grid', gap: 11 }}
                     >
-                      Hapus kategori
-                    </button>
-                  </form>
+                      <input
+                        type="hidden"
+                        name="id"
+                        value={category.id}
+                      />
+
+                      <div className="grid-auto">
+                        <div className="field">
+                          <label style={compactLabel}>
+                            Nama kategori
+                          </label>
+
+                          <input
+                            name="name"
+                            defaultValue={category.name}
+                            required
+                            maxLength={80}
+                            style={compactInput}
+                          />
+                        </div>
+
+                        <div className="field">
+                          <label style={compactLabel}>
+                            Urutan tampil
+                          </label>
+
+                          <input
+                            name="sort_order"
+                            type="number"
+                            min="0"
+                            defaultValue={category.sort_order ?? 0}
+                            style={compactInput}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="field">
+                        <label style={compactLabel}>
+                          Deskripsi
+                        </label>
+
+                        <textarea
+                          name="description"
+                          maxLength={500}
+                          rows={2}
+                          defaultValue={category.description || ''}
+                          style={{
+                            ...compactInput,
+                            minHeight: 60,
+                            resize: 'vertical',
+                          }}
+                        />
+                      </div>
+
+                      <label
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 7,
+                          fontSize: 12,
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          name="is_active"
+                          defaultChecked={category.is_active}
+                        />
+                        Kategori aktif
+                      </label>
+
+                      <div>
+                        <button
+                          className="btn"
+                          type="submit"
+                          style={compactButton}
+                        >
+                          Simpan perubahan
+                        </button>
+                      </div>
+                    </form>
+
+                    <form
+                      action={deleteCategory}
+                      style={{
+                        marginTop: 10,
+                        paddingTop: 10,
+                        borderTop: '1px solid var(--line)',
+                      }}
+                    >
+                      <input
+                        type="hidden"
+                        name="id"
+                        value={category.id}
+                      />
+
+                      <button
+                        className="btn outline"
+                        type="submit"
+                        style={{
+                          ...compactButton,
+                          color: '#a5322b',
+                        }}
+                      >
+                        Hapus kategori
+                      </button>
+                    </form>
+                  </div>
                 </details>
-              ))}
-            </div>
-          )}
+              ))
+            )}
+          </div>
         </section>
       )}
 
-      {/* ================================== */}
       {/* TAMBAH PRODUK */}
-      {/* ================================== */}
-
       <section
         className="panel"
-        style={{ padding: 22, marginBottom: 22 }}
+        style={{
+          padding: 18,
+          display: 'grid',
+          gap: 14,
+        }}
       >
-        <h2 style={{ fontSize: 19, marginTop: 0 }}>
-          Tambah produk
-        </h2>
+        <SectionHeading
+          eyebrow="Katalog"
+          title="Tambah produk"
+          description="Masukkan informasi produk yang ingin ditampilkan."
+        />
 
-        <form
+        <ProductForm
           action={saveProduct}
-          style={{ display: 'grid', gap: 14 }}
-        >
-          <div className="grid-auto">
-            <div className="field">
-              <label htmlFor="name">
-                Nama produk *
-              </label>
-              <input
-                id="name"
-                name="name"
-                required
-                maxLength="120"
-                placeholder="Contoh: Diamond Mobile Legends"
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="price">
-                Harga (Rupiah) *
-              </label>
-              <input
-                id="price"
-                name="price"
-                type="number"
-                min="0"
-                step="1"
-                required
-                placeholder="22000"
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="sort_order">
-                Urutan tampil
-              </label>
-              <input
-                id="sort_order"
-                name="sort_order"
-                type="number"
-                min="0"
-                defaultValue="0"
-              />
-            </div>
-          </div>
-
-          {isGamingStore && (
-            <div className="field">
-              <label htmlFor="new-product-category">
-                Kategori produk
-              </label>
-
-              <select
-                id="new-product-category"
-                name="category_id"
-                defaultValue=""
-              >
-                <option value="">Tanpa kategori</option>
-
-                {categoryOptions
-                  .filter((category) => category.is_active)
-                  .map((category) => (
-                    <option
-                      key={category.id}
-                      value={category.id}
-                    >
-                      {category.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
+          categories={categoryOptions.filter(
+            (category) => category.is_active
           )}
+          isGamingStore={isGamingStore}
+        />
+      </section>
 
-          <div className="field">
-            <label htmlFor="description">
-              Deskripsi
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              placeholder="Deskripsi singkat produk"
-            />
-          </div>
+     
+{/* DAFTAR PRODUK */}
+<section
+  className="panel"
+  style={{
+    padding: 18,
+    display: 'grid',
+    gap: 14,
+  }}
+>
+  <SectionHeading
+    eyebrow="Manajemen katalog"
+    title="Daftar produk"
+    description="Lihat, edit, dan atur produk yang sudah dibuat."
+    count={`${activeProducts} aktif · ${productList.length} total`}
+  />
 
-          <div className="field">
-            <label htmlFor="image">
-              Foto produk (JPG, PNG, WebP · maks. 5 MB)
-            </label>
-            <input
-              id="image"
-              name="image"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-            />
-          </div>
+  {!productsWithDetails.length ? (
+    <div
+      className="empty"
+      style={{ padding: 22, fontSize: 12 }}
+    >
+      <div style={{ fontSize: 22, marginBottom: 7 }}>
+        📦
+      </div>
 
+      <strong style={{ display: 'block', marginBottom: 4 }}>
+        Belum ada produk
+      </strong>
+
+      Tambahkan produk pertama melalui form di atas.
+    </div>
+  ) : (
+    <div style={{ display: 'grid', gap: 9 }}>
+      {productsWithDetails.map((product) => {
+        const productCategory = categoryMap.get(product.category_id);
+
+        const isDenomination =
+          product.product_type === 'denomination';
+
+        const activeDenominations =
+          product.denominations.filter((item) => item.is_active);
+
+        const availableDenominations =
+          activeDenominations.filter((item) => item.is_available);
+
+        const minPrice = activeDenominations.length
+          ? Math.min(
+              ...activeDenominations.map((item) =>
+                Number(item.price)
+              )
+            )
+          : null;
+
+        const maxPrice = activeDenominations.length
+          ? Math.max(
+              ...activeDenominations.map((item) =>
+                Number(item.price)
+              )
+            )
+          : null;
+
+        return (
           <div
+            key={product.id}
             style={{
-              display: 'flex',
-              gap: 18,
-              flexWrap: 'wrap',
-              fontSize: 14,
+              position: 'relative',
+              border: '1px solid var(--line)',
+              borderRadius: 10,
+              overflow: 'hidden',
+              background: '#fff',
             }}
           >
-            <label>
-              <input
-                type="checkbox"
-                name="is_active"
-                defaultChecked
-              />{' '}
-              Tampilkan produk
-            </label>
-
-            <label>
-              <input
-                type="checkbox"
-                name="is_available"
-                defaultChecked
-              />{' '}
-              Tersedia
-            </label>
-          </div>
-
-          <button
-            className="btn"
-            type="submit"
-            style={{ justifySelf: 'start' }}
-          >
-            Tambah produk
-          </button>
-        </form>
-      </section>
-
-      {/* ================================== */}
-      {/* DAFTAR PRODUK */}
-      {/* ================================== */}
-
-      <section
-        className="panel"
-        style={{ padding: '8px 22px' }}
-      >
-        <h2 style={{ fontSize: 19, margin: '16px 0' }}>
-          Daftar produk
-        </h2>
-
-        {!products?.length ? (
-          <div className="empty">
-            Belum ada produk. Tambahkan produk pertamamu di atas.
-          </div>
-        ) : (
-          products.map((product) => {
-            const productCategory =
-              categoryMap.get(product.category_id);
-
-            return (
-              <details
-                key={product.id}
+            <details>
+              {/* RINGKASAN PRODUK */}
+              <summary
                 style={{
-                  borderBottom: '1px solid var(--line)',
-                  padding: '15px 0',
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: 12,
+                  paddingRight: 90,
+                  cursor: 'pointer',
+                  listStyle: 'none',
+                  minHeight: 78,
                 }}
               >
-                <summary
+                {/* FOTO PRODUK */}
+                <div
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 14,
-                    cursor: 'pointer',
-                    listStyle: 'none',
+                    width: 54,
+                    height: 54,
+                    borderRadius: 9,
+                    overflow: 'hidden',
+                    flexShrink: 0,
+                    display: 'grid',
+                    placeItems: 'center',
+                    background: '#f2f5f3',
+                    border: '1px solid #edf0ed',
+                    color: '#8b9690',
+                    fontSize: 20,
                   }}
                 >
-                  <div
-                    className="product-thumb"
+                  {product.image_path ? (
+                    <img
+                      src={imageUrl(product.image_path)}
+                      alt={product.name}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                      }}
+                    />
+                  ) : (
+                    '📦'
+                  )}
+                </div>
+
+                {/* INFORMASI PRODUK */}
+                <div
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    display: 'grid',
+                    gap: 5,
+                  }}
+                >
+                  <strong
                     style={{
-                      display: 'grid',
-                      placeItems: 'center',
+                      fontSize: 13,
                       overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
                     }}
                   >
-                    {product.image_path ? (
-                      <img
-                        src={imageUrl(product.image_path)}
-                        alt={product.name}
-                        className="product-thumb"
-                      />
-                    ) : (
-                      '📦'
-                    )}
-                  </div>
+                    {product.name}
+                  </strong>
 
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <strong>{product.name}</strong>
-
-                    <div
-                      className="muted"
-                      style={{ fontSize: 13, marginTop: 4 }}
-                    >
-                      {formatRupiah(product.price)}
-                      {' · '}
-                      {product.is_active
-                        ? 'Ditampilkan'
-                        : 'Disembunyikan'}
-                      {' · '}
-                      {product.is_available
-                        ? 'Tersedia'
-                        : 'Habis'}
-                    </div>
+                  <div
+                    className="muted"
+                    style={{
+                      fontSize: 11,
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '4px 8px',
+                    }}
+                  >
+                    <span>
+                      {isDenomination
+                        ? `${activeDenominations.length} nominal`
+                        : 'Produk biasa'}
+                    </span>
 
                     {isGamingStore && (
-                      <div
-                        className="muted"
-                        style={{ fontSize: 12, marginTop: 3 }}
-                      >
-                        {productCategory
-                          ? `Kategori: ${productCategory.name}`
-                          : 'Tanpa kategori'}
-                      </div>
+                      <>
+                        <span>·</span>
+                        <span>
+                          {productCategory?.name || 'Tanpa kategori'}
+                        </span>
+                      </>
                     )}
-                  </div>
-
-                  <span
-                    className="muted"
-                    style={{ fontSize: 12 }}
-                  >
-                    Edit⌄
-                  </span>
-                </summary>
-
-                <form
-                  action={saveProduct}
-                  style={{
-                    display: 'grid',
-                    gap: 12,
-                    padding: '18px 0 4px',
-                  }}
-                >
-                  <input
-                    type="hidden"
-                    name="id"
-                    value={product.id}
-                  />
-
-                  <div className="grid-auto">
-                    <div className="field">
-                      <label>Nama produk</label>
-                      <input
-                        name="name"
-                        defaultValue={product.name}
-                        required
-                        maxLength="120"
-                      />
-                    </div>
-
-                    <div className="field">
-                      <label>Harga (Rupiah)</label>
-                      <input
-                        name="price"
-                        type="number"
-                        min="0"
-                        step="1"
-                        defaultValue={product.price}
-                        required
-                      />
-                    </div>
-
-                    <div className="field">
-                      <label>Urutan tampil</label>
-                      <input
-                        name="sort_order"
-                        type="number"
-                        min="0"
-                        defaultValue={product.sort_order}
-                      />
-                    </div>
-                  </div>
-
-                  {isGamingStore && (
-                    <div className="field">
-                      <label>Kategori produk</label>
-
-                      <select
-                        name="category_id"
-                        defaultValue={product.category_id || ''}
-                      >
-                        <option value="">Tanpa kategori</option>
-
-                        {categoryOptions.map((category) => (
-                          <option
-                            key={category.id}
-                            value={category.id}
-                          >
-                            {category.name}
-                            {!category.is_active
-                              ? ' (Nonaktif)'
-                              : ''}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  <div className="field">
-                    <label>Deskripsi</label>
-                    <textarea
-                      name="description"
-                      defaultValue={product.description}
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label>Ganti foto (opsional)</label>
-                    <input
-                      name="image"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                    />
                   </div>
 
                   <div
                     style={{
-                      display: 'flex',
-                      gap: 18,
-                      flexWrap: 'wrap',
-                      fontSize: 14,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: 'var(--text)',
                     }}
                   >
-                    <label>
-                      <input
-                        type="checkbox"
-                        name="is_active"
-                        defaultChecked={product.is_active}
-                      />{' '}
-                      Tampilkan produk
-                    </label>
-
-                    <label>
-                      <input
-                        type="checkbox"
-                        name="is_available"
-                        defaultChecked={product.is_available}
-                      />{' '}
-                      Tersedia
-                    </label>
+                    {isDenomination ? (
+                      minPrice !== null ? (
+                        minPrice === maxPrice ? (
+                          formatRupiah(minPrice)
+                        ) : (
+                          <>
+                            {formatRupiah(minPrice)}
+                            {' – '}
+                            {formatRupiah(maxPrice)}
+                          </>
+                        )
+                      ) : (
+                        <span className="muted">
+                          Belum ada nominal aktif
+                        </span>
+                      )
+                    ) : (
+                      formatRupiah(product.price)
+                    )}
                   </div>
+                </div>
 
-                  <button className="btn" type="submit">
-                    Simpan perubahan
-                  </button>
-                </form>
-
-                <form
-                  action={deleteProduct}
-                  style={{ marginTop: 12 }}
+                {/* STATUS */}
+                <div
+                  style={{
+                    display: 'grid',
+                    justifyItems: 'end',
+                    gap: 5,
+                    flexShrink: 0,
+                  }}
                 >
-                  <input
-                    type="hidden"
-                    name="id"
-                    value={product.id}
-                  />
+                  <Status active={product.is_active}>
+                    {product.is_active ? 'Aktif' : 'Nonaktif'}
+                  </Status>
 
-                  <button
-                    className="btn outline"
-                    style={{ color: '#a5322b' }}
-                    type="submit"
+                  <Status active={product.is_available}>
+                    {product.is_available ? 'Tersedia' : 'Habis'}
+                  </Status>
+                </div>
+
+                {/* IKON EDIT */}
+                <span
+                  title="Edit produk"
+                  style={{
+                    position: 'absolute',
+                    right: 49,
+                    top: 24,
+                    width: 30,
+                    height: 30,
+                    borderRadius: 7,
+                    display: 'grid',
+                    placeItems: 'center',
+                    background: '#eef6ff',
+                    color: '#3478b8',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <Pencil size={15} />
+                </span>
+              </summary>
+
+              {/* FORM EDIT */}
+              <div
+                style={{
+                  borderTop: '1px solid var(--line)',
+                  padding: 14,
+                  background: '#fcfdfc',
+                  display: 'grid',
+                  gap: 12,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 7,
+                  }}
+                >
+                  <span
+                    style={{
+                      padding: '5px 8px',
+                      borderRadius: 6,
+                      background: '#f0f3f1',
+                      fontSize: 11,
+                      color: '#606b64',
+                    }}
                   >
-                    Hapus produk
-                  </button>
-                </form>
-              </details>
-            );
-          })
-        )}
-      </section>
-    </>
+                    {isDenomination
+                      ? 'Produk denominasi'
+                      : 'Produk reguler'}
+                  </span>
+
+                  {isDenomination && (
+                    <>
+                      <span
+                        style={{
+                          padding: '5px 8px',
+                          borderRadius: 6,
+                          background: '#eef6ff',
+                          color: '#356d9f',
+                          fontSize: 11,
+                        }}
+                      >
+                        {availableDenominations.length} nominal tersedia
+                      </span>
+
+                      {product.form_fields.length > 0 && (
+                        <span
+                          style={{
+                            padding: '5px 8px',
+                            borderRadius: 6,
+                            background: '#f5efff',
+                            color: '#7751a5',
+                            fontSize: 11,
+                          }}
+                        >
+                          {product.form_fields.length} input pelanggan
+                        </span>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                <ProductForm
+                  action={saveProduct}
+                  product={product}
+                  categories={categoryOptions}
+                  isGamingStore={isGamingStore}
+                  submitLabel="Simpan perubahan"
+                />
+              </div>
+            </details>
+
+            {/* IKON HAPUS */}
+            <form
+              action={deleteProduct}
+              style={{
+                position: 'absolute',
+                right: 12,
+                top: 24,
+                zIndex: 2,
+              }}
+            >
+              <input
+                type="hidden"
+                name="id"
+                value={product.id}
+              />
+
+              <button
+                type="submit"
+                title="Hapus produk"
+                aria-label={`Hapus produk ${product.name}`}
+                className="btn outline"
+                style={{
+                  width: 30,
+                  height: 30,
+                  minHeight: 30,
+                  padding: 0,
+                  display: 'grid',
+                  placeItems: 'center',
+                  borderRadius: 7,
+                  color: '#c04444',
+                  background: '#fff3f2',
+                  border: '1px solid #f3d9d7',
+                }}
+              >
+                <Trash2 size={15} />
+              </button>
+            </form>
+          </div>
+        );
+      })}
+    </div>
+  )}
+</section>
+
+    </div>
   );
 }

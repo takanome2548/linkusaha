@@ -16,6 +16,7 @@ import {
   Plus,
   Gamepad2,
   Zap,
+  Flame,
   ShieldCheck,
   CheckCircle2,
 } from 'lucide-react';
@@ -95,6 +96,22 @@ function getProductGameName(product) {
     product?.categoryName,
     product?.category,
     'Game Digital'
+  );
+}
+
+function getDenominationStartingPrice(product) {
+  const activeDenominations = (
+    product?.denominations || []
+  ).filter((item) => item.is_active !== false);
+
+  if (activeDenominations.length === 0) {
+    return Number(product?.price) || 0;
+  }
+
+  return Math.min(
+    ...activeDenominations.map(
+      (item) => Number(item.price) || 0
+    )
   );
 }
 
@@ -266,6 +283,7 @@ export default function WebsiteRenderer({
   previewMode = false,
   onAddToCart,
   onOrderProduct,
+  onOrderDenomination,
   onSectionClick,
   selectedSectionId,
 }) {
@@ -273,7 +291,8 @@ export default function WebsiteRenderer({
   // CATEGORY FILTER STATE
   // ========================================
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState('all');
+  const [selectedCategoryId, setSelectedCategoryId] =
+    useState('all');
 
   const contentBusiness = contentConfig?.business || {};
   const sectionsContent = contentConfig?.sections || {};
@@ -381,7 +400,6 @@ export default function WebsiteRenderer({
         (a.sort_order ?? 0) - (b.sort_order ?? 0)
     );
 
-  // Pastikan kategori terpilih masih tersedia.
   const selectedCategoryExists = activeCategories.some(
     (category) =>
       String(category.id) === String(selectedCategoryId)
@@ -391,7 +409,6 @@ export default function WebsiteRenderer({
     ? selectedCategoryId
     : 'all';
 
-  // Filter kategori hanya berlaku untuk Gaming Store.
   const visibleProducts =
     gamingMode && effectiveCategoryId !== 'all'
       ? activeProducts.filter(
@@ -436,6 +453,18 @@ export default function WebsiteRenderer({
       return;
     }
 
+    handleOrder(product);
+  };
+
+  const handleOrderDenomination = (product) => {
+    if (previewMode) return;
+
+    if (onOrderDenomination) {
+      onOrderDenomination(product);
+      return;
+    }
+
+    // Fallback untuk penggunaan renderer di luar storefront utama.
     handleOrder(product);
   };
 
@@ -905,8 +934,28 @@ export default function WebsiteRenderer({
                     product.isAvailable !== false;
 
                   if (gamingMode) {
-                    const nominal = getProductNominal(product);
-                    const gameName = getProductGameName(product);
+                    const isDenomination =
+                      product.product_type === 'denomination';
+
+                    const nominal = isDenomination
+                      ? 'Pilih nominal'
+                      : getProductNominal(product);
+
+                    const gameName =
+                      getProductGameName(product);
+
+                    const displayPrice = isDenomination
+                      ? getDenominationStartingPrice(product)
+                      : Number(product.price) || 0;
+
+                    const canOrder =
+                      isDenomination
+                        ? Boolean(onOrderDenomination)
+                        : Boolean(
+                            cartEnabled
+                              ? onAddToCart || onOrderProduct || businessData.whatsapp
+                              : onOrderProduct || businessData.whatsapp
+                          );
 
                     return (
                       <article
@@ -927,6 +976,17 @@ export default function WebsiteRenderer({
                             <div className={styles.gamingProductPlaceholder}>
                               <Gamepad2 size={42} />
                             </div>
+                          )}
+
+                          {(product.is_featured === true ||
+                            product.isFeatured === true) && (
+                            <span
+                              className={styles.featuredBadge}
+                              aria-label="Produk unggulan"
+                            >
+                              <Flame size={13} fill="currentColor" />
+                              <span>HOT PRODUCT</span>
+                            </span>
                           )}
 
                           <span className={styles.gamingProductBadge}>
@@ -953,15 +1013,25 @@ export default function WebsiteRenderer({
                           )}
 
                           <div className={styles.gamingProductNominal}>
-                            <span>Nominal / Paket</span>
+                            <span>
+                              {isDenomination
+                                ? 'Pilihan nominal'
+                                : 'Nominal / Paket'}
+                            </span>
+
                             <strong>{nominal}</strong>
                           </div>
 
                           <div className={styles.gamingProductBottom}>
                             <div>
-                              <span>Harga</span>
+                              <span>
+                                {isDenomination
+                                  ? 'Harga mulai'
+                                  : 'Harga'}
+                              </span>
+
                               <strong className={styles.gamingProductPrice}>
-                                {formatCurrency(product.price)}
+                                {formatCurrency(displayPrice)}
                               </strong>
                             </div>
 
@@ -971,17 +1041,27 @@ export default function WebsiteRenderer({
                               disabled={
                                 previewMode ||
                                 !available ||
-                                (!onAddToCart &&
-                                  !onOrderProduct &&
-                                  !businessData.whatsapp)
+                                !canOrder
                               }
-                              onClick={() =>
-                                cartEnabled
-                                  ? handleAddToCart(product)
-                                  : handleOrder(product)
-                              }
+                              onClick={() => {
+                                if (isDenomination) {
+                                  handleOrderDenomination(product);
+                                  return;
+                                }
+
+                                if (cartEnabled) {
+                                  handleAddToCart(product);
+                                } else {
+                                  handleOrder(product);
+                                }
+                              }}
                             >
-                              {cartEnabled ? (
+                              {isDenomination ? (
+                                <>
+                                  <Gamepad2 size={16} />
+                                  Pilih
+                                </>
+                              ) : cartEnabled ? (
                                 <>
                                   <Plus size={16} />
                                   Tambah
@@ -1016,6 +1096,17 @@ export default function WebsiteRenderer({
                           />
                         ) : (
                           <ShoppingBag size={34} />
+                        )}
+
+                        {(product.is_featured === true ||
+                          product.isFeatured === true) && (
+                          <span
+                            className={styles.featuredBadge}
+                            aria-label="Produk unggulan"
+                          >
+                            <Flame size={13} fill="currentColor" />
+                            <span>HOT PRODUCT</span>
+                          </span>
                         )}
 
                         {!available && (

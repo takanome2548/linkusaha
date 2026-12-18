@@ -12,7 +12,6 @@ import {
   Layers3,
   CheckCircle2,
   XCircle,
-  Pencil,
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
@@ -22,13 +21,14 @@ import {
   deleteCategory,
 } from '@/lib/actions/products';
 
+import CategoryImagePicker from '@/components/dashboard/category-image-picker';
+
 export const metadata = {
   title: 'Kategori Produk',
 };
 
 export default async function CategoryProductsPage({ searchParams }) {
   const params = await searchParams;
-
   const supabase = await createClient();
 
   // ==========================================
@@ -79,7 +79,7 @@ export default async function CategoryProductsPage({ searchParams }) {
       .order('created_at', { ascending: true });
 
   // ==========================================
-  // AMBIL PRODUK UNTUK MENGHITUNG JUMLAH
+  // AMBIL PRODUK
   // ==========================================
 
   const { data: products, error: productFetchError } =
@@ -131,9 +131,7 @@ export default async function CategoryProductsPage({ searchParams }) {
 
   return (
     <div>
-      {/* ======================================
-          HEADER
-      ====================================== */}
+      {/* HEADER */}
 
       <div className="dash-top">
         <div>
@@ -164,24 +162,16 @@ export default async function CategoryProductsPage({ searchParams }) {
           </p>
         </div>
 
-        <Link
-          href="/dashboard/produk"
-          className="btn secondary"
-        >
+        <Link href="/dashboard/produk" className="btn secondary">
           <ArrowLeft size={17} />
           Kembali ke Produk
         </Link>
       </div>
 
-      {/* ======================================
-          NOTIFIKASI
-      ====================================== */}
+      {/* NOTIFIKASI */}
 
       {successMessage && (
-        <div
-          className="notice success"
-          style={{ marginBottom: 20 }}
-        >
+        <div className="notice success" style={{ marginBottom: 20 }}>
           <CheckCircle2
             size={17}
             style={{
@@ -195,10 +185,7 @@ export default async function CategoryProductsPage({ searchParams }) {
       )}
 
       {errorMessage && (
-        <div
-          className="notice error"
-          style={{ marginBottom: 20 }}
-        >
+        <div className="notice error" style={{ marginBottom: 20 }}>
           <XCircle
             size={17}
             style={{
@@ -211,14 +198,9 @@ export default async function CategoryProductsPage({ searchParams }) {
         </div>
       )}
 
-      {/* ======================================
-          STATISTIK
-      ====================================== */}
+      {/* STATISTIK */}
 
-      <div
-        className="grid-auto"
-        style={{ marginBottom: 26 }}
-      >
+      <div className="grid-auto" style={{ marginBottom: 26 }}>
         <div className="panel stat">
           <div
             style={{
@@ -230,11 +212,7 @@ export default async function CategoryProductsPage({ searchParams }) {
             <span className="muted" style={{ fontSize: 13 }}>
               Total kategori
             </span>
-
-            <Layers3
-              size={20}
-              color="var(--green)"
-            />
+            <Layers3 size={20} color="var(--green)" />
           </div>
 
           <strong>{categoryList.length}</strong>
@@ -254,11 +232,7 @@ export default async function CategoryProductsPage({ searchParams }) {
             <span className="muted" style={{ fontSize: 13 }}>
               Kategori aktif
             </span>
-
-            <CheckCircle2
-              size={20}
-              color="#16845b"
-            />
+            <CheckCircle2 size={20} color="#16845b" />
           </div>
 
           <strong>{activeCategories}</strong>
@@ -278,11 +252,7 @@ export default async function CategoryProductsPage({ searchParams }) {
             <span className="muted" style={{ fontSize: 13 }}>
               Kategori nonaktif
             </span>
-
-            <XCircle
-              size={20}
-              color="#a5322b"
-            />
+            <XCircle size={20} color="#a5322b" />
           </div>
 
           <strong>{inactiveCategories}</strong>
@@ -302,11 +272,7 @@ export default async function CategoryProductsPage({ searchParams }) {
             <span className="muted" style={{ fontSize: 13 }}>
               Total produk
             </span>
-
-            <Package
-              size={20}
-              color="#2879c7"
-            />
+            <Package size={20} color="#2879c7" />
           </div>
 
           <strong>{totalProducts}</strong>
@@ -316,9 +282,7 @@ export default async function CategoryProductsPage({ searchParams }) {
         </div>
       </div>
 
-      {/* ======================================
-          FORM TAMBAH KATEGORI
-      ====================================== */}
+      {/* FORM TAMBAH KATEGORI */}
 
       <section
         className="panel"
@@ -419,9 +383,11 @@ export default async function CategoryProductsPage({ searchParams }) {
             />
           </div>
 
+          <CategoryImagePicker />
+
           <div className="field">
             <label htmlFor="new-category-image">
-              Gambar kategori
+              Atau upload gambar sendiri
             </label>
 
             <input
@@ -432,7 +398,8 @@ export default async function CategoryProductsPage({ searchParams }) {
             />
 
             <small className="muted">
-              JPG, PNG, atau WebP. Maksimal 5 MB.
+              JPG, PNG, atau WebP. Maksimal 5 MB. Upload manual
+              akan diprioritaskan jika gambar otomatis juga dipilih.
             </small>
           </div>
 
@@ -456,15 +423,11 @@ export default async function CategoryProductsPage({ searchParams }) {
                 accentColor: 'var(--green)',
               }}
             />
-
             Aktifkan kategori setelah disimpan
           </label>
 
           <div>
-            <button
-              type="submit"
-              className="btn"
-            >
+            <button type="submit" className="btn">
               <Plus size={17} />
               Simpan Kategori
             </button>
@@ -472,9 +435,7 @@ export default async function CategoryProductsPage({ searchParams }) {
         </form>
       </section>
 
-      {/* ======================================
-          DAFTAR KATEGORI
-      ====================================== */}
+      {/* DAFTAR KATEGORI */}
 
       <div
         style={{
@@ -513,10 +474,7 @@ export default async function CategoryProductsPage({ searchParams }) {
       </div>
 
       {categoryList.length === 0 ? (
-        <div
-          className="panel empty"
-          style={{ padding: '50px 24px' }}
-        >
+        <div className="panel empty" style={{ padding: '50px 24px' }}>
           <div
             style={{
               width: 60,
@@ -544,17 +502,12 @@ export default async function CategoryProductsPage({ searchParams }) {
               lineHeight: 1.7,
             }}
           >
-            Mulai dengan menambahkan kategori pertama untuk mengelompokkan
-            produk Gaming Store kamu.
+            Mulai dengan menambahkan kategori pertama untuk
+            mengelompokkan produk Gaming Store kamu.
           </p>
         </div>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gap: 18,
-          }}
-        >
+        <div style={{ display: 'grid', gap: 18 }}>
           {categoryList.map((category) => {
             const categoryImage = imageUrl(category.image_path);
             const productCount = categoryCounts[category.id] || 0;
@@ -602,10 +555,7 @@ export default async function CategoryProductsPage({ searchParams }) {
                         }}
                       />
                     ) : (
-                      <ImageIcon
-                        size={27}
-                        color="var(--green)"
-                      />
+                      <ImageIcon size={27} color="var(--green)" />
                     )}
                   </div>
 
@@ -751,9 +701,11 @@ export default async function CategoryProductsPage({ searchParams }) {
                     />
                   </div>
 
+                  <CategoryImagePicker key={category.id} />
+
                   <div className="field">
                     <label htmlFor={`category-image-${category.id}`}>
-                      Ganti gambar kategori
+                      Atau upload gambar sendiri
                     </label>
 
                     <input
@@ -765,7 +717,8 @@ export default async function CategoryProductsPage({ searchParams }) {
 
                     <small className="muted">
                       Kosongkan jika tidak ingin mengganti gambar.
-                      Maksimal 5 MB.
+                      JPG, PNG, atau WebP. Maksimal 5 MB.
+                      Upload manual diprioritaskan jika kedua metode dipilih.
                     </small>
                   </div>
 
@@ -789,7 +742,6 @@ export default async function CategoryProductsPage({ searchParams }) {
                         accentColor: 'var(--green)',
                       }}
                     />
-
                     Kategori aktif
                   </label>
 
@@ -802,10 +754,7 @@ export default async function CategoryProductsPage({ searchParams }) {
                       gap: 10,
                     }}
                   >
-                    <button
-                      type="submit"
-                      className="btn"
-                    >
+                    <button type="submit" className="btn">
                       <Save size={16} />
                       Simpan Perubahan
                     </button>
@@ -866,9 +815,7 @@ export default async function CategoryProductsPage({ searchParams }) {
         </div>
       )}
 
-      {/* ======================================
-          INFORMASI
-      ====================================== */}
+      {/* INFORMASI */}
 
       <div
         className="notice"

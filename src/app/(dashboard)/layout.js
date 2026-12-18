@@ -69,8 +69,6 @@ export default async function DashboardLayout({ children }) {
 
     business = businessData;
 
-    // Template disimpan di business_website_configs,
-    // bukan di tabel businesses.
     if (business?.id) {
       const {
         data: websiteConfig,
@@ -116,8 +114,6 @@ export default async function DashboardLayout({ children }) {
       label: 'Produk',
       icon: Package,
     },
-
-    // Hanya tampil untuk template Gaming Store.
     ...(isGamingTemplate
       ? [
           {
@@ -127,7 +123,6 @@ export default async function DashboardLayout({ children }) {
           },
         ]
       : []),
-
     {
       href: '/dashboard/galeri',
       label: 'Galeri',
@@ -208,10 +203,8 @@ export default async function DashboardLayout({ children }) {
 
   return (
     <div className="dashboard-shell">
-
       {/* SIDEBAR DESKTOP */}
       <aside className="sidebar">
-
         <Link href="/" className="brand dashboard-brand">
           link<span>usaha</span>
         </Link>
@@ -365,7 +358,6 @@ export default async function DashboardLayout({ children }) {
         </Link>
 
         <div className="dashboard-mobile-header-actions">
-
           {!isPlatformAdmin && business?.slug && (
             <Link
               href={`/${business.slug}`}
@@ -426,7 +418,6 @@ export default async function DashboardLayout({ children }) {
           </Link>
         ))}
       </nav>
-
     </div>
   );
 }

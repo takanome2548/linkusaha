@@ -24,7 +24,6 @@ export async function GET(request, { params }) {
   try {
     const { slug } = await params;
 
-    // Validasi slug
     if (
       !slug ||
       typeof slug !== 'string' ||
@@ -37,26 +36,21 @@ export async function GET(request, { params }) {
       );
     }
 
-    // Validasi parameter ID produk
     const url = new URL(request.url);
     const rawIds = url.searchParams.get('ids') || '';
+    const denominationId = url.searchParams.get('denomination_id');
 
-    if (
-      !rawIds ||
-      rawIds.length > MAX_IDS_LENGTH
-    ) {
+    if (!rawIds || rawIds.length > MAX_IDS_LENGTH) {
       return jsonResponse(
         { error: 'Daftar produk tidak valid.' },
         400
       );
     }
 
-    // Hapus ID duplikat
     const ids = [
       ...new Set(rawIds.split(',').filter(Boolean)),
     ];
 
-    // Validasi jumlah dan format UUID
     if (
       !ids.length ||
       ids.length > MAX_PRODUCT_IDS ||
@@ -68,9 +62,22 @@ export async function GET(request, { params }) {
       );
     }
 
+    // Pemeriksaan nominal hanya menerima satu produk.
+    if (
+      denominationId &&
+      (
+        ids.length !== 1 ||
+        !UUID_REGEX.test(denominationId)
+      )
+    ) {
+      return jsonResponse(
+        { error: 'Data nominal tidak valid.' },
+        400
+      );
+    }
+
     const supabase = await createClient();
 
-    // Pastikan storefront tersedia untuk publik
     const { data: business, error: businessError } =
       await supabase
         .from('business_storefronts')
@@ -97,12 +104,10 @@ export async function GET(request, { params }) {
       );
     }
 
-    // Ambil produk hanya dari bisnis yang sesuai
-    // Produk tidak aktif tidak dikembalikan
     const { data: products, error: productError } =
       await supabase
         .from('products')
-        .select('id,name,price,is_active,is_available')
+        .select('id,name,price,is_active,is_available,product_type')
         .eq('business_id', business.id)
         .eq('is_active', true)
         .in('id', ids);
@@ -119,8 +124,65 @@ export async function GET(request, { params }) {
       );
     }
 
+    // ==========================================
+    // PEMERIKSAAN PRODUK REGULER
+    // ==========================================
+
+    if (!denominationId) {
+      return jsonResponse({
+        products: products || [],
+      });
+    }
+
+    // ==========================================
+    // PEMERIKSAAN PRODUK DENOMINASI
+    // ==========================================
+
+    const product = products?.find(
+      (item) => item.id === ids[0]
+    );
+
+    if (
+      !product ||
+      product.product_type !== 'denomination'
+    ) {
+      return jsonResponse(
+        { error: 'Produk nominal tidak ditemukan.' },
+        404
+      );
+    }
+
+    const { data: denomination, error: denominationError } =
+      await supabase
+        .from('product_denominations')
+        .select('id,product_id,name,price,is_active,is_available')
+        .eq('id', denominationId)
+        .eq('product_id', product.id)
+        .eq('is_active', true)
+        .maybeSingle();
+
+    if (denominationError) {
+      console.error(
+        'Storefront availability denomination error:',
+        denominationError
+      );
+
+      return jsonResponse(
+        { error: 'Tidak dapat memeriksa nominal saat ini.' },
+        503
+      );
+    }
+
+    if (!denomination) {
+      return jsonResponse(
+        { error: 'Nominal sudah tidak tersedia.' },
+        404
+      );
+    }
+
     return jsonResponse({
-      products: products || [],
+      product,
+      denomination,
     });
   } catch (error) {
     console.error('Storefront availability error:', error);

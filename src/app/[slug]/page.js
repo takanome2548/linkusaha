@@ -174,7 +174,6 @@ export default async function BusinessStorefront({ params }) {
     { data: categories, error: categoriesError },
     { data: settings },
   ] = await Promise.all([
-    // Produk aktif
     supabase
       .from('products')
       .select('*')
@@ -183,10 +182,8 @@ export default async function BusinessStorefront({ params }) {
       .order('sort_order')
       .order('created_at'),
 
-    // Kategori aktif
     categoriesQuery,
 
-    // Pengaturan keranjang
     supabase
       .from('business_settings')
       .select('cart_enabled')
@@ -202,6 +199,113 @@ export default async function BusinessStorefront({ params }) {
   if (categoriesError) {
     console.error('Gagal memuat kategori produk:', categoriesError);
     throw new Error('Gagal memuat kategori website.');
+  }
+
+  const productList = products || [];
+
+  // ==========================================
+  // AMBIL DETAIL PRODUK DENOMINASI
+  // ==========================================
+
+  const denominationProductIds = productList
+    .filter((product) => product.product_type === 'denomination')
+    .map((product) => product.id);
+
+  let denominations = [];
+  let formFields = [];
+
+  if (denominationProductIds.length > 0) {
+    const [
+      { data: denominationData, error: denominationError },
+      { data: formFieldData, error: formFieldError },
+    ] = await Promise.all([
+      // Nominal produk.
+      // is_available tidak difilter agar nominal habis
+      // tetap dapat ditampilkan sebagai tidak tersedia.
+      supabase
+        .from('product_denominations')
+        .select(`
+          id,
+          product_id,
+          name,
+          price,
+          sort_order,
+          is_active,
+          is_available
+        `)
+        .in('product_id', denominationProductIds)
+        .eq('is_active', true)
+        .order('sort_order')
+        .order('created_at'),
+
+      // Field input pelanggan.
+      supabase
+        .from('product_form_fields')
+        .select(`
+          id,
+          product_id,
+          label,
+          field_name,
+          placeholder,
+          is_required,
+          sort_order
+        `)
+        .in('product_id', denominationProductIds)
+        .order('sort_order')
+        .order('created_at'),
+    ]);
+
+    if (denominationError) {
+      console.error(
+        'Gagal memuat nominal produk:',
+        denominationError
+      );
+
+      throw new Error('Gagal memuat nominal produk.');
+    }
+
+    if (formFieldError) {
+      console.error(
+        'Gagal memuat field pelanggan:',
+        formFieldError
+      );
+
+      throw new Error('Gagal memuat konfigurasi input pelanggan.');
+    }
+
+    denominations = denominationData || [];
+    formFields = formFieldData || [];
+  }
+
+  // ==========================================
+  // KELOMPOKKAN NOMINAL BERDASARKAN PRODUK
+  // ==========================================
+
+  const denominationsMap = new Map();
+
+  for (const denomination of denominations) {
+    if (!denominationsMap.has(denomination.product_id)) {
+      denominationsMap.set(denomination.product_id, []);
+    }
+
+    denominationsMap.get(denomination.product_id).push({
+      ...denomination,
+      price: Number(denomination.price),
+    });
+  }
+
+  // ==========================================
+  // KELOMPOKKAN FIELD PELANGGAN BERDASARKAN PRODUK
+  // ==========================================
+
+  const formFieldsMap = new Map();
+
+  for (const field of formFields) {
+    if (!formFieldsMap.has(field.product_id)) {
+      formFieldsMap.set(field.product_id, []);
+    }
+
+    formFieldsMap.get(field.product_id).push(field);
   }
 
   // ==========================================
@@ -225,7 +329,6 @@ export default async function BusinessStorefront({ params }) {
     cover_url: publicUrl(business.cover_path),
     logo_url: publicUrl(business.logo_path),
 
-    // Nama field yang digunakan komponen storefront.
     whatsapp: business.whatsapp_number,
     maps: business.google_maps_url,
   };
@@ -234,9 +337,22 @@ export default async function BusinessStorefront({ params }) {
   // NORMALISASI PRODUK
   // ==========================================
 
-  const safeProducts = (products || []).map((product) => ({
+  const safeProducts = productList.map((product) => ({
     ...product,
+
     image_url: publicUrl(product.image_path),
+
+    // Produk reguler tidak membutuhkan detail nominal.
+    // Produk denominasi mendapatkan data dari database.
+    denominations:
+      product.product_type === 'denomination'
+        ? denominationsMap.get(product.id) || []
+        : [],
+
+    form_fields:
+      product.product_type === 'denomination'
+        ? formFieldsMap.get(product.id) || []
+        : [],
   }));
 
   // ==========================================

@@ -5072,3 +5072,573 @@
     font-size: 12px;
   }
 }
+
+/* =====================================================
+   LINKUSAHA — STOREFRONT PRODUCT & CATEGORY REFINEMENT
+   Product cards, gaming store, category chips
+===================================================== */
+
+/* -----------------------------------------
+   GENERAL PRODUCT SECTION
+----------------------------------------- */
+
+.website .products {
+  padding-top: clamp(42px, 5vw, 64px);
+  padding-bottom: clamp(42px, 5vw, 64px);
+}
+
+.website .productGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+}
+
+.website .productCard {
+  height: 100%;
+  border: 1px solid #e9eee9;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(20, 40, 28, 0.035);
+}
+
+.website .productCard:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--website-primary) 28%, #e9eee9);
+  box-shadow: 0 12px 26px rgba(20, 40, 28, 0.075);
+}
+
+.website .productImage {
+  aspect-ratio: 5 / 4;
+  min-height: 150px;
+  background: #f0f4f0;
+}
+
+.website .productImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.website .productInfo {
+  padding: 15px;
+  gap: 0;
+}
+
+.website .productInfo h3 {
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 750;
+}
+
+.website .productInfo > p {
+  min-height: 0;
+  margin: 7px 0 12px;
+  color: #778179;
+  font-size: 12px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.website .productPrice {
+  margin-top: auto;
+  margin-bottom: 10px;
+  padding-top: 5px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.website .productButton {
+  min-height: 40px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+/* -----------------------------------------
+   CATEGORY SECTION — NO IMAGE
+----------------------------------------- */
+
+.website .categories {
+  padding-top: 42px;
+  padding-bottom: 42px;
+}
+
+.website .categoryList {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.website .categoryList span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 15px;
+  border: 1px solid color-mix(in srgb, var(--website-primary) 18%, white);
+  border-radius: 30px;
+  background: var(--website-soft);
+  color: var(--website-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* -----------------------------------------
+   GAMING STORE PRODUCT GRID
+----------------------------------------- */
+
+.website[data-template='gaming-01'] .gamingProducts {
+  padding: 64px clamp(18px, 6vw, 80px);
+}
+
+.website[data-template='gaming-01'] .gamingSectionHeading {
+  margin-bottom: 27px;
+}
+
+.website[data-template='gaming-01'] .gamingSectionHeading h2 {
+  font-size: clamp(26px, 3.5vw, 38px);
+  letter-spacing: -1px;
+}
+
+.website[data-template='gaming-01'] .gamingProductGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+.website[data-template='gaming-01'] .gamingProductCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #151c30, #101629);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+.website[data-template='gaming-01'] .gamingProductCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(139, 92, 246, 0.55);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+}
+
+.website[data-template='gaming-01'] .gamingProductImage {
+  min-height: 0;
+  aspect-ratio: 16 / 10;
+  background: #171d36;
+}
+
+.website[data-template='gaming-01'] .gamingProductImage > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.website[data-template='gaming-01'] .gamingProductPlaceholder {
+  min-height: 150px;
+}
+
+.website[data-template='gaming-01'] .gamingProductInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 15px;
+}
+
+.website[data-template='gaming-01'] .gamingGameName {
+  margin-bottom: 5px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.website[data-template='gaming-01'] .gamingProductInfo h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 800;
+}
+
+.website[data-template='gaming-01'] .gamingProductInfo > p {
+  margin: 7px 0 10px;
+  min-height: 0;
+  color: #a6b0c8;
+  font-size: 11px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.website[data-template='gaming-01'] .gamingProductNominal {
+  margin-top: auto;
+  padding: 10px 11px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.website[data-template='gaming-01'] .gamingProductNominal span {
+  display: block;
+  margin-bottom: 3px;
+  color: #9ba7c5;
+  font-size: 10px;
+}
+
+.website[data-template='gaming-01'] .gamingProductNominal strong {
+  display: block;
+  color: #e5eaf8;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.website[data-template='gaming-01'] .gamingProductBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.website[data-template='gaming-01'] .gamingProductBottom > div {
+  min-width: 0;
+}
+
+.website[data-template='gaming-01'] .gamingProductBottom > div > span {
+  display: block;
+  margin-bottom: 3px;
+  color: #9ba7c5;
+  font-size: 10px;
+}
+
+.website[data-template='gaming-01'] .gamingProductPrice {
+  display: block;
+  color: #67e8f9;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 900;
+}
+
+.website[data-template='gaming-01'] .gamingProductButton {
+  flex: 0 0 auto;
+  min-width: 84px;
+  min-height: 38px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #7c3aed, #5b21b6);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.website[data-template='gaming-01'] .gamingProductButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+.website[data-template='gaming-01'] .gamingProductButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* -----------------------------------------
+   GAMING CATEGORY FILTER — TEXT ONLY
+----------------------------------------- */
+
+.website[data-template='gaming-01'] .gamingCategoryFilter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0 auto 25px;
+}
+
+.website[data-template='gaming-01'] .gamingCategoryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 35px;
+  padding: 8px 15px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #aeb9d2;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.website[data-template='gaming-01'] .gamingCategoryButton:hover {
+  border-color: rgba(103, 232, 249, 0.5);
+  color: #fff;
+}
+
+.website[data-template='gaming-01'] .gamingCategoryButtonActive {
+  border-color: #7c3aed;
+  background: #6d28d9;
+  color: #fff;
+}
+
+/* -----------------------------------------
+   GAMING EMPTY STATE
+----------------------------------------- */
+
+.website[data-template='gaming-01'] .gamingEmptyProducts {
+  padding: 40px 20px;
+  border: 1px dashed rgba(148, 163, 184, 0.25);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #aeb9d2;
+}
+
+.website[data-template='gaming-01'] .gamingEmptyProducts strong {
+  color: #fff;
+  font-size: 14px;
+}
+
+.website[data-template='gaming-01'] .gamingBackToAll {
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 1px solid rgba(103, 232, 249, 0.3);
+  border-radius: 8px;
+  background: rgba(103, 232, 249, 0.08);
+  color: #67e8f9;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* -----------------------------------------
+   TABLET
+----------------------------------------- */
+
+@media (max-width: 900px) {
+  .website .productGrid,
+  .website[data-template='gaming-01'] .gamingProductGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+}
+
+/* -----------------------------------------
+   MOBILE
+----------------------------------------- */
+
+@media (max-width: 640px) {
+  .website .products {
+    padding: 38px 16px;
+  }
+
+  .website .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .website .productCard {
+    border-radius: 12px;
+  }
+
+  .website .productImage {
+    aspect-ratio: 1 / 1;
+  }
+
+  .website .productInfo {
+    padding: 11px;
+  }
+
+  .website .productInfo h3 {
+    font-size: 12px;
+  }
+
+  .website .productInfo > p {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .website .productPrice {
+    font-size: 13px;
+  }
+
+  .website .productButton {
+    min-height: 37px;
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .website .categories {
+    padding: 35px 16px;
+  }
+
+  .website .categoryList {
+    gap: 7px;
+  }
+
+  .website .categoryList span {
+    min-height: 32px;
+    padding: 7px 12px;
+    font-size: 11px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProducts {
+    padding: 38px 16px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductCard {
+    border-radius: 11px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductImage {
+    aspect-ratio: 1 / 1;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductInfo {
+    padding: 10px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductInfo h3 {
+    font-size: 12px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductInfo > p {
+    font-size: 10px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductNominal {
+    padding: 8px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductNominal strong {
+    font-size: 11px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductBottom {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductPrice {
+    font-size: 13px;
+  }
+
+  .website[data-template='gaming-01'] .gamingProductButton {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    font-size: 10px;
+  }
+
+  .website[data-template='gaming-01'] .gamingCategoryFilter {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 1px 8px;
+    margin-bottom: 18px;
+    scrollbar-width: thin;
+  }
+
+  .website[data-template='gaming-01'] .gamingCategoryButton {
+    flex: 0 0 auto;
+    min-height: 33px;
+    padding: 7px 12px;
+    font-size: 10px;
+  }
+
+  .website[data-template='gaming-01'] .gamingSectionHeading {
+    margin-bottom: 20px;
+  }
+
+  .website[data-template='gaming-01'] .gamingSectionHeading h2 {
+    font-size: 25px;
+  }
+}
+
+/* -----------------------------------------
+   VERY SMALL MOBILE
+----------------------------------------- */
+
+@media (max-width: 380px) {
+  .website .productGrid,
+  .website[data-template='gaming-01'] .gamingProductGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .website .productImage,
+  .website[data-template='gaming-01'] .gamingProductImage {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* =====================================================
+   FEATURED PRODUCT — HOT PRODUCT BADGE
+   Dipakai pada produk reguler dan Gaming Store.
+===================================================== */
+
+.featuredBadge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  max-width: calc(100% - 20px);
+  padding: 7px 10px;
+
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 7px;
+  background: linear-gradient(135deg, #ff7138 0%, #e11d48 100%);
+  color: #ffffff;
+
+  box-shadow: 0 3px 12px rgba(190, 24, 48, 0.3);
+
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.75px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.featuredBadge svg {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 600px) {
+  .featuredBadge {
+    top: 8px;
+    right: 8px;
+    gap: 4px;
+    padding: 6px 8px;
+    font-size: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .featuredBadge svg {
+    width: 11px;
+    height: 11px;
+  }
+}
