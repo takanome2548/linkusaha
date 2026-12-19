@@ -1,0 +1,592 @@
+
+.section {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(52px, 7vw, 88px) 24px;
+  overflow: hidden;
+  background: var(--website-soft, #eaf5ef);
+  color: var(--website-text, #17211d);
+}
+
+.container {
+  display: grid;
+  width: 100%;
+  max-width: 1160px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(30px, 6vw, 76px);
+  align-items: center;
+  margin: 0 auto;
+}
+
+.intro,
+.details {
+  min-width: 0;
+}
+
+.eyebrow {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 12px;
+  color: var(--website-primary, #16845b);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  color: var(--website-text, #17211d);
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  max-width: 560px;
+  margin: 16px 0 0;
+  color: var(--website-muted, #68746d);
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* ========================================
+   PRIMARY BUTTON
+======================================== */
+
+.primaryButton {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 25px;
+  padding: 11px 19px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--website-primary, #16845b);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.primaryButton:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 7px 18px rgb(20 40 30 / 12%);
+}
+
+.primaryButton:focus-visible {
+  outline: 3px solid var(--website-primary, #16845b);
+  outline-offset: 4px;
+}
+
+/* ========================================
+   CONTACT DETAILS
+======================================== */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.contactItem {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid var(--website-border, #e1eae4);
+  border-radius: 14px;
+  background: var(--website-surface, #fff);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.contactItem[href] {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+a.contactItem[href]:hover {
+  transform: translateY(-2px);
+  border-color: var(--website-primary, #16845b);
+  box-shadow: 0 8px 22px rgb(20 40 30 / 6%);
+}
+
+a.contactItem[href]:focus-visible {
+  outline: 2px solid var(--website-primary, #16845b);
+  outline-offset: 3px;
+}
+
+.contactIcon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--website-soft, #eaf5ef);
+  color: var(--website-primary, #16845b);
+}
+
+.contactText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contactLabel {
+  color: var(--website-muted, #68746d);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.contactValue {
+  color: var(--website-text, #17211d);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.externalIcon {
+  flex: 0 0 auto;
+  color: var(--website-muted, #68746d);
+}
+
+/* ========================================
+   SOCIAL LINKS
+======================================== */
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 7px;
+}
+
+.socialLink {
+  display: inline-flex;
+  min-width: 42px;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid var(--website-border, #e1eae4);
+  border-radius: 11px;
+  background: var(--website-surface, #fff);
+  color: var(--website-primary, #16845b);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.socialLink:hover {
+  transform: translateY(-2px);
+  border-color: var(--website-primary, #16845b);
+}
+
+.socialLink:focus-visible {
+  outline: 2px solid var(--website-primary, #16845b);
+  outline-offset: 3px;
+}
+
+/* ========================================
+   CONTACT SIMPLE
+   Layout minimalis.
+======================================== */
+
+.minimal {
+  padding-top: 45px;
+  padding-bottom: 45px;
+  background: var(--website-background, #fff);
+}
+
+.minimal .container {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+}
+
+.minimal .intro {
+  max-width: 540px;
+}
+
+.minimal .details {
+  gap: 8px;
+}
+
+.minimal .contactItem {
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--website-border, #e7ece8);
+  border-radius: 0;
+  background: transparent;
+}
+
+.minimal .contactItem:last-of-type {
+  border-bottom-color: transparent;
+}
+
+.minimal .contactIcon {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
+  border-radius: 10px;
+  background: var(--website-soft, #eaf5ef);
+}
+
+.minimal .socialLink {
+  background: var(--website-background, #fff);
+}
+
+/* ========================================
+   CONTACT CARDS
+   Kartu informasi dua kolom.
+======================================== */
+
+.cards .container {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.cards .intro {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.cards .description {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.cards .primaryButton {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.cards .details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+
+.cards .contactItem {
+  min-height: 86px;
+  padding: 17px;
+  border-radius: 15px;
+  box-shadow: 0 5px 18px rgb(20 40 30 / 3%);
+}
+
+.cards .contactItem:hover {
+  box-shadow: 0 9px 22px rgb(20 40 30 / 7%);
+}
+
+.cards .socials {
+  grid-column: 1 / -1;
+  margin-top: 3px;
+}
+
+/* ========================================
+   CONTACT BANNER
+   Layout lebar dengan CTA dan detail kontak.
+======================================== */
+
+.banner {
+  position: relative;
+  padding: clamp(40px, 6vw, 64px) 24px;
+  background: var(--website-primary, #16845b);
+  color: #fff;
+}
+
+.banner::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 12% 15%,
+      rgb(255 255 255 / 12%),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 88% 85%,
+      rgb(255 255 255 / 10%),
+      transparent 32%
+    );
+  content: '';
+  pointer-events: none;
+}
+
+.banner .container {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+}
+
+.banner .intro {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.banner .eyebrow {
+  color: rgb(255 255 255 / 82%);
+}
+
+.banner .title {
+  color: #fff;
+}
+
+.banner .description {
+  max-width: 640px;
+  margin-right: auto;
+  margin-left: auto;
+  color: rgb(255 255 255 / 84%);
+}
+
+.banner .primaryButton {
+  margin-right: auto;
+  margin-left: auto;
+  background: #fff;
+  color: var(--website-primary, #16845b);
+}
+
+.banner .primaryButton:hover {
+  background: var(--website-surface, #fff);
+  opacity: 0.95;
+}
+
+.banner .primaryButton:focus-visible {
+  outline-color: #fff;
+}
+
+.banner .details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+
+.banner .contactItem {
+  min-height: 82px;
+  border-color: rgb(255 255 255 / 22%);
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.banner a.contactItem[href]:hover {
+  transform: translateY(-2px);
+  border-color: rgb(255 255 255 / 55%);
+  background: rgb(255 255 255 / 19%);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 8%);
+}
+
+.banner .contactIcon {
+  background: rgb(255 255 255 / 17%);
+  color: #fff;
+}
+
+.banner .contactLabel {
+  color: rgb(255 255 255 / 72%);
+}
+
+.banner .contactValue {
+  color: #fff;
+}
+
+.banner .externalIcon {
+  color: rgb(255 255 255 / 75%);
+}
+
+.banner .socials {
+  grid-column: 1 / -1;
+  justify-content: center;
+  margin-top: 3px;
+}
+
+.banner .socialLink {
+  border-color: rgb(255 255 255 / 25%);
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+
+.banner .socialLink:hover {
+  border-color: rgb(255 255 255 / 60%);
+  background: rgb(255 255 255 / 20%);
+}
+
+.banner .socialLink:focus-visible {
+  outline-color: #fff;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 900px) {
+  .container {
+    gap: 32px;
+  }
+
+  .minimal .container {
+    gap: 25px;
+  }
+
+  .cards .details,
+  .banner .details {
+    gap: 12px;
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 760px) {
+  .section {
+    padding: 52px 18px;
+  }
+
+  .container,
+  .minimal .container,
+  .cards .container,
+  .banner .container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 27px;
+  }
+
+  .cards .details,
+  .banner .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cards .intro {
+    margin: 0;
+    text-align: left;
+  }
+
+  .cards .description {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .cards .primaryButton {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .cards .socials,
+  .banner .socials {
+    grid-column: auto;
+  }
+
+  .banner {
+    padding: 48px 18px;
+  }
+
+  .banner .intro {
+    text-align: center;
+  }
+
+  .banner .description {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .banner .primaryButton {
+    margin-right: auto;
+    margin-left: auto;
+  }
+}
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 420px) {
+  .section {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .contactItem {
+    gap: 11px;
+    padding: 14px;
+  }
+
+  .contactIcon {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+  }
+
+  .primaryButton {
+    width: 100%;
+  }
+
+  .minimal .primaryButton {
+    width: 100%;
+  }
+
+  .banner {
+    padding: 42px 15px;
+  }
+
+  .banner .contactItem {
+    padding: 14px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton,
+  .contactItem,
+  .socialLink {
+    transition: none;
+  }
+
+  .primaryButton:hover,
+  .socialLink:hover,
+  a.contactItem[href]:hover {
+    transform: none;
+  }
+}

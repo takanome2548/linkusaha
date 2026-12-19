@@ -1,0 +1,139 @@
+
+.sectionItemsEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.sectionItemsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionItemsHeading,
+.sectionItemCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sectionItemsHeading h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sectionItemsHeading p {
+  margin: 4px 0 0;
+  color: #78847e;
+  font-size: 12px;
+}
+
+.sectionItemsHeading button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: #eaf5ef;
+  color: #16845b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sectionItemsEmpty {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed #d5e1da;
+  border-radius: 10px;
+  color: #78847e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.sectionItemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid #e3eae5;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.sectionItemCardHeader strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sectionItemActions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sectionItemActions button {
+  min-width: 27px;
+  height: 27px;
+  border: 1px solid #e1e8e3;
+  border-radius: 7px;
+  background: #fff;
+  color: #34433a;
+  cursor: pointer;
+}
+
+.sectionItemActions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sectionItemActions .sectionItemDelete {
+  padding: 0 8px;
+  color: #c34444;
+  font-size: 11px;
+}
+
+.sectionItemFields {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.sectionItemField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionItemField span {
+  color: #46534b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sectionItemField input,
+.sectionItemField textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 11px;
+  border: 1px solid #dce5df;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #26342b;
+  font: inherit;
+  font-size: 13px;
+}
+
+.sectionItemField input:focus,
+.sectionItemField textarea:focus {
+  border-color: #16845b;
+  box-shadow: 0 0 0 3px rgb(22 132 91 / 9%);
+}
+
+.sectionItemField textarea {
+  resize: vertical;
+  line-height: 1.5;
+}

@@ -1,0 +1,448 @@
+
+.section {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(52px, 7vw, 88px) 24px;
+  overflow: hidden;
+  background: var(--website-background, #fff);
+  color: var(--website-text, #17211d);
+}
+
+.container {
+  width: 100%;
+  max-width: 1160px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.sectionHeader {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 38px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 12px;
+  color: var(--website-primary, #16845b);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  color: var(--website-text, #17211d);
+  font-size: clamp(27px, 4vw, 42px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  max-width: 620px;
+  margin: 14px auto 0;
+  color: var(--website-muted, #68746d);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+.emptyState {
+  width: 100%;
+  min-height: 1px;
+}
+
+/* ========================================
+   TESTIMONIAL GRID
+======================================== */
+
+.list {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 25px;
+  border: 1px solid var(--website-border, #e7ece8);
+  border-radius: 18px;
+  background: var(--website-surface, #fff);
+  box-shadow: 0 8px 28px rgb(20 40 30 / 4%);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.quoteIcon {
+  flex: 0 0 auto;
+  color: var(--website-primary, #16845b);
+  opacity: 0.75;
+}
+
+.rating {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  color: #e5a52b;
+}
+
+.message {
+  flex: 1;
+  margin: 0 0 25px;
+  color: var(--website-text, #17211d);
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-top: auto;
+}
+
+.avatar,
+.avatarFallback {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.avatar {
+  display: block;
+  object-fit: cover;
+  background: var(--website-soft, #eaf5ef);
+}
+
+/*
+ * Fallback avatar disembunyikan saat foto tersedia.
+ * Jika foto gagal dimuat, JSX mengubah display foto menjadi none,
+ * sehingga fallback kembali ditampilkan.
+ */
+.author > .avatar + .avatarFallback {
+  display: none;
+}
+
+.author > .avatar[style*='display: none'] + .avatarFallback {
+  display: grid;
+}
+
+.avatarFallback {
+  display: grid;
+  place-items: center;
+  background: var(--website-soft, #eaf5ef);
+  color: var(--website-primary, #16845b);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.authorInfo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.authorName {
+  color: var(--website-text, #17211d);
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.authorRole {
+  color: var(--website-muted, #68746d);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   FEATURED LAYOUT
+   Kompatibilitas variant lama
+======================================== */
+
+.featured .list {
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+}
+
+.featuredCard:first-child {
+  padding: 32px;
+  border-color: transparent;
+  background: var(--website-soft, #eaf5ef);
+}
+
+.featuredCard:first-child .message {
+  font-size: 17px;
+}
+
+/* ========================================
+   HORIZONTAL SLIDER
+======================================== */
+
+.horizontal .list {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 3px 2px 16px;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  scrollbar-width: thin;
+  scrollbar-color:
+    var(--website-primary, #16845b)
+    var(--website-soft, #eaf5ef);
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.horizontal .list::-webkit-scrollbar {
+  height: 6px;
+}
+
+.horizontal .list::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--website-soft, #eaf5ef);
+}
+
+.horizontal .list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--website-primary, #16845b);
+}
+
+.horizontal .card {
+  flex: 0 0 min(350px, 82vw);
+  width: min(350px, 82vw);
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+}
+
+/* ========================================
+   QUOTE LAYOUT
+======================================== */
+
+.quote .list {
+  grid-template-columns: minmax(0, 820px);
+  justify-content: center;
+  gap: 22px;
+}
+
+.quote .quoteCard {
+  align-items: center;
+  padding: clamp(28px, 5vw, 48px);
+  border-color: var(--website-border, #e7ece8);
+  border-radius: 22px;
+  background: var(--website-surface, #fff);
+  box-shadow: 0 12px 36px rgb(20 40 30 / 5%);
+  text-align: center;
+}
+
+.quote .quoteCard .cardTop {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.quote .quoteCard .quoteIcon {
+  width: 34px;
+  height: 34px;
+  opacity: 0.85;
+}
+
+.quote .quoteCard .message {
+  flex: initial;
+  margin: 0 0 28px;
+  font-size: clamp(17px, 2.2vw, 21px);
+  font-weight: 500;
+  line-height: 1.85;
+}
+
+.quote .quoteCard .author {
+  justify-content: center;
+  width: 100%;
+  margin-top: 0;
+  text-align: left;
+}
+
+.quote .quoteCard .rating {
+  justify-content: center;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 900px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .featured .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .featuredCard:first-child {
+    padding: 25px;
+  }
+
+  .quote .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 600px) {
+  .section {
+    padding: 52px 18px;
+  }
+
+  .sectionHeader {
+    margin-bottom: 27px;
+  }
+
+  .eyebrow {
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .title {
+    font-size: clamp(25px, 7vw, 34px);
+    line-height: 1.22;
+  }
+
+  .description {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .list,
+  .featured .list,
+  .quote .list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .card {
+    padding: 21px;
+    border-radius: 15px;
+  }
+
+  .cardTop {
+    margin-bottom: 15px;
+  }
+
+  .message {
+    margin-bottom: 22px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .featuredCard:first-child {
+    padding: 21px;
+  }
+
+  .featuredCard:first-child .message {
+    font-size: 15px;
+  }
+
+  .horizontal .list {
+    display: flex;
+    gap: 14px;
+    padding-bottom: 13px;
+  }
+
+  .horizontal .card {
+    flex: 0 0 min(290px, 84vw);
+    width: min(290px, 84vw);
+  }
+
+  .quote .quoteCard {
+    padding: 26px 20px;
+    border-radius: 17px;
+  }
+
+  .quote .quoteCard .message {
+    margin-bottom: 23px;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .quote .quoteCard .author {
+    justify-content: center;
+  }
+}
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 380px) {
+  .section {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .horizontal .card {
+    flex-basis: 260px;
+    width: 260px;
+  }
+
+  .quote .quoteCard {
+    padding: 23px 16px;
+  }
+
+  .avatar,
+  .avatarFallback {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .horizontal .list {
+    scroll-behavior: auto;
+  }
+}

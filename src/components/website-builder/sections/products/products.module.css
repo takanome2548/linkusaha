@@ -1,0 +1,1130 @@
+
+/* ==========================================
+   PRODUCTS SECTION BASE
+   ========================================== */
+
+.section {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 88px 0;
+  background: var(--website-background, #fff);
+}
+
+.container {
+  box-sizing: border-box;
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* ==========================================
+   SECTION HEADING
+   ========================================== */
+
+.heading {
+  max-width: 700px;
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  max-width: 100%;
+  margin-bottom: 14px;
+  color: var(--website-primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  color: var(--website-text);
+  font-size: clamp(30px, 3.5vw, 42px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 15px 0 0;
+  color: var(--website-muted);
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   CATEGORY FILTERS
+   ========================================== */
+
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 32px;
+}
+
+.filterButton {
+  min-width: 0;
+  min-height: 40px;
+  flex: 0 0 auto;
+  padding: 0 16px;
+  border: 1px solid var(--website-border);
+  border-radius: 999px;
+  color: var(--website-muted);
+  background: var(--website-surface);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.filterButton:hover:not(:disabled),
+.filterActive {
+  border-color: var(--website-primary);
+  color: var(--website-primary);
+  background: var(--website-soft);
+}
+
+.filterButton:active:not(:disabled) {
+  transform: scale(.97);
+}
+
+.filterButton:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+/* ==========================================
+   PRODUCT GRID
+   ========================================== */
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 22px;
+  min-width: 0;
+}
+
+.productGrid > * {
+  min-width: 0;
+}
+
+/* ==========================================
+   PRODUCT CARD
+   ========================================== */
+
+.card {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--website-border);
+  border-radius: 18px;
+  background: var(--website-surface);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 7%);
+}
+
+/* ==========================================
+   PRODUCT IMAGE
+   ========================================== */
+
+.imageWrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: var(--website-soft);
+}
+
+.productImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 250ms ease;
+}
+
+.card:hover .productImage {
+  transform: scale(1.04);
+}
+
+.imagePlaceholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  align-items: center;
+  justify-content: center;
+  color: var(--website-primary);
+  background:
+    radial-gradient(
+      circle at 70% 30%,
+      var(--website-surface),
+      transparent 35%
+    ),
+    linear-gradient(
+      135deg,
+      var(--website-soft),
+      var(--website-border)
+    );
+}
+
+/* ==========================================
+   PRODUCT AVAILABILITY
+   ========================================== */
+
+.unavailableBadge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: #6b7280;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   PRODUCT DETAILS
+   ========================================== */
+
+.cardBody {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.productName {
+  margin: 0;
+  color: var(--website-text);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.productDescription {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--website-muted);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.cardBottom {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.price {
+  display: block;
+  color: var(--website-primary);
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   PRODUCT ACTIONS
+   ========================================== */
+
+.actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cartButton,
+.orderButton {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 40px;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition:
+    filter 180ms ease,
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.cartButton svg,
+.orderButton svg {
+  flex: 0 0 auto;
+}
+
+.cartButton span,
+.orderButton span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cartButton {
+  border: 1px solid var(--website-primary);
+  color: var(--website-primary);
+  background: var(--website-surface);
+}
+
+.orderButton {
+  border: 1px solid var(--website-primary);
+  color: #fff;
+  background: var(--website-primary);
+}
+
+.cartButton:hover:not(:disabled),
+.orderButton:hover:not(:disabled) {
+  filter: brightness(.95);
+}
+
+.cartButton:active:not(:disabled),
+.orderButton:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cartButton:disabled,
+.orderButton:disabled {
+  cursor: default;
+  opacity: .72;
+}
+
+/* ==========================================
+   EMPTY STATE
+   ========================================== */
+
+.emptyState {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 42px 20px;
+  border: 1px dashed var(--website-border);
+  border-radius: 16px;
+  color: var(--website-muted);
+  background: var(--website-surface);
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.emptyState strong {
+  color: var(--website-text);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.emptyState p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--website-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   01 — GRID ROUNDED
+   Kartu besar, foto dominan, sudut membulat.
+   ========================================== */
+
+.grid-rounded .productGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.grid-rounded .card {
+  border-radius: 22px;
+  box-shadow: 0 5px 18px rgb(20 40 30 / 4%);
+}
+
+.grid-rounded .imageWrap {
+  aspect-ratio: 1 / .92;
+}
+
+.grid-rounded .cardBody {
+  padding: 18px;
+}
+
+/* ==========================================
+   02 — GRID STANDARD
+   Katalog seimbang dengan garis sederhana.
+   ========================================== */
+
+.grid-standard .productGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.grid-standard .card {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.grid-standard .imageWrap {
+  aspect-ratio: 1 / 1;
+}
+
+.grid-standard .cardBody {
+  padding: 15px;
+}
+
+/* ==========================================
+   03 — EDITORIAL GRID
+   Produk pertama menjadi sorotan.
+   ========================================== */
+
+.editorial-grid .heading {
+  max-width: 760px;
+  margin-left: 0;
+  text-align: left;
+}
+
+.editorial-grid .productGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.editorial-grid .card:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.editorial-grid .card:first-child:only-child {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+
+.editorial-grid .card:first-child .imageWrap {
+  aspect-ratio: 1.5 / 1;
+}
+
+.editorial-grid .card:first-child .productName {
+  font-size: clamp(19px, 2vw, 25px);
+}
+
+.editorial-grid .card:first-child .cardBody {
+  padding: 22px;
+}
+
+.editorial-grid .card:not(:first-child) .imageWrap {
+  aspect-ratio: 1.25 / 1;
+}
+
+.editorial-grid .card:not(:first-child) .productDescription {
+  -webkit-line-clamp: 2;
+}
+
+/* ==========================================
+   04 — MINIMAL GRID
+   Tipografi dan ruang menjadi fokus.
+   ========================================== */
+
+.minimal-grid .heading {
+  margin-bottom: 48px;
+}
+
+.minimal-grid .productGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 30px;
+  row-gap: 42px;
+}
+
+.minimal-grid .card {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.minimal-grid .card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.minimal-grid .imageWrap {
+  border-radius: 4px;
+  aspect-ratio: 1 / 1.05;
+}
+
+.minimal-grid .cardBody {
+  padding: 15px 0 0;
+}
+
+.minimal-grid .productName {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.minimal-grid .price {
+  font-size: 16px;
+}
+
+/* ==========================================
+   05 — SIMPLE GRID
+   Katalog sederhana tanpa dekorasi berlebihan.
+   ========================================== */
+
+.simple-grid .heading {
+  text-align: left;
+  margin-left: 0;
+}
+
+.simple-grid .productGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.simple-grid .card {
+  border: 1px solid var(--website-border);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.simple-grid .card:hover {
+  transform: translateY(-2px);
+  box-shadow: none;
+}
+
+.simple-grid .imageWrap {
+  aspect-ratio: 1 / 1;
+}
+
+.simple-grid .cardBody {
+  padding: 14px;
+  gap: 9px;
+}
+
+.simple-grid .productName {
+  font-size: 15px;
+}
+
+/* ==========================================
+   06 — COMPACT GRID
+   Kartu padat untuk katalog produk banyak.
+   ========================================== */
+
+.compact-grid .productGrid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.compact-grid .card {
+  border-radius: 12px;
+}
+
+.compact-grid .imageWrap {
+  aspect-ratio: 1 / .88;
+}
+
+.compact-grid .cardBody {
+  padding: 12px;
+  gap: 8px;
+}
+
+.compact-grid .productName {
+  font-size: 14px;
+}
+
+.compact-grid .productDescription {
+  font-size: 12px;
+  -webkit-line-clamp: 2;
+}
+
+.compact-grid .price {
+  font-size: 15px;
+}
+
+.compact-grid .cartButton,
+.compact-grid .orderButton {
+  min-height: 36px;
+  font-size: 11px;
+}
+
+/* ==========================================
+   07 — COLORFUL GRID
+   Kartu menggunakan lapisan warna tema.
+   ========================================== */
+
+.colorful-grid .productGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.colorful-grid .card {
+  border: 0;
+  border-radius: 20px;
+  background: var(--website-soft);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 3%);
+}
+
+.colorful-grid .card:nth-child(3n + 2) {
+  border: 1px solid var(--website-border);
+  background: var(--website-surface);
+}
+
+.colorful-grid .card:nth-child(3n) {
+  background: color-mix(
+    in srgb,
+    var(--website-soft) 65%,
+    var(--website-accent) 8%
+  );
+}
+
+.colorful-grid .imageWrap {
+  margin: 10px 10px 0;
+  width: calc(100% - 20px);
+  border-radius: 14px;
+  aspect-ratio: 1 / .9;
+}
+
+.colorful-grid .cardBody {
+  padding: 15px 17px 18px;
+}
+
+/* ==========================================
+   08 — MASONRY
+   Kolom dengan tinggi kartu mengikuti konten.
+   ========================================== */
+
+.masonry .productGrid {
+  display: block;
+  columns: 4;
+  column-gap: 20px;
+  column-fill: balance;
+}
+
+.masonry .card {
+  display: inline-flex;
+  width: 100%;
+  min-height: 0;
+  margin: 0 0 20px;
+  vertical-align: top;
+  break-inside: avoid;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgb(20 40 30 / 4%);
+}
+
+.masonry .card:hover {
+  transform: translateY(-3px);
+}
+
+.masonry .imageWrap {
+  flex: 0 0 auto;
+}
+
+.masonry .card:nth-child(3n + 1) .imageWrap {
+  aspect-ratio: 1 / 1.2;
+}
+
+.masonry .card:nth-child(3n + 2) .imageWrap {
+  aspect-ratio: 1 / .82;
+}
+
+.masonry .card:nth-child(3n) .imageWrap {
+  aspect-ratio: 1 / 1.05;
+}
+
+.masonry .cardBody {
+  flex: 1;
+  padding: 15px;
+}
+
+.masonry .cardBottom {
+  margin-top: 12px;
+}
+
+/* ==========================================
+   09 — GAME CARDS
+   Kartu digital dengan kontras dan aksen tema.
+   ========================================== */
+
+.game-cards {
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      var(--website-soft),
+      transparent 65%
+    ),
+    var(--website-background);
+}
+
+.game-cards .heading {
+  text-align: left;
+  margin-left: 0;
+}
+
+.game-cards .eyebrow {
+  padding: 7px 11px;
+  border: 1px solid var(--website-border);
+  border-radius: 6px;
+  background: var(--website-surface);
+}
+
+.game-cards .productGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.game-cards .card {
+  border: 1px solid var(--website-border);
+  border-radius: 14px;
+  background: var(--website-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 5%);
+}
+
+.game-cards .imageWrap {
+  aspect-ratio: 1.55 / 1;
+  background: var(--website-soft);
+}
+
+.game-cards .imageWrap::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 30%;
+  background: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 12%)
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.game-cards .cardBody {
+  padding: 17px;
+}
+
+.game-cards .productName {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.game-cards .price {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--website-primary);
+  background: var(--website-soft);
+  font-size: 15px;
+}
+
+/* ==========================================
+   TABLET — MAX 1000PX
+   ========================================== */
+
+@media (max-width: 1000px) {
+  .productGrid,
+  .grid-rounded .productGrid,
+  .grid-standard .productGrid,
+  .simple-grid .productGrid,
+  .colorful-grid .productGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .compact-grid .productGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .editorial-grid .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .editorial-grid .card:first-child {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+
+  .minimal-grid .productGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .game-cards .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .masonry .productGrid {
+    columns: 3;
+  }
+}
+
+/* ==========================================
+   MOBILE — MAX 700PX
+   ========================================== */
+
+@media (max-width: 700px) {
+  .section {
+    padding: 64px 0;
+  }
+
+  .container {
+    width: calc(100% - 36px);
+  }
+
+  .heading {
+    margin-bottom: 26px;
+  }
+
+  .title {
+    font-size: clamp(26px, 7vw, 34px);
+  }
+
+  .description {
+    font-size: 14px;
+  }
+
+  /* Horizontal filter scrolling */
+
+  .filters {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-bottom: 24px;
+    padding: 2px 0 8px;
+    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+  }
+
+  .filterButton {
+    flex: 0 0 auto;
+  }
+
+  /* Two-column mobile grid */
+
+  .productGrid,
+  .grid-rounded .productGrid,
+  .grid-standard .productGrid,
+  .simple-grid .productGrid,
+  .colorful-grid .productGrid,
+  .editorial-grid .productGrid,
+  .minimal-grid .productGrid,
+  .compact-grid .productGrid,
+  .game-cards .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .editorial-grid .heading,
+  .simple-grid .heading,
+  .game-cards .heading {
+    margin-left: 0;
+  }
+
+  .editorial-grid .card:first-child {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+
+  .editorial-grid .card:first-child .imageWrap {
+    aspect-ratio: 1.5 / 1;
+  }
+
+  .minimal-grid .productGrid {
+    column-gap: 16px;
+    row-gap: 28px;
+  }
+
+  .compact-grid .productGrid {
+    gap: 12px;
+  }
+
+  .masonry .productGrid {
+    columns: 2;
+    column-gap: 12px;
+  }
+
+  .masonry .card {
+    margin-bottom: 12px;
+  }
+
+  /* Card sizing */
+
+  .card {
+    border-radius: 14px;
+  }
+
+  .cardBody {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .productName {
+    font-size: 14px;
+  }
+
+  .productDescription {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .price {
+    font-size: 15px;
+  }
+
+  .cartButton,
+  .orderButton {
+    min-height: 38px;
+    font-size: 11px;
+  }
+
+  .grid-rounded .card {
+    border-radius: 17px;
+  }
+
+  .grid-rounded .cardBody {
+    padding: 13px;
+  }
+
+  .minimal-grid .cardBody {
+    padding: 12px 0 0;
+  }
+
+  .colorful-grid .imageWrap {
+    margin: 7px 7px 0;
+    width: calc(100% - 14px);
+    border-radius: 11px;
+  }
+
+  .game-cards .cardBody {
+    padding: 13px;
+  }
+
+  .game-cards .productName {
+    font-size: 14px;
+  }
+
+  .emptyState {
+    padding: 34px 16px;
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE — MAX 380PX
+   ========================================== */
+
+@media (max-width: 380px) {
+  .container {
+    width: calc(100% - 28px);
+  }
+
+  .productGrid,
+  .grid-rounded .productGrid,
+  .grid-standard .productGrid,
+  .simple-grid .productGrid,
+  .colorful-grid .productGrid,
+  .editorial-grid .productGrid,
+  .minimal-grid .productGrid,
+  .compact-grid .productGrid,
+  .game-cards .productGrid {
+    gap: 10px;
+  }
+
+  .masonry .productGrid {
+    column-gap: 10px;
+  }
+
+  .masonry .card {
+    margin-bottom: 10px;
+  }
+
+  .cardBody {
+    padding: 10px;
+  }
+
+  .productName {
+    font-size: 13px;
+  }
+
+  .productDescription {
+    font-size: 12px;
+  }
+
+  .price {
+    font-size: 14px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .cartButton,
+  .orderButton {
+    width: 100%;
+    min-height: 38px;
+    font-size: 12px;
+  }
+
+  .editorial-grid .card:first-child .cardBody {
+    padding: 13px;
+  }
+
+  .minimal-grid .cardBody {
+    padding: 10px 0 0;
+  }
+
+  .unavailableBadge {
+    top: 8px;
+    left: 8px;
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+}
+
+/* ==========================================
+   EXTRA SMALL MOBILE — MAX 340PX
+   ========================================== */
+
+@media (max-width: 340px) {
+  .productGrid,
+  .grid-rounded .productGrid,
+  .grid-standard .productGrid,
+  .simple-grid .productGrid,
+  .colorful-grid .productGrid,
+  .editorial-grid .productGrid,
+  .minimal-grid .productGrid,
+  .compact-grid .productGrid,
+  .game-cards .productGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .editorial-grid .card:first-child {
+    grid-column: auto;
+  }
+
+  .editorial-grid .card:first-child .imageWrap {
+    aspect-ratio: 1.5 / 1;
+  }
+
+  .masonry .productGrid {
+    columns: 1;
+  }
+
+  .masonry .card {
+    margin-bottom: 14px;
+  }
+
+  .productName {
+    font-size: 15px;
+  }
+
+  .productDescription {
+    font-size: 13px;
+  }
+
+  .cardBody {
+    padding: 13px;
+  }
+
+  .minimal-grid .cardBody {
+    padding: 12px 0 0;
+  }
+
+  .colorful-grid .cardBody {
+    padding: 14px;
+  }
+
+  .actions {
+    flex-direction: row;
+  }
+
+  .cartButton,
+  .orderButton {
+    width: auto;
+    flex: 1 1 100%;
+  }
+}
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+   ========================================== */
+
+.filterButton:focus-visible,
+.cartButton:focus-visible,
+.orderButton:focus-visible {
+  outline: 3px solid var(--website-accent, #2879c7);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   REDUCED MOTION
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .productImage,
+  .filterButton,
+  .cartButton,
+  .orderButton {
+    transition: none;
+  }
+
+  .card:hover,
+  .card:hover .productImage,
+  .filterButton:active:not(:disabled),
+  .cartButton:active:not(:disabled),
+  .orderButton:active:not(:disabled) {
+    transform: none;
+  }
+}

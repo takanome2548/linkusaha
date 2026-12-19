@@ -1,0 +1,457 @@
+
+/* ==========================================
+   ABOUT BASE
+   ========================================== */
+
+.section {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 88px 0;
+  background: var(--website-background, #fff);
+}
+
+.container {
+  box-sizing: border-box;
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(40px, 7vw, 88px);
+}
+
+.content {
+  min-width: 0;
+}
+
+.eyebrow {
+  display: inline-flex;
+  max-width: 100%;
+  margin-bottom: 16px;
+  color: var(--website-primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  color: var(--website-text);
+  font-size: clamp(30px, 3.5vw, 44px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 20px 0 0;
+  color: var(--website-muted);
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ABOUT VISUAL
+   ========================================== */
+
+.visual {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--website-soft);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+}
+
+.caption {
+  display: block;
+  padding: 12px 16px;
+  color: var(--website-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  background: var(--website-surface);
+}
+
+/* ==========================================
+   HIGHLIGHTS
+   ========================================== */
+
+.highlights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.highlight {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 16px;
+  border-left: 3px solid var(--website-primary);
+}
+
+.highlight strong {
+  color: var(--website-text);
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.highlight span {
+  color: var(--website-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   01 — TEXT IMAGE
+   Teks kiri, gambar kanan.
+   ========================================== */
+
+.textImage {
+  background: var(--website-background);
+}
+
+.textImage .container {
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, .9fr);
+}
+
+.textImage .content {
+  padding-block: 12px;
+}
+
+.textImage .visual {
+  border-radius: 24px;
+  box-shadow: 0 16px 42px rgb(0 0 0 / 7%);
+}
+
+.textImage .image {
+  height: 420px;
+}
+
+/* ==========================================
+   02 — CENTERED STORY
+   Konten terpusat, gambar di bawah.
+   ========================================== */
+
+.centered {
+  background: var(--website-soft);
+}
+
+.centered .container {
+  width: min(850px, calc(100% - 48px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
+}
+
+.centered .content {
+  width: 100%;
+}
+
+.centered .eyebrow {
+  justify-content: center;
+}
+
+.centered .title {
+  max-width: 760px;
+  margin-inline: auto;
+  font-size: clamp(32px, 4vw, 48px);
+}
+
+.centered .description {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.centered .highlights {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: left;
+}
+
+.centered .visual {
+  width: 100%;
+  border-radius: 22px;
+  box-shadow: 0 18px 45px rgb(0 0 0 / 7%);
+}
+
+.centered .image {
+  height: 390px;
+}
+
+/* ==========================================
+   03 — SPLIT STORY
+   Gambar kiri, teks kanan.
+   ========================================== */
+
+.imageText {
+  background: var(--website-background);
+}
+
+.imageText .container {
+  grid-template-columns:
+    minmax(0, .95fr)
+    minmax(0, 1.05fr);
+}
+
+/*
+ * JSX menempatkan visual sebelum content.
+ * Karena itu gambar otomatis berada di kolom kiri.
+ */
+
+.imageText .visual {
+  border-radius: 8px 60px 8px 8px;
+  box-shadow: 0 18px 45px rgb(0 0 0 / 8%);
+}
+
+.imageText .image {
+  height: 460px;
+}
+
+.imageText .content {
+  padding: 18px 0;
+}
+
+.imageText .eyebrow {
+  padding-bottom: 9px;
+  border-bottom: 2px solid var(--website-primary);
+}
+
+/* ==========================================
+   EMPTY IMAGE HANDLING
+   ========================================== */
+
+/*
+ * Jika gambar tidak tersedia, konten teks tidak
+ * boleh tertahan dalam kolom sempit.
+ */
+
+.textImage .container:not(:has(> .visual)),
+.imageText .container:not(:has(> .visual)) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 850px;
+}
+
+.imageText .container:not(:has(> .visual)) {
+  width: min(850px, calc(100% - 48px));
+}
+
+.centered .container:not(:has(> .visual)) {
+  max-width: 850px;
+}
+
+/*
+ * Jika hanya gambar yang tersedia, gambar dapat
+ * menggunakan seluruh lebar container.
+ */
+
+.textImage .container:has(> .visual:only-child),
+.imageText .container:has(> .visual:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.textImage .visual:only-child,
+.imageText .visual:only-child {
+  width: 100%;
+}
+
+/* ==========================================
+   TABLET
+   ========================================== */
+
+@media (max-width: 900px) {
+  .section {
+    padding: 72px 0;
+  }
+
+  .container {
+    gap: 36px;
+  }
+
+  .image {
+    height: 370px;
+  }
+
+  .imageText .image {
+    height: 390px;
+  }
+
+  .textImage .image {
+    height: 370px;
+  }
+
+  .centered .image {
+    height: 350px;
+  }
+
+  .centered .highlights {
+    gap: 14px;
+  }
+}
+
+/* ==========================================
+   MOBILE
+   ========================================== */
+
+@media (max-width: 760px) {
+  .section {
+    padding: 64px 0;
+  }
+
+  .container,
+  .imageText .container,
+  .textImage .container {
+    width: calc(100% - 36px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  /*
+   * Untuk split-story:
+   * Gambar tetap berada di bawah konten pada mobile.
+   *
+   * Untuk text-image:
+   * Urutan DOM memang sudah content lalu visual.
+   */
+
+  .imageText .visual {
+    order: 2;
+  }
+
+  .imageText .content {
+    order: 1;
+  }
+
+  .textImage .content,
+  .imageText .content {
+    padding-block: 0;
+  }
+
+  .title {
+    font-size: clamp(28px, 7vw, 36px);
+    line-height: 1.2;
+  }
+
+  .description {
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .image,
+  .textImage .image,
+  .imageText .image,
+  .centered .image {
+    height: auto;
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .visual {
+    border-radius: 18px;
+  }
+
+  .imageText .visual {
+    border-radius: 18px;
+  }
+
+  .caption {
+    padding: 11px 13px;
+  }
+
+  .highlights {
+    gap: 13px;
+    margin-top: 22px;
+  }
+
+  .highlight {
+    padding-left: 13px;
+  }
+
+  .centered .container {
+    width: calc(100% - 36px);
+    gap: 26px;
+  }
+
+  .centered .title {
+    font-size: clamp(29px, 7.5vw, 38px);
+  }
+
+  .centered .highlights {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: left;
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE
+   ========================================== */
+
+@media (max-width: 380px) {
+  .container,
+  .imageText .container,
+  .textImage .container,
+  .centered .container {
+    width: calc(100% - 28px);
+  }
+
+  .section {
+    padding: 54px 0;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .description {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .visual,
+  .imageText .visual {
+    border-radius: 15px;
+  }
+
+  .highlight strong {
+    font-size: 14px;
+  }
+
+  .highlight span {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: none;
+  }
+}

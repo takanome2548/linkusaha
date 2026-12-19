@@ -1,0 +1,667 @@
+
+/* ==========================================
+   CATEGORIES SECTION BASE
+   ========================================== */
+
+.section {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 84px 0;
+  background: var(--website-soft, #eaf5ef);
+}
+
+.container {
+  box-sizing: border-box;
+  width: min(1200px, calc(100% - 48px));
+  min-width: 0;
+  margin: 0 auto;
+}
+
+/* ==========================================
+   SECTION HEADING
+   ========================================== */
+
+.heading {
+  max-width: 700px;
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 14px;
+  color: var(--website-primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  color: var(--website-text);
+  font-size: clamp(30px, 3.5vw, 42px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 14px 0 0;
+  color: var(--website-muted);
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   SHARED CATEGORY GRID
+   ========================================== */
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 22px;
+  min-width: 0;
+}
+
+.categoryGrid > * {
+  min-width: 0;
+}
+
+/* ==========================================
+   SHARED CATEGORY CARD
+   ========================================== */
+
+.categoryCard {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--website-border);
+  border-radius: 18px;
+  background: var(--website-surface);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.categoryCard:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(
+    in srgb,
+    var(--website-primary) 28%,
+    var(--website-border)
+  );
+  box-shadow: 0 12px 28px rgb(0 0 0 / 6%);
+}
+
+/* ==========================================
+   CATEGORY IMAGE
+   ========================================== */
+
+.imageWrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  aspect-ratio: 1.45 / 1;
+  background: var(--website-background);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.categoryCard:hover .image {
+  transform: scale(1.04);
+}
+
+.imagePlaceholder {
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  background:
+    radial-gradient(
+      circle at 70% 30%,
+      var(--website-surface),
+      transparent 38%
+    ),
+    linear-gradient(
+      135deg,
+      var(--website-soft),
+      var(--website-background)
+    );
+}
+
+/* ==========================================
+   CATEGORY CONTENT
+   ========================================== */
+
+.cardContent {
+  min-width: 0;
+  padding: 18px;
+}
+
+.cardContent h3 {
+  margin: 0;
+  color: var(--website-text);
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.cardContent p {
+  margin: 8px 0 0;
+  color: var(--website-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   01 — CATEGORY PILLS
+   Kategori berbentuk kapsul dengan thumbnail.
+   ========================================== */
+
+.pills {
+  background: var(--website-background);
+}
+
+.pills .heading {
+  max-width: 760px;
+  margin-bottom: 30px;
+}
+
+.pills .categoryGrid {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/*
+ * JSX menggunakan styles.pillCard untuk setiap kategori.
+ */
+
+.pills .pillCard {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+  min-height: 68px;
+  padding: 8px 17px 8px 8px;
+  border: 1px solid var(--website-border);
+  border-radius: 999px;
+  background: var(--website-surface);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 3%);
+}
+
+.pills .pillCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--website-primary);
+  box-shadow: 0 7px 18px rgb(0 0 0 / 6%);
+}
+
+.pills .pillCard .imageWrap {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.pills .pillCard .imagePlaceholder {
+  min-height: 0;
+}
+
+.pills .pillCard .cardContent {
+  min-width: 0;
+  padding: 0 0 0 12px;
+}
+
+.pills .pillCard .cardContent h3 {
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.pills .pillCard .cardContent p {
+  max-width: 240px;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* ==========================================
+   02 — CATEGORY CARDS
+   Kartu bergambar dalam grid.
+   ========================================== */
+
+.cards {
+  background: var(--website-soft, #eaf5ef);
+}
+
+.cards .categoryGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.cards .categoryCard {
+  border-radius: 18px;
+  background: var(--website-surface);
+  box-shadow: 0 4px 16px rgb(20 40 30 / 3%);
+}
+
+.cards .categoryCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgb(20 40 30 / 8%);
+}
+
+.cards .imageWrap {
+  aspect-ratio: 1.45 / 1;
+}
+
+.cards .cardContent {
+  padding: 18px;
+}
+
+.cards .cardContent h3 {
+  font-size: 17px;
+}
+
+.cards .cardContent p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* ==========================================
+   03 — CATEGORY LIST
+   Thumbnail kiri, informasi kanan.
+   ========================================== */
+
+.list {
+  background: var(--website-background);
+}
+
+.list .container {
+  max-width: 1040px;
+}
+
+.list .heading {
+  max-width: 100%;
+  margin-left: 0;
+  text-align: left;
+}
+
+.list .categoryGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+
+.list .listCard {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 116px;
+  border: 1px solid var(--website-border);
+  border-radius: 14px;
+  background: var(--website-surface);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 2%);
+}
+
+.list .listCard:hover {
+  transform: translateX(4px);
+  border-color: var(--website-primary);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 5%);
+}
+
+.list .listCard .imageWrap {
+  flex: 0 0 132px;
+  width: 132px;
+  height: 96px;
+  margin: 10px 0 10px 10px;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+}
+
+.list .listCard .imagePlaceholder {
+  min-height: 0;
+}
+
+.list .listCard .cardContent {
+  flex: 1;
+  padding: 17px 22px;
+}
+
+.list .listCard .cardContent h3 {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.list .listCard .cardContent p {
+  max-width: 680px;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* ==========================================
+   TABLET — MAX 900PX
+   ========================================== */
+
+@media (max-width: 900px) {
+  .section {
+    padding: 72px 0;
+  }
+
+  .categoryGrid,
+  .cards .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .pills .categoryGrid {
+    display: flex;
+    gap: 11px;
+  }
+
+  .list .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .list .listCard .imageWrap {
+    flex-basis: 116px;
+    width: 116px;
+    height: 88px;
+  }
+
+  .list .listCard .cardContent {
+    padding: 14px 18px;
+  }
+}
+
+/* ==========================================
+   MOBILE — MAX 640PX
+   ========================================== */
+
+@media (max-width: 640px) {
+  .section {
+    padding: 62px 0;
+  }
+
+  .container,
+  .list .container {
+    width: calc(100% - 36px);
+  }
+
+  .heading {
+    margin-bottom: 26px;
+  }
+
+  .title {
+    font-size: clamp(27px, 7vw, 36px);
+  }
+
+  .description {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* Category cards */
+
+  .categoryGrid,
+  .cards .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .categoryCard,
+  .cards .categoryCard {
+    border-radius: 14px;
+  }
+
+  .imageWrap {
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .cardContent {
+    padding: 12px;
+  }
+
+  .cardContent h3 {
+    font-size: 14px;
+  }
+
+  .cardContent p {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* Pills */
+
+  .pills .heading {
+    margin-bottom: 24px;
+  }
+
+  .pills .categoryGrid {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .pills .pillCard {
+    min-height: 60px;
+    padding: 7px 13px 7px 7px;
+  }
+
+  .pills .pillCard .imageWrap {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .pills .pillCard .cardContent {
+    padding-left: 10px;
+  }
+
+  .pills .pillCard .cardContent h3 {
+    font-size: 13px;
+  }
+
+  .pills .pillCard .cardContent p {
+    max-width: 190px;
+    font-size: 11px;
+  }
+
+  /* List */
+
+  .list .heading {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .list .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .list .listCard {
+    min-height: 96px;
+    border-radius: 12px;
+  }
+
+  .list .listCard .imageWrap {
+    flex-basis: 94px;
+    width: 94px;
+    height: 76px;
+    margin: 9px 0 9px 9px;
+    border-radius: 8px;
+  }
+
+  .list .listCard .cardContent {
+    padding: 12px 14px;
+  }
+
+  .list .listCard .cardContent h3 {
+    font-size: 14px;
+  }
+
+  .list .listCard .cardContent p {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE — MAX 380PX
+   ========================================== */
+
+@media (max-width: 380px) {
+  .container,
+  .list .container {
+    width: calc(100% - 28px);
+  }
+
+  .section {
+    padding: 54px 0;
+  }
+
+  .heading {
+    margin-bottom: 22px;
+  }
+
+  .title {
+    font-size: 27px;
+  }
+
+  .categoryGrid,
+  .cards .categoryGrid {
+    gap: 10px;
+  }
+
+  .imageWrap {
+    aspect-ratio: 1.1 / 1;
+  }
+
+  .cardContent {
+    padding: 10px;
+  }
+
+  .cardContent h3 {
+    font-size: 13px;
+  }
+
+  .cardContent p {
+    font-size: 11px;
+  }
+
+  /* Pills */
+
+  .pills .categoryGrid {
+    gap: 8px;
+  }
+
+  .pills .pillCard {
+    min-height: 54px;
+    padding: 6px 11px 6px 6px;
+  }
+
+  .pills .pillCard .imageWrap {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .pills .pillCard .cardContent h3 {
+    font-size: 12px;
+  }
+
+  /* List */
+
+  .list .listCard {
+    min-height: 86px;
+  }
+
+  .list .listCard .imageWrap {
+    flex-basis: 78px;
+    width: 78px;
+    height: 68px;
+    margin: 8px 0 8px 8px;
+  }
+
+  .list .listCard .cardContent {
+    padding: 10px 11px;
+  }
+
+  .list .listCard .cardContent h3 {
+    font-size: 13px;
+  }
+}
+
+/* ==========================================
+   EXTRA SMALL MOBILE — MAX 340PX
+   ========================================== */
+
+@media (max-width: 340px) {
+  .cards .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cards .imageWrap {
+    aspect-ratio: 1.55 / 1;
+  }
+
+  .cards .cardContent {
+    padding: 13px;
+  }
+
+  .cards .cardContent h3 {
+    font-size: 15px;
+  }
+
+  .list .listCard .imageWrap {
+    flex-basis: 70px;
+    width: 70px;
+    height: 64px;
+  }
+}
+
+/* ==========================================
+   REDUCED MOTION
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .categoryCard,
+  .image {
+    transition: none;
+  }
+
+  .categoryCard:hover,
+  .categoryCard:hover .image {
+    transform: none;
+  }
+}

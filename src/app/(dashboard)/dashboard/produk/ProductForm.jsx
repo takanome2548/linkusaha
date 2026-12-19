@@ -46,7 +46,6 @@ export default function ProductForm({
   action,
   product = null,
   categories = [],
-  isGamingStore = false,
   submitLabel,
 }) {
   const [productType, setProductType] = useState(
@@ -54,14 +53,19 @@ export default function ProductForm({
   );
 
   const [price, setPrice] = useState(
-    product?.price != null ? String(product.price) : ''
+    product?.price != null
+      ? String(product.price)
+      : ''
   );
 
   const [denominations, setDenominations] = useState(
     product?.denominations?.length
       ? product.denominations.map((item) => ({
           name: item.name || '',
-          price: item.price != null ? String(item.price) : '',
+          price:
+            item.price != null
+              ? String(item.price)
+              : '',
           is_active: item.is_active ?? true,
           is_available: item.is_available ?? true,
         }))
@@ -98,7 +102,9 @@ export default function ProductForm({
 
   function removeDenomination(index) {
     setDenominations((current) =>
-      current.filter((_, itemIndex) => itemIndex !== index)
+      current.filter(
+        (_, itemIndex) => itemIndex !== index
+      )
     );
   }
 
@@ -121,23 +127,30 @@ export default function ProductForm({
 
   function removeFormField(index) {
     setFormFields((current) =>
-      current.filter((_, itemIndex) => itemIndex !== index)
+      current.filter(
+        (_, itemIndex) => itemIndex !== index
+      )
     );
   }
 
-  const lowestPrice = denominations.reduce((lowest, item) => {
-    const value = Number(item.price);
+  const lowestPrice = denominations.reduce(
+    (lowest, item) => {
+      const value = Number(item.price);
 
-    if (
-      item.price === '' ||
-      !Number.isSafeInteger(value) ||
-      value < 0
-    ) {
-      return lowest;
-    }
+      if (
+        item.price === '' ||
+        !Number.isSafeInteger(value) ||
+        value < 0
+      ) {
+        return lowest;
+      }
 
-    return lowest === null ? value : Math.min(lowest, value);
-  }, null);
+      return lowest === null
+        ? value
+        : Math.min(lowest, value);
+    },
+    null
+  );
 
   const sectionStyle = {
     border: '1px solid var(--line)',
@@ -165,12 +178,26 @@ export default function ProductForm({
   };
 
   return (
-    <form action={action} style={{ display: 'grid', gap: 15 }}>
+    <form
+      action={action}
+      style={{
+        display: 'grid',
+        gap: 15,
+      }}
+    >
       {product?.id && (
-        <input type="hidden" name="id" value={product.id} />
+        <input
+          type="hidden"
+          name="id"
+          value={product.id}
+        />
       )}
 
-      <input type="hidden" name="product_type" value={productType} />
+      <input
+        type="hidden"
+        name="product_type"
+        value={productType}
+      />
 
       <input
         type="hidden"
@@ -189,38 +216,68 @@ export default function ProductForm({
         type="hidden"
         name="form_fields_json"
         value={JSON.stringify(
-          productType === 'denomination' ? formFields : []
+          productType === 'denomination'
+            ? formFields
+            : []
         )}
       />
 
-      {/* INFORMASI UTAMA */}
+      {/* =====================================
+          INFORMASI UTAMA
+      ===================================== */}
+
       <div style={sectionStyle}>
         <div>
-          <strong style={{ fontSize: 13 }}>Informasi produk</strong>
-          <p className="muted" style={{ ...helperStyle, marginBottom: 0 }}>
-            Atur nama, jenis, harga, dan informasi dasar produk.
+          <strong style={{ fontSize: 13 }}>
+            Informasi produk
+          </strong>
+
+          <p
+            className="muted"
+            style={{
+              ...helperStyle,
+              marginBottom: 0,
+            }}
+          >
+            Atur nama, jenis, harga, kategori, dan informasi dasar produk.
           </p>
         </div>
 
         <div className="field">
-          <label style={labelStyle}>Jenis produk</label>
+          <label style={labelStyle}>
+            Jenis produk
+          </label>
+
           <select
             style={inputStyle}
             value={productType}
-            onChange={(event) => setProductType(event.target.value)}
+            onChange={(event) =>
+              setProductType(event.target.value)
+            }
           >
-            <option value="regular">Produk biasa</option>
-            <option value="denomination">Produk denominasi</option>
+            <option value="regular">
+              Produk biasa
+            </option>
+
+            <option value="denomination">
+              Produk denominasi
+            </option>
           </select>
-          <small className="muted" style={helperStyle}>
-            Produk biasa memiliki satu harga. Produk denominasi
-            memiliki beberapa pilihan nominal dengan harga berbeda.
+
+          <small
+            className="muted"
+            style={helperStyle}
+          >
+            Produk biasa memiliki satu harga. Produk denominasi memiliki beberapa pilihan nominal dengan harga berbeda.
           </small>
         </div>
 
         <div className="grid-auto">
           <div className="field">
-            <label style={labelStyle}>Nama produk *</label>
+            <label style={labelStyle}>
+              Nama produk *
+            </label>
+
             <input
               style={inputStyle}
               name="name"
@@ -233,7 +290,10 @@ export default function ProductForm({
 
           {productType === 'regular' ? (
             <div className="field">
-              <label style={labelStyle}>Harga (Rupiah) *</label>
+              <label style={labelStyle}>
+                Harga (Rupiah) *
+              </label>
+
               <input
                 style={inputStyle}
                 name="price"
@@ -241,14 +301,19 @@ export default function ProductForm({
                 min="0"
                 step="1"
                 value={price}
-                onChange={(event) => setPrice(event.target.value)}
+                onChange={(event) =>
+                  setPrice(event.target.value)
+                }
                 required
                 placeholder="22000"
               />
             </div>
           ) : (
             <div className="field">
-              <label style={labelStyle}>Harga terendah</label>
+              <label style={labelStyle}>
+                Harga terendah
+              </label>
+
               <input
                 style={inputStyle}
                 value={
@@ -259,14 +324,21 @@ export default function ProductForm({
                 readOnly
                 placeholder="Otomatis dari nominal"
               />
-              <small className="muted" style={helperStyle}>
+
+              <small
+                className="muted"
+                style={helperStyle}
+              >
                 Mengikuti harga nominal termurah.
               </small>
             </div>
           )}
 
           <div className="field">
-            <label style={labelStyle}>Urutan tampil</label>
+            <label style={labelStyle}>
+              Urutan tampil
+            </label>
+
             <input
               style={inputStyle}
               name="sort_order"
@@ -277,29 +349,69 @@ export default function ProductForm({
           </div>
         </div>
 
-        {isGamingStore && (
-          <div className="field">
-            <label style={labelStyle}>Kategori produk</label>
-            <select
-              style={inputStyle}
-              name="category_id"
-              defaultValue={product?.category_id || ''}
+        {/* KATEGORI UNIVERSAL */}
+        <div className="field">
+          <label
+            htmlFor={`product-category-${product?.id || 'new'}`}
+            style={labelStyle}
+          >
+            Kategori produk
+          </label>
+
+          <select
+            id={`product-category-${product?.id || 'new'}`}
+            style={inputStyle}
+            name="category_id"
+            defaultValue={product?.category_id || ''}
+          >
+            <option value="">
+              Tanpa kategori
+            </option>
+
+            {categories.map((category) => (
+              <option
+                key={category.id}
+                value={category.id}
+              >
+                {category.name}
+                {!category.is_active
+                  ? ' (Nonaktif)'
+                  : ''}
+              </option>
+            ))}
+          </select>
+
+          <small
+            className="muted"
+            style={helperStyle}
+          >
+            Kategori digunakan untuk mengelompokkan produk dan menampilkan filter kategori pada website. Pengaturan ini berlaku untuk semua jenis usaha.
+          </small>
+
+          {categories.length === 0 && (
+            <small
+              style={{
+                ...helperStyle,
+                display: 'block',
+                color: '#b7791f',
+              }}
             >
-              <option value="">Tanpa kategori</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                  {!category.is_active ? ' (Nonaktif)' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+              Belum ada kategori. Tambahkan kategori terlebih dahulu pada bagian Kategori Produk.
+            </small>
+          )}
+        </div>
 
         <div className="field">
-          <label style={labelStyle}>Deskripsi</label>
+          <label style={labelStyle}>
+            Deskripsi
+          </label>
+
           <textarea
-            style={{ ...inputStyle, minHeight: 78, resize: 'vertical' }}
+            style={{
+              ...inputStyle,
+              minHeight: 78,
+              resize: 'vertical',
+            }}
             name="description"
             defaultValue={product?.description || ''}
             maxLength={5000}
@@ -308,14 +420,24 @@ export default function ProductForm({
         </div>
 
         <div className="field">
-          <label style={labelStyle}>Foto produk</label>
+          <label style={labelStyle}>
+            Foto produk
+          </label>
+
           <input
-            style={{ ...inputStyle, padding: '7px 9px' }}
+            style={{
+              ...inputStyle,
+              padding: '7px 9px',
+            }}
             name="image"
             type="file"
             accept="image/jpeg,image/png,image/webp"
           />
-          <small className="muted" style={helperStyle}>
+
+          <small
+            className="muted"
+            style={helperStyle}
+          >
             JPG, PNG atau WebP. Maksimal 5 MB.
             {product?.image_path
               ? ' Foto lama tetap digunakan jika tidak memilih foto baru.'
@@ -324,7 +446,10 @@ export default function ProductForm({
         </div>
       </div>
 
-      {/* PILIHAN NOMINAL */}
+      {/* =====================================
+          PILIHAN NOMINAL
+      ===================================== */}
+
       {productType === 'denomination' && (
         <section style={sectionStyle}>
           <div
@@ -337,21 +462,37 @@ export default function ProductForm({
             }}
           >
             <div>
-              <strong style={{ fontSize: 13 }}>Pilihan nominal</strong>
-              <p className="muted" style={{ ...helperStyle, marginBottom: 0 }}>
+              <strong style={{ fontSize: 13 }}>
+                Pilihan nominal
+              </strong>
+
+              <p
+                className="muted"
+                style={{
+                  ...helperStyle,
+                  marginBottom: 0,
+                }}
+              >
                 Pelanggan hanya dapat memilih satu nominal per pesanan.
               </p>
             </div>
+
             <span
               className="notice success"
-              style={{ fontSize: 11, padding: '4px 8px' }}
+              style={{
+                fontSize: 11,
+                padding: '4px 8px',
+              }}
             >
               {denominations.length} nominal
             </span>
           </div>
 
           {denominations.map((item, index) => (
-            <div key={index} style={itemStyle}>
+            <div
+              key={index}
+              style={itemStyle}
+            >
               <div
                 style={{
                   display: 'flex',
@@ -360,13 +501,21 @@ export default function ProductForm({
                   gap: 10,
                 }}
               >
-                <strong style={{ fontSize: 12 }}>Nominal {index + 1}</strong>
+                <strong style={{ fontSize: 12 }}>
+                  Nominal {index + 1}
+                </strong>
+
                 {denominations.length > 1 && (
                   <button
                     type="button"
                     className="btn outline"
-                    style={{ ...compactButtonStyle, color: '#a5322b' }}
-                    onClick={() => removeDenomination(index)}
+                    style={{
+                      ...compactButtonStyle,
+                      color: '#a5322b',
+                    }}
+                    onClick={() =>
+                      removeDenomination(index)
+                    }
                   >
                     Hapus
                   </button>
@@ -375,20 +524,31 @@ export default function ProductForm({
 
               <div className="grid-auto">
                 <div className="field">
-                  <label style={labelStyle}>Nama nominal *</label>
+                  <label style={labelStyle}>
+                    Nama nominal *
+                  </label>
+
                   <input
                     style={inputStyle}
                     value={item.name}
                     onChange={(event) =>
-                      updateDenomination(index, 'name', event.target.value)
+                      updateDenomination(
+                        index,
+                        'name',
+                        event.target.value
+                      )
                     }
                     maxLength={120}
                     placeholder="Contoh: 86 Diamonds"
                     required
                   />
                 </div>
+
                 <div className="field">
-                  <label style={labelStyle}>Harga (Rupiah) *</label>
+                  <label style={labelStyle}>
+                    Harga (Rupiah) *
+                  </label>
+
                   <input
                     style={inputStyle}
                     type="number"
@@ -396,7 +556,11 @@ export default function ProductForm({
                     step="1"
                     value={item.price}
                     onChange={(event) =>
-                      updateDenomination(index, 'price', event.target.value)
+                      updateDenomination(
+                        index,
+                        'price',
+                        event.target.value
+                      )
                     }
                     placeholder="20000"
                     required
@@ -412,22 +576,43 @@ export default function ProductForm({
                   fontSize: 12,
                 }}
               >
-                <label style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 5,
+                  }}
+                >
                   <input
                     type="checkbox"
                     checked={item.is_active}
                     onChange={(event) =>
-                      updateDenomination(index, 'is_active', event.target.checked)
+                      updateDenomination(
+                        index,
+                        'is_active',
+                        event.target.checked
+                      )
                     }
                   />
                   Aktif
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 5,
+                  }}
+                >
                   <input
                     type="checkbox"
                     checked={item.is_available}
                     onChange={(event) =>
-                      updateDenomination(index, 'is_available', event.target.checked)
+                      updateDenomination(
+                        index,
+                        'is_available',
+                        event.target.checked
+                      )
                     }
                   />
                   Tersedia
@@ -440,32 +625,55 @@ export default function ProductForm({
             type="button"
             className="btn outline"
             onClick={addDenomination}
-            style={{ ...compactButtonStyle, justifySelf: 'start' }}
+            style={{
+              ...compactButtonStyle,
+              justifySelf: 'start',
+            }}
           >
             + Tambah nominal
           </button>
         </section>
       )}
 
-      {/* INPUT PELANGGAN */}
+      {/* =====================================
+          INPUT PELANGGAN
+      ===================================== */}
+
       {productType === 'denomination' && (
         <section style={sectionStyle}>
           <div>
-            <strong style={{ fontSize: 13 }}>Input data pelanggan</strong>
-            <p className="muted" style={{ ...helperStyle, marginBottom: 0 }}>
+            <strong style={{ fontSize: 13 }}>
+              Input data pelanggan
+            </strong>
+
+            <p
+              className="muted"
+              style={{
+                ...helperStyle,
+                marginBottom: 0,
+              }}
+            >
               Tentukan informasi yang harus diisi pelanggan saat memesan.
             </p>
           </div>
 
           {!formFields.length && (
-            <div className="empty" style={{ padding: 14, fontSize: 12 }}>
-              Belum ada input pelanggan. Tambahkan field jika produk
-              membutuhkan data akun pelanggan.
+            <div
+              className="empty"
+              style={{
+                padding: 14,
+                fontSize: 12,
+              }}
+            >
+              Belum ada input pelanggan. Tambahkan field jika produk membutuhkan data akun pelanggan.
             </div>
           )}
 
           {formFields.map((item, index) => (
-            <div key={index} style={itemStyle}>
+            <div
+              key={index}
+              style={itemStyle}
+            >
               <div
                 style={{
                   display: 'flex',
@@ -474,12 +682,20 @@ export default function ProductForm({
                   gap: 10,
                 }}
               >
-                <strong style={{ fontSize: 12 }}>Input {index + 1}</strong>
+                <strong style={{ fontSize: 12 }}>
+                  Input {index + 1}
+                </strong>
+
                 <button
                   type="button"
                   className="btn outline"
-                  style={{ ...compactButtonStyle, color: '#a5322b' }}
-                  onClick={() => removeFormField(index)}
+                  style={{
+                    ...compactButtonStyle,
+                    color: '#a5322b',
+                  }}
+                  onClick={() =>
+                    removeFormField(index)
+                  }
                 >
                   Hapus
                 </button>
@@ -487,25 +703,40 @@ export default function ProductForm({
 
               <div className="grid-auto">
                 <div className="field">
-                  <label style={labelStyle}>Label input *</label>
+                  <label style={labelStyle}>
+                    Label input *
+                  </label>
+
                   <input
                     style={inputStyle}
                     value={item.label}
                     onChange={(event) =>
-                      updateFormField(index, 'label', event.target.value)
+                      updateFormField(
+                        index,
+                        'label',
+                        event.target.value
+                      )
                     }
                     maxLength={100}
                     placeholder="Contoh: User ID"
                     required
                   />
                 </div>
+
                 <div className="field">
-                  <label style={labelStyle}>Nama field *</label>
+                  <label style={labelStyle}>
+                    Nama field *
+                  </label>
+
                   <input
                     style={inputStyle}
                     value={item.field_name}
                     onChange={(event) =>
-                      updateFormField(index, 'field_name', event.target.value)
+                      updateFormField(
+                        index,
+                        'field_name',
+                        event.target.value
+                      )
                     }
                     maxLength={60}
                     placeholder="user_id"
@@ -515,12 +746,19 @@ export default function ProductForm({
               </div>
 
               <div className="field">
-                <label style={labelStyle}>Placeholder</label>
+                <label style={labelStyle}>
+                  Placeholder
+                </label>
+
                 <input
                   style={inputStyle}
                   value={item.placeholder}
                   onChange={(event) =>
-                    updateFormField(index, 'placeholder', event.target.value)
+                    updateFormField(
+                      index,
+                      'placeholder',
+                      event.target.value
+                    )
                   }
                   maxLength={150}
                   placeholder="Masukkan User ID kamu"
@@ -539,7 +777,11 @@ export default function ProductForm({
                   type="checkbox"
                   checked={item.is_required}
                   onChange={(event) =>
-                    updateFormField(index, 'is_required', event.target.checked)
+                    updateFormField(
+                      index,
+                      'is_required',
+                      event.target.checked
+                    )
                   }
                 />
                 Wajib diisi pelanggan
@@ -551,14 +793,20 @@ export default function ProductForm({
             type="button"
             className="btn outline"
             onClick={addFormField}
-            style={{ ...compactButtonStyle, justifySelf: 'start' }}
+            style={{
+              ...compactButtonStyle,
+              justifySelf: 'start',
+            }}
           >
             + Tambah input pelanggan
           </button>
         </section>
       )}
 
-      {/* STATUS PRODUK */}
+      {/* =====================================
+          STATUS PRODUK
+      ===================================== */}
+
       <div
         style={{
           border: '1px solid var(--line)',
@@ -569,20 +817,36 @@ export default function ProductForm({
           fontSize: 12,
         }}
       >
-        <label style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+        <label
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 7,
+          }}
+        >
           <input
             type="checkbox"
             name="is_active"
-            defaultChecked={product?.is_active ?? true}
+            defaultChecked={
+              product?.is_active ?? true
+            }
           />
           Tampilkan produk
         </label>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+        <label
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 7,
+          }}
+        >
           <input
             type="checkbox"
             name="is_available"
-            defaultChecked={product?.is_available ?? true}
+            defaultChecked={
+              product?.is_available ?? true
+            }
           />
           Tersedia
         </label>
@@ -605,14 +869,22 @@ export default function ProductForm({
             <input
               type="checkbox"
               name="is_featured"
-              defaultChecked={product?.is_featured ?? false}
+              defaultChecked={
+                product?.is_featured ?? false
+              }
             />
+
             <span>Jadikan produk unggulan</span>
           </label>
 
-          <small className="muted" style={{ ...helperStyle, display: 'block' }}>
-            Produk akan diberi ikon api dan pita HOT PRODUCT pada gambar
-            di website usaha.
+          <small
+            className="muted"
+            style={{
+              ...helperStyle,
+              display: 'block',
+            }}
+          >
+            Produk akan diberi ikon api dan pita HOT PRODUCT pada gambar di website usaha.
           </small>
         </div>
       </div>
@@ -627,7 +899,12 @@ export default function ProductForm({
           fontSize: 12,
         }}
       >
-        {submitLabel || (product ? 'Simpan perubahan' : 'Tambah produk')}
+        {submitLabel ||
+          (
+            product
+              ? 'Simpan perubahan'
+              : 'Tambah produk'
+          )}
       </button>
     </form>
   );

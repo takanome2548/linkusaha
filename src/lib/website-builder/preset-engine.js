@@ -1,430 +1,1037 @@
 
-import { getTemplate } from './template-catalog';
-import { getTheme } from './themes';
-import { getSection } from './section-catalog';
+import {
+  getSection,
+  getDefaultSections,
+  validateSectionPreset,
+} from './section-catalog';
 
-const SECTION_IDS = [
-  'header',
-  'hero',
-  'about',
-  'products',
-  'categories',
-  'gallery',
-  'testimonials',
-  'location',
-  'contact',
-  'footer',
-];
+export const DESIGN_CONFIG_VERSION = 2;
+export const DEFAULT_TEMPLATE_ID = 'modern-01';
+export const DEFAULT_THEME_ID = 'fresh-green';
 
-const DEFAULT_TEMPLATE_ID = 'modern-01';
-const DEFAULT_THEME_ID = 'fresh-green';
+/**
+ * Membuat ID unik untuk setiap instance section.
+ *
+ * Format:
+ * type-timestamp-random
+ */
+const createInstanceId = (type = 'section') => {
+  const safeType = String(type)
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, '') || 'section';
 
-const GAMING_TEMPLATE_ID = 'gaming-01';
+  const random = Math.random().toString(36).slice(2, 9);
+  const timestamp = Date.now().toString(36);
 
-const GAMING_SECTION_PRESETS = {
-  header: 'gaming-dark',
-  hero: 'gaming-banner',
-  products: 'game-cards',
+  return `${safeType}-${timestamp}-${random}`;
 };
 
-function getPresetId(preset) {
-  if (typeof preset === 'string') return preset;
+/**
+ * Membuat ID instance yang belum digunakan.
+ *
+ * preferredId digunakan ketika halaman editor sudah membuat
+ * ID terlebih dahulu untuk menyinkronkan duplikasi konten.
+ */
+const createUniqueInstanceId = (
+  type = 'section',
+  sections = [],
+  preferredId = null
+) => {
+  const existingIds = new Set(
+    sections
+      .map((section) => section?.instanceId)
+      .filter(Boolean)
+      .map(String)
+  );
 
+  if (preferredId !== null && preferredId !== undefined) {
+    const requestedId = String(preferredId).trim();
+
+    if (requestedId && !existingIds.has(requestedId)) {
+      return requestedId;
+    }
+
+    // ID yang sudah dipakai tidak boleh digunakan kembali.
+    return null;
+  }
+
+  let instanceId;
+
+  do {
+    instanceId = createInstanceId(type);
+  } while (existingIds.has(instanceId));
+
+  return instanceId;
+};
+
+/**
+ * Menyalin data tanpa mempertahankan referensi objek asli.
+ */
+const clone = (value) => {
+  if (value === undefined) return undefined;
+
+  if (typeof structuredClone === 'function') {
+    try {
+      return structuredClone(value);
+    } catch {
+      // Lanjut ke fallback JSON.
+    }
+  }
+
+  return JSON.parse(JSON.stringify(value));
+};
+
+/**
+ * Memastikan nilai merupakan plain object sederhana.
+ */
+const isPlainObject = (value) => {
   return (
-    preset?.id ||
-    preset?.value ||
-    preset?.key ||
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value)
+  );
+};
+
+/**
+ * Mengambil variant default dari definisi section.
+ */
+const getDefaultVariant = (sectionDefinition) => {
+  return (
+    sectionDefinition?.presets?.[0]?.id ||
+    sectionDefinition?.presets?.[0]?.variantId ||
     null
   );
-}
+};
 
-function getFirstPresetId(section) {
-  const presets = Array.isArray(section?.presets)
-    ? section.presets
+/**
+ * Membaca ID variasi dari berbagai struktur konfigurasi lama.
+ *
+ * Mendukung:
+ * - variantId
+ * - presetId
+ * - preset_id
+ * - preset
+ * - settings.variantId
+ * - settings.presetId
+ * - settings.preset
+ */
+const normalizeVariantId = (section) => {
+  return (
+    section?.variantId ||
+    section?.presetId ||
+    section?.preset_id ||
+    section?.preset ||
+    section?.settings?.variantId ||
+    section?.settings?.presetId ||
+    section?.settings?.preset ||
+    null
+  );
+};
+
+/**
+ * Membaca jenis section dari struktur lama maupun baru.
+ */
+const normalizeSectionType = (section) => {
+  return (
+    section?.type ||
+    section?.sectionType ||
+    section?.id ||
+    null
+  );
+};
+
+/**
+ * Mengubah section menjadi struktur instance V2.
+ */
+const normalizeInstance = (section, index = 0) => {
+  if (!isPlainObject(section)) return null;
+
+  const type = normalizeSectionType(section);
+  const definition = getSection(type);
+
+  if (!definition) return null;
+
+  const variantId =
+    normalizeVariantId(section) ||
+    getDefaultVariant(definition);
+
+  if (!variantId) return null;
+
+  const rawOrder =
+    section.order !== undefined
+      ? Number(section.order)
+      : Number(section.sortOrder);
+
+  const settings = isPlainObject(section.settings)
+    ? clone(section.settings)
+    : {};
+
+  return {
+    instanceId:
+      section.instanceId ||
+      section.instance_id ||
+      createInstanceId(type),
+
+    type,
+    variantId,
+
+    // Alias kompatibilitas dengan struktur kode lama.
+    presetId: variantId,
+
+    visible:
+      typeof section.visible === 'boolean'
+        ? section.visible
+        : definition.defaultVisible !== false,
+
+    // required tetap disimpan sebagai metadata katalog.
+    // Nilai ini tidak membatasi visibilitas atau penghapusan.
+    required:
+      typeof section.required === 'boolean'
+        ? section.required
+        : Boolean(definition.required),
+
+    order: Number.isFinite(rawOrder)
+      ? rawOrder
+      : index,
+
+    settings,
+  };
+};
+
+/**
+ * Membuat struktur section default.
+ *
+ * Setiap section mempunyai instanceId sendiri.
+ * Beberapa section dengan type yang sama tetap diperbolehkan.
+ */
+export const createDefaultSections = () => {
+  const legacyDefaults = getDefaultSections();
+
+  if (!Array.isArray(legacyDefaults)) {
+    return [];
+  }
+
+  return legacyDefaults
+    .map((section, index) => {
+      if (!isPlainObject(section)) return null;
+
+      const type = normalizeSectionType(section);
+      const definition = getSection(type);
+
+      if (!definition) return null;
+
+      return normalizeInstance(
+        {
+          ...section,
+          type,
+          variantId: normalizeVariantId(section),
+          order: index,
+        },
+        index
+      );
+    })
+    .filter(Boolean);
+};
+
+/**
+ * Membuat konfigurasi website baru.
+ */
+export const createDefaultDesignConfig = () => ({
+  version: DESIGN_CONFIG_VERSION,
+
+  // Dipertahankan untuk kompatibilitas template lama.
+  templateId: DEFAULT_TEMPLATE_ID,
+
+  themeId: DEFAULT_THEME_ID,
+
+  theme: {
+    presetId: DEFAULT_THEME_ID,
+    colors: {},
+  },
+
+  sections: createDefaultSections(),
+});
+
+/**
+ * Mengurutkan section berdasarkan order.
+ *
+ * includeHidden = true:
+ * Section yang disembunyikan tetap dikembalikan.
+ *
+ * includeHidden = false:
+ * Hanya section yang visible yang dikembalikan.
+ */
+export const getOrderedSections = (config, options = {}) => {
+  const { includeHidden = true } = options;
+
+  if (!Array.isArray(config?.sections)) {
+    return [];
+  }
+
+  return config.sections
+    .filter((section) => {
+      return includeHidden || section.visible !== false;
+    })
+    .slice()
+    .sort((a, b) => {
+      const orderA = Number(a?.order) || 0;
+      const orderB = Number(b?.order) || 0;
+
+      const orderDifference = orderA - orderB;
+
+      if (orderDifference !== 0) {
+        return orderDifference;
+      }
+
+      return String(a?.instanceId || '').localeCompare(
+        String(b?.instanceId || '')
+      );
+    });
+};
+
+/**
+ * Mencari section berdasarkan instanceId.
+ */
+export const getSectionInstance = (config, instanceId) => {
+  if (!instanceId || !Array.isArray(config?.sections)) {
+    return null;
+  }
+
+  return (
+    config.sections.find(
+      (section) => section?.instanceId === instanceId
+    ) || null
+  );
+};
+
+/**
+ * Menghitung posisi section baru.
+ */
+const getNextOrder = (sections = []) => {
+  if (!sections.length) return 0;
+
+  const orders = sections.map((section) => {
+    const order = Number(section?.order);
+
+    return Number.isFinite(order) ? order : -1;
+  });
+
+  return Math.max(...orders) + 1;
+};
+
+/**
+ * Menambahkan section baru.
+ *
+ * Contoh:
+ * addSection(config, 'hero')
+ * addSection(config, 'gallery', 'gallery-grid')
+ */
+export const addSection = (
+  config,
+  type,
+  variantId = null,
+  options = {}
+) => {
+  const definition = getSection(type);
+
+  if (!definition) {
+    return config;
+  }
+
+  const selectedVariant =
+    variantId || getDefaultVariant(definition);
+
+  if (
+    !selectedVariant ||
+    !validateSectionPreset(type, selectedVariant)
+  ) {
+    return config;
+  }
+
+  const sections = Array.isArray(config?.sections)
+    ? config.sections
     : [];
 
-  return getPresetId(presets[0]);
-}
-
-function ensureTemplate(templateId) {
-  const template = getTemplate(templateId);
-
-  if (!template || template.id !== templateId) {
-    throw new Error(`Template "${templateId}" tidak ditemukan.`);
-  }
-
-  return template;
-}
-
-function ensureTheme(themeId) {
-  const theme = getTheme(themeId);
-
-  if (!theme) {
-    throw new Error(`Theme "${themeId}" tidak ditemukan.`);
-  }
-
-  return theme;
-}
-
-function ensureSection(sectionId) {
-  const section = getSection(sectionId);
-
-  if (!section) {
-    throw new Error(`Section "${sectionId}" tidak ditemukan.`);
-  }
-
-  return section;
-}
-
-function ensureConfig(config) {
-  if (!config || typeof config !== 'object') {
-    throw new Error('Konfigurasi desain tidak valid.');
-  }
-
-  if (!Array.isArray(config.sections)) {
-    throw new Error('Daftar section tidak valid.');
-  }
-
-  return config;
-}
-
-/**
- * Mengambil preset default semua section.
- */
-function createDefaultSections() {
-  return SECTION_IDS.map((sectionId, index) => {
-    const definition = ensureSection(sectionId);
-    const presetId = getFirstPresetId(definition);
-
-    if (!presetId) {
-      throw new Error(
-        `Section "${sectionId}" belum memiliki preset default.`
-      );
-    }
-
-    return {
-      id: sectionId,
-      presetId,
-      visible: Boolean(definition.defaultVisible),
-      required: Boolean(definition.required),
-      order: index,
-      settings: {},
-    };
-  });
-}
-
-/**
- * Menerapkan preset khusus Gaming Store.
- */
-function applyGamingPresets(sections) {
-  return sections.map((section) => {
-    const gamingPreset = GAMING_SECTION_PRESETS[section.id];
-
-    if (!gamingPreset) return section;
-
-    const definition = ensureSection(section.id);
-
-    const presetExists = definition.presets.some(
-      (preset) => getPresetId(preset) === gamingPreset
-    );
-
-    if (!presetExists) {
-      throw new Error(
-        `Preset gaming "${gamingPreset}" tidak tersedia untuk section "${section.id}".`
-      );
-    }
-
-    return {
-      ...section,
-      presetId: gamingPreset,
-    };
-  });
-}
-
-/**
- * Mengembalikan preset section gaming ke preset default.
- */
-function resetGamingPresets(sections) {
-  return sections.map((section) => {
-    const gamingPreset = GAMING_SECTION_PRESETS[section.id];
-
-    if (!gamingPreset || section.presetId !== gamingPreset) {
-      return section;
-    }
-
-    const definition = ensureSection(section.id);
-    const defaultPreset = getFirstPresetId(definition);
-
-    return {
-      ...section,
-      presetId: defaultPreset,
-    };
-  });
-}
-
-/**
- * Membuat konfigurasi desain awal.
- */
-export function createDefaultDesignConfig(options = {}) {
-  const templateId = options.templateId || DEFAULT_TEMPLATE_ID;
-  const themeId = options.themeId || DEFAULT_THEME_ID;
-
-  ensureTemplate(templateId);
-  ensureTheme(themeId);
-
-  let sections = createDefaultSections();
-
-  if (templateId === GAMING_TEMPLATE_ID) {
-    sections = applyGamingPresets(sections);
-  }
-
-  return {
-    version: 1,
-    templateId,
-    themeId,
-    sections,
-  };
-}
-
-/**
- * Mengganti template.
- * Preset khusus Gaming Store diterapkan otomatis.
- */
-export function changeTemplate(config, templateId) {
-  ensureConfig(config);
-  ensureTemplate(templateId);
-
-  let sections = config.sections;
-
-  if (templateId === GAMING_TEMPLATE_ID) {
-    sections = applyGamingPresets(sections);
-  } else if (config.templateId === GAMING_TEMPLATE_ID) {
-    sections = resetGamingPresets(sections);
-  }
-
-  return {
-    ...config,
-    templateId,
-    sections,
-  };
-}
-
-/**
- * Mengganti tema tanpa mengubah template dan section.
- */
-export function changeTheme(config, themeId) {
-  ensureConfig(config);
-  ensureTheme(themeId);
-
-  return {
-    ...config,
-    themeId,
-  };
-}
-
-/**
- * Mengubah preset pada section tertentu.
- */
-export function changeSectionPreset(config, sectionId, presetId) {
-  ensureConfig(config);
-
-  const definition = ensureSection(sectionId);
-
-  const presets = Array.isArray(definition.presets)
-    ? definition.presets
-    : [];
-
-  const presetExists = presets.some(
-    (preset) => getPresetId(preset) === presetId
+  const instanceId = createUniqueInstanceId(
+    type,
+    sections
   );
 
-  if (!presetExists) {
-    throw new Error(
-      `Preset "${presetId}" tidak tersedia untuk section "${sectionId}".`
-    );
-  }
+  const normalizedOptions = isPlainObject(options)
+    ? options
+    : {};
+
+  const newSection = {
+    instanceId,
+    type,
+    variantId: selectedVariant,
+    presetId: selectedVariant,
+
+    visible: normalizedOptions.visible !== false,
+
+    required: Boolean(definition.required),
+
+    order: getNextOrder(sections),
+
+    settings: isPlainObject(normalizedOptions.settings)
+      ? clone(normalizedOptions.settings)
+      : {},
+  };
 
   return {
     ...config,
-    sections: config.sections.map((section) =>
-      section.id === sectionId
-        ? { ...section, presetId }
-        : section
-    ),
+    version: DESIGN_CONFIG_VERSION,
+    sections: [...sections, newSection],
   };
-}
+};
 
 /**
- * Mengatur visibilitas section.
- * Section wajib tidak dapat disembunyikan.
+ * Duplikasi section.
+ *
+ * Instance baru mendapatkan ID berbeda.
+ * Variant, visibilitas, metadata, dan pengaturan desain disalin.
+ *
+ * newInstanceId bersifat opsional.
+ *
+ * Parameter ketiga mendukung halaman editor yang sudah
+ * membuat ID untuk menduplikasi konten section.
+ *
+ * Contoh:
+ * duplicateSection(config, instanceId)
+ * duplicateSection(config, instanceId, newInstanceId)
+ *
+ * Konten per instance tetap diduplikasi oleh content-config.js.
  */
-export function setSectionVisibility(config, sectionId, visible) {
-  ensureConfig(config);
+export const duplicateSection = (
+  config,
+  instanceId,
+  newInstanceId = null
+) => {
+  const source = getSectionInstance(config, instanceId);
 
-  const definition = ensureSection(sectionId);
+  if (!source) {
+    return config;
+  }
 
-  if (definition.required && !visible) {
+  const sections = Array.isArray(config?.sections)
+    ? config.sections
+    : [];
+
+  const duplicateInstanceId = createUniqueInstanceId(
+    source.type,
+    sections,
+    newInstanceId
+  );
+
+  // Jika ID yang diminta sudah digunakan, batalkan duplikasi
+  // agar ID desain dan ID konten tidak menjadi tidak sinkron.
+  if (!duplicateInstanceId) {
+    return config;
+  }
+
+  const duplicate = {
+    ...clone(source),
+
+    instanceId: duplicateInstanceId,
+
+    order: getNextOrder(sections),
+
+    settings: isPlainObject(source.settings)
+      ? clone(source.settings)
+      : {},
+  };
+
+  return {
+    ...config,
+    version: DESIGN_CONFIG_VERSION,
+    sections: [...sections, duplicate],
+  };
+};
+
+/**
+ * Menghapus section berdasarkan instanceId.
+ *
+ * Semua section dapat dihapus, termasuk section yang
+ * memiliki metadata required = true.
+ *
+ * Status required hanya menjadi metadata katalog,
+ * bukan pengunci tindakan pengguna.
+ */
+export const removeSection = (config, instanceId) => {
+  if (!instanceId || !Array.isArray(config?.sections)) {
+    return config;
+  }
+
+  const exists = config.sections.some(
+    (section) => section?.instanceId === instanceId
+  );
+
+  if (!exists) {
+    return config;
+  }
+
+  const sections = config.sections
+    .filter((section) => section?.instanceId !== instanceId)
+    .map((section, index) => ({
+      ...section,
+      order: index,
+    }));
+
+  return {
+    ...config,
+    version: DESIGN_CONFIG_VERSION,
+    sections,
+  };
+};
+
+/**
+ * Mengganti variasi desain section.
+ *
+ * Konten tidak disentuh.
+ */
+export const changeSectionVariant = (
+  config,
+  instanceId,
+  variantId
+) => {
+  const sections = Array.isArray(config?.sections)
+    ? config.sections
+    : [];
+
+  const target = sections.find(
+    (section) => section?.instanceId === instanceId
+  );
+
+  if (!target || !variantId) {
+    return config;
+  }
+
+  if (!validateSectionPreset(target.type, variantId)) {
     return config;
   }
 
   return {
     ...config,
-    sections: config.sections.map((section) =>
-      section.id === sectionId
-        ? { ...section, visible: Boolean(visible) }
-        : section
-    ),
+    version: DESIGN_CONFIG_VERSION,
+
+    sections: sections.map((section) => {
+      if (section?.instanceId !== instanceId) {
+        return section;
+      }
+
+      return {
+        ...section,
+        variantId,
+        presetId: variantId,
+      };
+    }),
   };
-}
+};
 
 /**
- * Mengubah urutan section.
+ * Alias kompatibilitas dengan API lama.
  */
-export function reorderSections(config, orderedIds) {
-  ensureConfig(config);
-
-  if (!Array.isArray(orderedIds)) {
-    throw new Error('Urutan section harus berupa array.');
-  }
-
-  const currentIds = config.sections.map((section) => section.id);
-
-  const isValid =
-    orderedIds.length === currentIds.length &&
-    new Set(orderedIds).size === currentIds.length &&
-    currentIds.every((id) => orderedIds.includes(id));
-
-  if (!isValid) {
-    throw new Error('Daftar urutan section tidak valid.');
-  }
-
-  const sectionMap = new Map(
-    config.sections.map((section) => [section.id, section])
-  );
-
-  return {
-    ...config,
-    sections: orderedIds.map((id, index) => ({
-      ...sectionMap.get(id),
-      order: index,
-    })),
-  };
-}
+export const changeSectionPreset = changeSectionVariant;
 
 /**
- * Memperbarui pengaturan khusus sebuah section.
+ * Mengubah visibilitas section.
+ *
+ * Semua section dapat disembunyikan, termasuk required.
+ * Pengubahan visibilitas tidak menghapus konfigurasi section.
  */
-export function updateSectionSettings(config, sectionId, settings) {
-  ensureConfig(config);
-  ensureSection(sectionId);
+export const setSectionVisibility = (
+  config,
+  instanceId,
+  visible
+) => {
+  const sections = Array.isArray(config?.sections)
+    ? config.sections
+    : [];
 
-  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
-    throw new Error('Pengaturan section harus berupa object.');
+  if (
+    !sections.some(
+      (section) => section?.instanceId === instanceId
+    )
+  ) {
+    return config;
   }
 
   return {
     ...config,
-    sections: config.sections.map((section) =>
-      section.id === sectionId
+    version: DESIGN_CONFIG_VERSION,
+
+    sections: sections.map((section) =>
+      section?.instanceId === instanceId
         ? {
             ...section,
-            settings: {
-              ...section.settings,
-              ...settings,
-            },
+            visible: Boolean(visible),
           }
         : section
     ),
   };
-}
+};
 
 /**
- * Mengambil konfigurasi section berdasarkan urutan.
+ * Memindahkan dan mengurutkan section.
+ *
+ * orderedInstanceIds harus berisi instanceId,
+ * bukan type section.
+ *
+ * Section yang tidak dikirim dalam array tetap dipertahankan
+ * di bagian akhir dengan urutan baru.
  */
-export function getOrderedSections(config) {
-  ensureConfig(config);
-
-  return [...config.sections].sort(
-    (a, b) => a.order - b.order
-  );
-}
-
-/**
- * Memeriksa struktur konfigurasi desain.
- */
-export function validateDesignConfig(config) {
-  try {
-    if (!config || typeof config !== 'object') return false;
-    if (config.version !== 1) return false;
-
-    ensureTemplate(config.templateId);
-    ensureTheme(config.themeId);
-
-    if (!Array.isArray(config.sections)) return false;
-
-    const ids = config.sections.map((section) => section?.id);
-
-    if (
-      ids.length !== SECTION_IDS.length ||
-      new Set(ids).size !== SECTION_IDS.length ||
-      !SECTION_IDS.every((id) => ids.includes(id))
-    ) {
-      return false;
-    }
-
-    const orders = [];
-
-    for (const section of config.sections) {
-      const definition = ensureSection(section.id);
-
-      if (typeof section.visible !== 'boolean') {
-        return false;
-      }
-
-      if (typeof section.required !== 'boolean') {
-        return false;
-      }
-
-      if (section.required !== Boolean(definition.required)) {
-        return false;
-      }
-
-      if (!Number.isInteger(section.order) || section.order < 0) {
-        return false;
-      }
-
-      orders.push(section.order);
-
-      if (
-        !definition.presets.some(
-          (preset) => getPresetId(preset) === section.presetId
-        )
-      ) {
-        return false;
-      }
-
-      if (definition.required && !section.visible) {
-        return false;
-      }
-
-      if (
-        !section.settings ||
-        typeof section.settings !== 'object' ||
-        Array.isArray(section.settings)
-      ) {
-        return false;
-      }
-    }
-
-    if (
-      new Set(orders).size !== SECTION_IDS.length ||
-      !orders.every((order) => order < SECTION_IDS.length)
-    ) {
-      return false;
-    }
-
-    return true;
-  } catch {
-    return false;
+export const reorderSections = (
+  config,
+  orderedInstanceIds
+) => {
+  if (!Array.isArray(orderedInstanceIds)) {
+    return config;
   }
-}
+
+  const sections = Array.isArray(config?.sections)
+    ? config.sections
+    : [];
+
+  const sectionMap = new Map(
+    sections.map((section) => [
+      section?.instanceId,
+      section,
+    ])
+  );
+
+  const reordered = [];
+  const used = new Set();
+
+  orderedInstanceIds.forEach((instanceId) => {
+    const section = sectionMap.get(instanceId);
+
+    if (!section || used.has(instanceId)) {
+      return;
+    }
+
+    reordered.push({
+      ...section,
+      order: reordered.length,
+    });
+
+    used.add(instanceId);
+  });
+
+  // Pertahankan section yang tidak dikirim.
+  sections.forEach((section) => {
+    if (used.has(section?.instanceId)) {
+      return;
+    }
+
+    reordered.push({
+      ...section,
+      order: reordered.length,
+    });
+  });
+
+  return {
+    ...config,
+    version: DESIGN_CONFIG_VERSION,
+    sections: reordered,
+  };
+};
+
+/**
+ * Mengubah pengaturan desain sebuah instance.
+ *
+ * Pengaturan lama tetap dipertahankan.
+ * Hanya properti yang dikirim yang diperbarui.
+ */
+export const updateSectionSettings = (
+  config,
+  instanceId,
+  settings
+) => {
+  const sections = Array.isArray(config?.sections)
+    ? config.sections
+    : [];
+
+  if (
+    !sections.some(
+      (section) => section?.instanceId === instanceId
+    )
+  ) {
+    return config;
+  }
+
+  const settingsToUpdate = isPlainObject(settings)
+    ? clone(settings)
+    : {};
+
+  return {
+    ...config,
+    version: DESIGN_CONFIG_VERSION,
+
+    sections: sections.map((section) => {
+      if (section?.instanceId !== instanceId) {
+        return section;
+      }
+
+      return {
+        ...section,
+
+        settings: {
+          ...(isPlainObject(section.settings)
+            ? section.settings
+            : {}),
+          ...settingsToUpdate,
+        },
+      };
+    }),
+  };
+};
+
+/**
+ * Mengganti tema global.
+ *
+ * Warna custom yang sudah ada tidak dihapus.
+ */
+export const changeTheme = (config, themeId) => {
+  if (!themeId) {
+    return config;
+  }
+
+  return {
+    ...config,
+    version: DESIGN_CONFIG_VERSION,
+    themeId,
+
+    theme: {
+      ...(isPlainObject(config?.theme)
+        ? config.theme
+        : {}),
+      presetId: themeId,
+
+      colors: {
+        ...(isPlainObject(config?.theme?.colors)
+          ? config.theme.colors
+          : {}),
+      },
+    },
+  };
+};
+
+/**
+ * Memperbarui warna tema custom.
+ *
+ * Warna yang tidak dikirim tetap dipertahankan.
+ */
+export const updateThemeColors = (config, colors) => {
+  const colorsToUpdate = isPlainObject(colors)
+    ? colors
+    : {};
+
+  return {
+    ...config,
+    version: DESIGN_CONFIG_VERSION,
+
+    theme: {
+      ...(isPlainObject(config?.theme)
+        ? config.theme
+        : {}),
+
+      colors: {
+        ...(isPlainObject(config?.theme?.colors)
+          ? config.theme.colors
+          : {}),
+
+        ...clone(colorsToUpdate),
+      },
+    },
+  };
+};
+
+/**
+ * Migrasi struktur designConfig V1 ke V2.
+ *
+ * Satu section lama menjadi satu instance baru.
+ * Setiap instance memperoleh ID unik.
+ *
+ * Theme colors dan pengaturan tema lama tetap dipertahankan.
+ */
+export const migrateDesignConfigV1ToV2 = (legacyConfig) => {
+  if (!isPlainObject(legacyConfig)) {
+    return createDefaultDesignConfig();
+  }
+
+  const legacySections = Array.isArray(legacyConfig.sections)
+    ? legacyConfig.sections
+    : [];
+
+  const migratedSections = legacySections
+    .map((section, index) => {
+      if (!isPlainObject(section)) {
+        return null;
+      }
+
+      const type = normalizeSectionType(section);
+
+      if (!getSection(type)) {
+        return null;
+      }
+
+      return normalizeInstance(
+        {
+          ...section,
+          type,
+
+          // Setiap section lama mendapat identitas instance baru.
+          instanceId: createInstanceId(type),
+
+          variantId: normalizeVariantId(section),
+
+          order: index,
+        },
+        index
+      );
+    })
+    .filter(Boolean);
+
+  // Jika konfigurasi lama tidak memiliki section valid,
+  // gunakan struktur default.
+  const sections = migratedSections.length
+    ? migratedSections
+    : createDefaultSections();
+
+  const legacyTheme = isPlainObject(legacyConfig.theme)
+    ? clone(legacyConfig.theme)
+    : {};
+
+  const themeId =
+    legacyConfig.themeId ||
+    legacyTheme.presetId ||
+    DEFAULT_THEME_ID;
+
+  return {
+    ...legacyConfig,
+
+    version: DESIGN_CONFIG_VERSION,
+
+    templateId:
+      legacyConfig.templateId ||
+      DEFAULT_TEMPLATE_ID,
+
+    themeId,
+
+    theme: {
+      ...legacyTheme,
+
+      presetId: themeId,
+
+      colors: isPlainObject(legacyTheme.colors)
+        ? {
+            ...legacyTheme.colors,
+          }
+        : {},
+    },
+
+    sections,
+  };
+};
+
+/**
+ * Normalisasi konfigurasi designConfig V2.
+ *
+ * Memastikan seluruh section mempunyai:
+ * - instanceId
+ * - type
+ * - variantId
+ * - presetId
+ * - visible
+ * - required
+ * - order
+ * - settings
+ */
+export const normalizeDesignConfig = (rawConfig) => {
+  if (!isPlainObject(rawConfig)) {
+    return createDefaultDesignConfig();
+  }
+
+  if (rawConfig.version === 1) {
+    return migrateDesignConfigV1ToV2(rawConfig);
+  }
+
+  if (rawConfig.version !== DESIGN_CONFIG_VERSION) {
+    return createDefaultDesignConfig();
+  }
+
+  const sections = Array.isArray(rawConfig.sections)
+    ? rawConfig.sections
+        .map((section, index) =>
+          normalizeInstance(section, index)
+        )
+        .filter(Boolean)
+    : [];
+
+  const rawTheme = isPlainObject(rawConfig.theme)
+    ? rawConfig.theme
+    : {};
+
+  const themeId =
+    rawConfig.themeId ||
+    rawTheme.presetId ||
+    DEFAULT_THEME_ID;
+
+  return {
+    ...rawConfig,
+
+    version: DESIGN_CONFIG_VERSION,
+
+    templateId:
+      rawConfig.templateId ||
+      DEFAULT_TEMPLATE_ID,
+
+    themeId,
+
+    theme: {
+      ...rawTheme,
+
+      presetId:
+        rawTheme.presetId ||
+        themeId,
+
+      colors: isPlainObject(rawTheme.colors)
+        ? {
+            ...rawTheme.colors,
+          }
+        : {},
+    },
+
+    sections,
+  };
+};
+
+/**
+ * Validasi konfigurasi designConfig V2.
+ *
+ * Catatan:
+ * - Section required boleh disembunyikan.
+ * - Section required boleh dihapus.
+ * - Header dan Footer tidak wajib selalu tersedia.
+ * - Setiap jenis section tetap harus berasal dari katalog.
+ * - Variant harus cocok dengan jenis section.
+ *
+ * Validasi ini memeriksa integritas konfigurasi,
+ * bukan membatasi kebebasan pemilik mengatur section.
+ */
+export const validateDesignConfig = (config) => {
+  const errors = [];
+
+  if (!isPlainObject(config)) {
+    return {
+      valid: false,
+      errors: ['Konfigurasi website tidak valid.'],
+    };
+  }
+
+  if (config.version !== DESIGN_CONFIG_VERSION) {
+    errors.push(
+      'Versi konfigurasi website tidak didukung.'
+    );
+  }
+
+  if (!Array.isArray(config.sections)) {
+    errors.push('Daftar section tidak valid.');
+
+    return {
+      valid: false,
+      errors,
+    };
+  }
+
+  const instanceIds = new Set();
+
+  config.sections.forEach((section, index) => {
+    if (!isPlainObject(section)) {
+      errors.push(
+        `Data section ke-${index + 1} tidak valid.`
+      );
+
+      return;
+    }
+
+    const instanceId = section.instanceId;
+
+    if (
+      typeof instanceId !== 'string' ||
+      !instanceId.trim()
+    ) {
+      errors.push(
+        `Section ke-${index + 1} tidak memiliki instanceId.`
+      );
+    } else if (instanceIds.has(instanceId)) {
+      errors.push(
+        `ID section duplikat: ${instanceId}.`
+      );
+    } else {
+      instanceIds.add(instanceId);
+    }
+
+    const definition = getSection(section.type);
+
+    if (!definition) {
+      errors.push(
+        `Jenis section tidak dikenal: ${section.type || 'kosong'}.`
+      );
+
+      return;
+    }
+
+    const variantId =
+      section.variantId ||
+      section.presetId ||
+      section.preset ||
+      null;
+
+    if (!variantId) {
+      errors.push(
+        `Section ${section.type} belum memiliki variasi desain.`
+      );
+    } else if (
+      !validateSectionPreset(section.type, variantId)
+    ) {
+      errors.push(
+        `Variasi ${variantId} tidak valid untuk ${section.type}.`
+      );
+    }
+
+    // required tidak digunakan untuk melarang section disembunyikan
+    // atau dihapus. Karena itu, tidak ada validasi visible di sini.
+
+    if (
+      !Number.isFinite(Number(section.order))
+    ) {
+      errors.push(
+        `Urutan section ${instanceId || section.type} tidak valid.`
+      );
+    }
+
+    if (
+      section.settings !== undefined &&
+      !isPlainObject(section.settings)
+    ) {
+      errors.push(
+        `Pengaturan section ${instanceId || section.type} tidak valid.`
+      );
+    }
+
+    if (
+      section.visible !== undefined &&
+      typeof section.visible !== 'boolean'
+    ) {
+      errors.push(
+        `Status visibilitas section ${instanceId || section.type} tidak valid.`
+      );
+    }
+  });
+
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
+};
