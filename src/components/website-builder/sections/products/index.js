@@ -1,10 +1,18 @@
 
 'use client';
 
-import { useMemo, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
 import {
   ShoppingBag,
   ArrowUpRight,
+  ArrowLeft,
+  ArrowRight,
 } from 'lucide-react';
 
 import styles from './products.module.css';
@@ -30,7 +38,22 @@ const VALID_VARIANTS = new Set([
   'colorful-grid',
   'masonry',
   'game-cards',
+  'card-slider',
 ]);
+
+const VALID_CARD_SIZES = new Set([
+  'small',
+  'medium',
+  'large',
+  'extra-large',
+]);
+
+const CARD_SIZE_CLASSES = {
+  small: styles.cardSizeSmall,
+  medium: styles.cardSizeMedium,
+  large: styles.cardSizeLarge,
+  'extra-large': styles.cardSizeExtraLarge,
+};
 
 // ==========================================
 // GENERAL HELPERS
@@ -51,6 +74,611 @@ function hasOwn(object, key) {
   );
 }
 
+/**
+ * Membaca konfigurasi style khusus section.
+ *
+ * Sumber:
+ * section.style
+ */
+function getSectionStyle(section) {
+  if (!isObject(section?.style)) {
+    return {};
+  }
+
+  return section.style;
+}
+
+/**
+ * Memeriksa apakah properti style benar-benar
+ * dikustomisasi oleh pemilik usaha.
+ */
+function hasStyleValue(styleConfig, key) {
+  return (
+    isObject(styleConfig) &&
+    hasOwn(styleConfig, key) &&
+    styleConfig[key] !== '' &&
+    styleConfig[key] !== null &&
+    styleConfig[key] !== undefined
+  );
+}
+
+/**
+ * Membuat inline style hanya untuk properti
+ * yang sudah dikustomisasi.
+ */
+function createOptionalStyle(
+  styleConfig,
+  mappings
+) {
+  const result = {};
+
+  Object.entries(mappings).forEach(
+    ([configKey, styleValue]) => {
+      if (!hasStyleValue(styleConfig, configKey)) {
+        return;
+      }
+
+      result[styleValue.property] =
+        styleValue.value;
+    }
+  );
+
+  return result;
+}
+
+// ==========================================
+// SECTION STYLE HELPERS
+// ==========================================
+
+/**
+ * Style utama section Products.
+ */
+function getSectionRootStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      background: {
+        property: 'backgroundColor',
+        value: 'var(--section-background)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style heading utama section.
+ */
+function getHeadingStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      textAlign: {
+        property: 'textAlign',
+        value: 'var(--section-text-align)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style eyebrow.
+ */
+function getEyebrowStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      accent: {
+        property: 'color',
+        value: 'var(--section-accent-color)',
+      },
+
+      eyebrowSize: {
+        property: 'fontSize',
+        value: 'var(--section-eyebrow-size)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style judul utama section.
+ */
+function getTitleStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      titleSize: {
+        property: 'fontSize',
+        value: 'var(--section-title-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style deskripsi heading.
+ */
+function getDescriptionStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style kartu produk.
+ */
+function getProductCardStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style area gambar produk.
+ */
+function getProductImageWrapStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+    }
+  );
+}
+
+/**
+ * Style placeholder ketika produk tidak mempunyai gambar.
+ */
+function getImagePlaceholderStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+    }
+  );
+}
+
+/**
+ * Style nama produk.
+ */
+function getProductNameStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      subtitleSize: {
+        property: 'fontSize',
+        value: 'var(--section-subtitle-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style deskripsi produk.
+ */
+function getProductDescriptionStyle(styleConfig) {
+  return getDescriptionStyle(styleConfig);
+}
+
+/**
+ * Style harga produk.
+ */
+function getProductPriceStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      accent: {
+        property: 'color',
+        value: 'var(--section-accent-color)',
+      },
+
+      subtitleSize: {
+        property: 'fontSize',
+        value: 'var(--section-subtitle-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style filter kategori.
+ */
+function getCategoryFilterStyle(
+  styleConfig,
+  active
+) {
+  if (active) {
+    return createOptionalStyle(
+      styleConfig,
+      {
+        buttonBackground: {
+          property: 'backgroundColor',
+          value: 'var(--section-button-background)',
+        },
+
+        buttonText: {
+          property: 'color',
+          value: 'var(--section-button-text)',
+        },
+
+        border: {
+          property: 'borderColor',
+          value: 'var(--section-border-color)',
+        },
+
+        fontFamily: {
+          property: 'fontFamily',
+          value: 'var(--section-font-family)',
+        },
+
+        bodyWeight: {
+          property: 'fontWeight',
+          value: 'var(--section-body-weight)',
+        },
+      }
+    );
+  }
+
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+    }
+  );
+}
+
+/**
+ * Style tombol keranjang.
+ */
+function getCartButtonStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      accent: {
+        property: 'color',
+        value: 'var(--section-accent-color)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style tombol pesan.
+ */
+function getOrderButtonStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      buttonBackground: {
+        property: 'backgroundColor',
+        value: 'var(--section-button-background)',
+      },
+
+      buttonText: {
+        property: 'color',
+        value: 'var(--section-button-text)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style badge produk tidak tersedia.
+ */
+function getUnavailableBadgeStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style empty state.
+ */
+function getEmptyStateStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style judul empty state.
+ */
+function getEmptyStateTitleStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      subtitleSize: {
+        property: 'fontSize',
+        value: 'var(--section-subtitle-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+    }
+  );
+}
+
+/**
+ * Style deskripsi empty state.
+ */
+function getEmptyStateDescriptionStyle(styleConfig) {
+  return getDescriptionStyle(styleConfig);
+}
+
 // ==========================================
 // CONTENT HELPERS
 // ==========================================
@@ -60,9 +688,6 @@ function hasOwn(object, key) {
  *
  * Jika field utama sudah tersedia tetapi kosong,
  * alias lama tidak digunakan kembali.
- *
- * Ini mencegah teks yang sengaja dikosongkan
- * muncul kembali dari field alternatif.
  */
 function getConfiguredText(
   content,
@@ -94,6 +719,53 @@ function resolveVariant(variantId = '') {
   return VALID_VARIANTS.has(id)
     ? id
     : 'grid-rounded';
+}
+
+// ==========================================
+// CARD SIZE HELPERS
+// ==========================================
+
+/**
+ * Membaca ukuran card dari:
+ *
+ * section.settings.cardSize
+ *
+ * Pilihan:
+ * - small
+ * - medium
+ * - large
+ * - extra-large
+ *
+ * Default: medium.
+ */
+function resolveCardSize(section) {
+  const settings = isObject(section?.settings)
+    ? section.settings
+    : {};
+
+  const rawValue = String(
+    settings.cardSize ??
+    settings.card_size ??
+    'medium'
+  )
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-');
+
+  const aliases = {
+    xs: 'small',
+    sm: 'small',
+    md: 'medium',
+    lg: 'large',
+    xl: 'extra-large',
+    xlarge: 'extra-large',
+  };
+
+  const normalized = aliases[rawValue] || rawValue;
+
+  return VALID_CARD_SIZES.has(normalized)
+    ? normalized
+    : 'medium';
 }
 
 // ==========================================
@@ -147,6 +819,16 @@ function getProductPrice(product) {
   );
 }
 
+/**
+ * Menentukan apakah produk menggunakan
+ * sistem pilihan nominal.
+ */
+function isDenominationProduct(product) {
+  return (
+    product?.product_type === 'denomination'
+  );
+}
+
 // ==========================================
 // PRODUCT CARD
 // ==========================================
@@ -154,10 +836,12 @@ function getProductPrice(product) {
 function ProductCard({
   product,
   content,
+  sectionStyle,
   previewMode,
   cartEnabled,
   onAddToCart,
   onOrderProduct,
+  onOrderDenomination,
 }) {
   const image = getStorageImageUrl(
     getImage(product)
@@ -180,6 +864,9 @@ function ProductCard({
     product.image_alt,
     name
   );
+
+  const denominationProduct =
+    isDenominationProduct(product);
 
   // ========================================
   // DISPLAY SETTINGS
@@ -227,21 +914,31 @@ function ProductCard({
   const hasCartAction =
     typeof onAddToCart === 'function';
 
-  const hasOrderAction =
+  const hasRegularOrderAction =
     typeof onOrderProduct === 'function';
 
+  const hasDenominationOrderAction =
+    typeof onOrderDenomination === 'function';
+
   /**
-   * Keranjang hanya tersedia jika:
-   * - Cart diaktifkan pemilik usaha.
-   * - Callback tersedia.
-   * - Label tombol tersedia.
+   * Produk denominasi tidak menggunakan
+   * keranjang belanja.
    */
   const showCartButton = Boolean(
+    !denominationProduct &&
     cartEnabled &&
     showAddToCartButton &&
     hasCartAction &&
     addText
   );
+
+  /**
+   * Callback pemesanan dipilih berdasarkan
+   * jenis produk.
+   */
+  const hasOrderAction = denominationProduct
+    ? hasDenominationOrderAction
+    : hasRegularOrderAction;
 
   const showDirectOrderButton = Boolean(
     showOrderButton &&
@@ -258,6 +955,7 @@ function ProductCard({
       previewMode ||
       !cartEnabled ||
       !available ||
+      denominationProduct ||
       !hasCartAction
     ) {
       return;
@@ -269,9 +967,21 @@ function ProductCard({
   const handleOrderProduct = () => {
     if (
       previewMode ||
-      !available ||
-      !hasOrderAction
+      !available
     ) {
+      return;
+    }
+
+    if (denominationProduct) {
+      if (!hasDenominationOrderAction) {
+        return;
+      }
+
+      onOrderDenomination(product);
+      return;
+    }
+
+    if (!hasRegularOrderAction) {
       return;
     }
 
@@ -285,9 +995,16 @@ function ProductCard({
   return (
     <article
       className={styles.card}
+      style={getProductCardStyle(sectionStyle)}
       data-product-id={product.id || undefined}
+      data-product-card="true"
       data-product-available={
         available ? 'true' : 'false'
+      }
+      data-product-type={
+        denominationProduct
+          ? 'denomination'
+          : 'regular'
       }
       data-preview={
         previewMode ? 'true' : 'false'
@@ -295,7 +1012,10 @@ function ProductCard({
     >
       {/* PRODUCT IMAGE */}
 
-      <div className={styles.imageWrap}>
+      <div
+        className={styles.imageWrap}
+        style={getProductImageWrapStyle(sectionStyle)}
+      >
         {image ? (
           <img
             src={image}
@@ -306,6 +1026,7 @@ function ProductCard({
         ) : (
           <div
             className={styles.imagePlaceholder}
+            style={getImagePlaceholderStyle(sectionStyle)}
             aria-hidden="true"
           >
             <ShoppingBag
@@ -320,6 +1041,7 @@ function ProductCard({
         unavailableText ? (
           <span
             className={styles.unavailableBadge}
+            style={getUnavailableBadgeStyle(sectionStyle)}
           >
             {unavailableText}
           </span>
@@ -330,20 +1052,29 @@ function ProductCard({
 
       <div className={styles.cardBody}>
         {name ? (
-          <h3 className={styles.productName}>
+          <h3
+            className={styles.productName}
+            style={getProductNameStyle(sectionStyle)}
+          >
             {name}
           </h3>
         ) : null}
 
         {showDescription && description ? (
-          <p className={styles.productDescription}>
+          <p
+            className={styles.productDescription}
+            style={getProductDescriptionStyle(sectionStyle)}
+          >
             {description}
           </p>
         ) : null}
 
         <div className={styles.cardBottom}>
           {showPrice ? (
-            <strong className={styles.price}>
+            <strong
+              className={styles.price}
+              style={getProductPriceStyle(sectionStyle)}
+            >
               {formatCurrency(price)}
             </strong>
           ) : null}
@@ -357,6 +1088,7 @@ function ProductCard({
                 <button
                   type="button"
                   className={styles.cartButton}
+                  style={getCartButtonStyle(sectionStyle)}
                   onClick={handleAddToCart}
                   disabled={previewMode}
                   aria-disabled={previewMode}
@@ -381,6 +1113,7 @@ function ProductCard({
                 <button
                   type="button"
                   className={styles.orderButton}
+                  style={getOrderButtonStyle(sectionStyle)}
                   onClick={handleOrderProduct}
                   disabled={previewMode}
                   aria-disabled={previewMode}
@@ -421,19 +1154,47 @@ export default function ProductsSection({
 
   onAddToCart,
   onOrderProduct,
+  onOrderDenomination,
 }) {
   const safeContent = isObject(content)
     ? content
     : {};
+
+  const safeSection = isObject(section)
+    ? section
+    : {};
+
+  // ========================================
+  // SECTION STYLE
+  // ========================================
+
+  const sectionStyle = getSectionStyle(
+    safeSection
+  );
+
+  const sectionRootStyle = getSectionRootStyle(
+    sectionStyle
+  );
 
   // ========================================
   // VARIANT
   // ========================================
 
   const variant = resolveVariant(
-    section.variantId ||
-    section.presetId
+    safeSection.variantId ||
+    safeSection.presetId
   );
+
+  const isCardSlider = variant === 'card-slider';
+
+  // ========================================
+  // CARD SIZE
+  // ========================================
+
+  const cardSize = resolveCardSize(safeSection);
+
+  const cardSizeClass =
+    CARD_SIZE_CLASSES[cardSize];
 
   // ========================================
   // CATEGORY STATE
@@ -443,6 +1204,21 @@ export default function ProductsSection({
     selectedCategory,
     setSelectedCategory,
   ] = useState('all');
+
+  // ========================================
+  // SLIDER STATE
+  // ========================================
+
+  const sliderRef = useRef(null);
+
+  const [
+    sliderMetrics,
+    setSliderMetrics,
+  ] = useState({
+    hasOverflow: false,
+    canScrollPrevious: false,
+    canScrollNext: false,
+  });
 
   // ========================================
   // SECTION HEADING
@@ -581,6 +1357,176 @@ export default function ProductsSection({
   ]);
 
   // ========================================
+  // SLIDER SCROLL METRICS
+  // ========================================
+
+  /**
+   * Mengukur posisi scroll dan menentukan
+   * apakah tombol navigasi perlu diaktifkan.
+   */
+  const updateSliderMetrics = () => {
+    const element = sliderRef.current;
+
+    if (!element || !isCardSlider) {
+      setSliderMetrics({
+        hasOverflow: false,
+        canScrollPrevious: false,
+        canScrollNext: false,
+      });
+
+      return;
+    }
+
+    const maxScroll = Math.max(
+      0,
+      element.scrollWidth - element.clientWidth
+    );
+
+    const currentScroll = Math.max(
+      0,
+      element.scrollLeft
+    );
+
+    const hasOverflow = maxScroll > 2;
+
+    setSliderMetrics({
+      hasOverflow,
+      canScrollPrevious: (
+        hasOverflow &&
+        currentScroll > 2
+      ),
+      canScrollNext: (
+        hasOverflow &&
+        currentScroll < maxScroll - 2
+      ),
+    });
+  };
+
+  /**
+   * Memantau scroll, perubahan ukuran area,
+   * dan jumlah produk yang ditampilkan.
+   */
+  useEffect(() => {
+    if (!isCardSlider) {
+      setSliderMetrics({
+        hasOverflow: false,
+        canScrollPrevious: false,
+        canScrollNext: false,
+      });
+
+      return undefined;
+    }
+
+    const element = sliderRef.current;
+
+    if (!element) {
+      return undefined;
+    }
+
+    let resizeObserver = null;
+
+    const handleScroll = () => {
+      updateSliderMetrics();
+    };
+
+    element.addEventListener(
+      'scroll',
+      handleScroll,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'resize',
+      handleScroll
+    );
+
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(
+        handleScroll
+      );
+
+      resizeObserver.observe(element);
+
+      Array.from(element.children).forEach(
+        (child) => {
+          resizeObserver.observe(child);
+        }
+      );
+    }
+
+    const images = element.querySelectorAll('img');
+
+    images.forEach((image) => {
+      image.addEventListener(
+        'load',
+        handleScroll
+      );
+    });
+
+    handleScroll();
+
+    return () => {
+      element.removeEventListener(
+        'scroll',
+        handleScroll
+      );
+
+      window.removeEventListener(
+        'resize',
+        handleScroll
+      );
+
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+
+      images.forEach((image) => {
+        image.removeEventListener(
+          'load',
+          handleScroll
+        );
+      });
+    };
+  }, [
+    isCardSlider,
+    filteredProducts.length,
+    cardSize,
+  ]);
+
+  // ========================================
+  // SLIDER NAVIGATION
+  // ========================================
+
+  /**
+   * Menggeser slider berdasarkan lebar area terlihat.
+   *
+   * direction:
+   * -1 = kiri
+   *  1 = kanan
+   */
+  const scrollSlider = (direction) => {
+    const element = sliderRef.current;
+
+    if (
+      !element ||
+      !isCardSlider ||
+      direction === 0
+    ) {
+      return;
+    }
+
+    const scrollAmount = Math.max(
+      180,
+      element.clientWidth * 0.8
+    );
+
+    element.scrollBy({
+      left: direction * scrollAmount,
+      behavior: 'smooth',
+    });
+  };
+
+  // ========================================
   // HEADING VISIBILITY
   // ========================================
 
@@ -607,6 +1553,17 @@ export default function ProductsSection({
     filteredProducts.length === 0;
 
   // ========================================
+  // PRODUCT GRID CLASS
+  // ========================================
+
+  const productGridClassName = [
+    styles.productGrid,
+    isCardSlider ? styles.sliderGrid : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  // ========================================
   // RENDER
   // ========================================
 
@@ -615,12 +1572,18 @@ export default function ProductsSection({
       className={[
         styles.section,
         styles[variant],
+        cardSizeClass,
       ]
         .filter(Boolean)
         .join(' ')}
+      style={sectionRootStyle}
       data-section-variant={variant}
       data-section-instance={
-        section.instanceId || undefined
+        safeSection.instanceId || undefined
+      }
+      data-card-size={cardSize}
+      data-card-slider={
+        isCardSlider ? 'true' : 'false'
       }
       data-preview={
         previewMode ? 'true' : 'false'
@@ -633,21 +1596,33 @@ export default function ProductsSection({
         {/* SECTION HEADING */}
 
         {showHeading ? (
-          <div className={styles.heading}>
+          <div
+            className={styles.heading}
+            style={getHeadingStyle(sectionStyle)}
+          >
             {eyebrow ? (
-              <span className={styles.eyebrow}>
+              <span
+                className={styles.eyebrow}
+                style={getEyebrowStyle(sectionStyle)}
+              >
                 {eyebrow}
               </span>
             ) : null}
 
             {title ? (
-              <h2 className={styles.title}>
+              <h2
+                className={styles.title}
+                style={getTitleStyle(sectionStyle)}
+              >
                 {title}
               </h2>
             ) : null}
 
             {description ? (
-              <p className={styles.description}>
+              <p
+                className={styles.description}
+                style={getDescriptionStyle(sectionStyle)}
+              >
                 {description}
               </p>
             ) : null}
@@ -677,6 +1652,10 @@ export default function ProductsSection({
                 ]
                   .filter(Boolean)
                   .join(' ')}
+                style={getCategoryFilterStyle(
+                  sectionStyle,
+                  activeSelectedCategory === 'all'
+                )}
                 onClick={() => {
                   setSelectedCategory('all');
                 }}
@@ -707,6 +1686,10 @@ export default function ProductsSection({
                   ]
                     .filter(Boolean)
                     .join(' ')}
+                  style={getCategoryFilterStyle(
+                    sectionStyle,
+                    isActive
+                  )}
                   onClick={() => {
                     setSelectedCategory(category.id);
                   }}
@@ -720,43 +1703,131 @@ export default function ProductsSection({
           </div>
         ) : null}
 
-        {/* PRODUCT GRID */}
+        {/* PRODUCT COLLECTION */}
 
         {filteredProducts.length > 0 ? (
           <div
-            className={styles.productGrid}
-            data-product-count={filteredProducts.length}
+            className={
+              isCardSlider
+                ? styles.sliderContainer
+                : undefined
+            }
           >
-            {filteredProducts.map((product, index) => (
-              <ProductCard
-                key={
-                  product.id ||
-                  product._id ||
-                  `product-${index + 1}`
-                }
-                product={product}
-                content={safeContent}
-                previewMode={previewMode}
-                cartEnabled={cartEnabled}
-                onAddToCart={onAddToCart}
-                onOrderProduct={onOrderProduct}
-              />
-            ))}
+            {/* SLIDER PREVIOUS BUTTON */}
+
+            {isCardSlider &&
+            sliderMetrics.hasOverflow ? (
+              <button
+                type="button"
+                className={[
+                  styles.sliderNav,
+                  styles.sliderNavPrevious,
+                ].join(' ')}
+                onClick={() => scrollSlider(-1)}
+                disabled={!sliderMetrics.canScrollPrevious}
+                aria-label="Lihat produk sebelumnya"
+                title="Produk sebelumnya"
+              >
+                <ArrowLeft
+                  size={19}
+                  aria-hidden="true"
+                />
+              </button>
+            ) : null}
+
+            {/* PRODUCT GRID / SLIDER TRACK */}
+
+            <div
+              ref={isCardSlider ? sliderRef : null}
+              className={productGridClassName}
+              data-product-count={filteredProducts.length}
+              data-slider-track={
+                isCardSlider ? 'true' : undefined
+              }
+              onScroll={
+                isCardSlider
+                  ? updateSliderMetrics
+                  : undefined
+              }
+              role={
+                isCardSlider
+                  ? 'region'
+                  : undefined
+              }
+              aria-label={
+                isCardSlider
+                  ? 'Daftar produk yang dapat digeser'
+                  : undefined
+              }
+            >
+              {filteredProducts.map((product, index) => (
+                <ProductCard
+                  key={
+                    product.id ||
+                    product._id ||
+                    `product-${index + 1}`
+                  }
+                  product={product}
+                  content={safeContent}
+                  sectionStyle={sectionStyle}
+                  previewMode={previewMode}
+                  cartEnabled={cartEnabled}
+                  onAddToCart={onAddToCart}
+                  onOrderProduct={onOrderProduct}
+                  onOrderDenomination={onOrderDenomination}
+                />
+              ))}
+            </div>
+
+            {/* SLIDER NEXT BUTTON */}
+
+            {isCardSlider &&
+            sliderMetrics.hasOverflow ? (
+              <button
+                type="button"
+                className={[
+                  styles.sliderNav,
+                  styles.sliderNavNext,
+                ].join(' ')}
+                onClick={() => scrollSlider(1)}
+                disabled={!sliderMetrics.canScrollNext}
+                aria-label="Lihat produk berikutnya"
+                title="Produk berikutnya"
+              >
+                <ArrowRight
+                  size={19}
+                  aria-hidden="true"
+                />
+              </button>
+            ) : null}
           </div>
         ) : (
           /* EMPTY STATE */
 
           <div
             className={styles.emptyState}
+            style={getEmptyStateStyle(sectionStyle)}
             role="status"
             aria-live="polite"
           >
             {emptyStateTitle ? (
-              <strong>{emptyStateTitle}</strong>
+              <strong
+                style={getEmptyStateTitleStyle(
+                  sectionStyle
+                )}
+              >
+                {emptyStateTitle}
+              </strong>
             ) : null}
 
             {emptyStateDescription ? (
-              <p>{emptyStateDescription}</p>
+              <p
+                style={getEmptyStateDescriptionStyle(
+                  sectionStyle
+                )}
+              >
+                {emptyStateDescription}
+              </p>
             ) : null}
           </div>
         )}

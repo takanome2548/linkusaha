@@ -14,6 +14,11 @@ import {
   FooterSection,
 } from './sections';
 
+import PromoBannerSection from './sections/promo-banner';
+import StatsSection from './sections/stats';
+import FeaturesSection from './sections/features';
+import FAQSection from './sections/faq';
+
 import {
   getOrderedSections,
 } from '../../lib/website-builder/preset-engine';
@@ -35,11 +40,15 @@ import styles from './website-renderer.module.css';
 const SECTION_RENDERERS = {
   header: HeaderSection,
   hero: HeroSection,
+  'promo-banner': PromoBannerSection,
   about: AboutSection,
   products: ProductsSection,
   categories: CategoriesSection,
   gallery: GallerySection,
+  stats: StatsSection,
+  features: FeaturesSection,
   testimonials: TestimonialsSection,
+  faq: FAQSection,
   location: LocationSection,
   contact: ContactSection,
   footer: FooterSection,
@@ -105,6 +114,152 @@ function normalizeColor(value, fallback) {
   }
 
   return color;
+}
+
+// ==========================================
+// TYPOGRAPHY HELPERS
+// ==========================================
+
+/**
+ * Font family dibatasi pada pilihan font yang
+ * disediakan editor agar tidak menerima deklarasi CSS bebas.
+ */
+const ALLOWED_FONT_FAMILIES = new Set([
+  'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  'Arial, Helvetica, sans-serif',
+  'Verdana, Geneva, sans-serif',
+  'Georgia, "Times New Roman", serif',
+  '"Trebuchet MS", Arial, sans-serif',
+]);
+
+function normalizeFontFamily(value) {
+  if (
+    typeof value !== 'string' ||
+    !ALLOWED_FONT_FAMILIES.has(value.trim())
+  ) {
+    return null;
+  }
+
+  return value.trim();
+}
+
+/**
+ * Memastikan ukuran font menggunakan satuan px
+ * dan berada dalam batas yang wajar.
+ */
+function normalizeFontSize(value) {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const normalized = value.trim();
+
+  const match = normalized.match(
+    /^(\d{1,2})px$/
+  );
+
+  if (!match) return null;
+
+  const size = Number(match[1]);
+
+  if (
+    !Number.isFinite(size) ||
+    size < 8 ||
+    size > 100
+  ) {
+    return null;
+  }
+
+  return `${size}px`;
+}
+
+/**
+ * Berat font hanya menerima nilai yang umum digunakan.
+ */
+function normalizeFontWeight(value) {
+  const allowedWeights = [
+    '300',
+    '400',
+    '500',
+    '600',
+    '700',
+    '800',
+    '900',
+  ];
+
+  const normalized = String(value ?? '').trim();
+
+  return allowedWeights.includes(normalized)
+    ? normalized
+    : null;
+}
+
+/**
+ * Line height hanya menerima angka dalam rentang 1 sampai 2.
+ */
+function normalizeLineHeight(value) {
+  const normalized = String(value ?? '').trim();
+
+  if (!/^(?:1|1\.\d+|2(?:\.0+)?)$/.test(normalized)) {
+    return null;
+  }
+
+  const number = Number(normalized);
+
+  if (
+    !Number.isFinite(number) ||
+    number < 1 ||
+    number > 2
+  ) {
+    return null;
+  }
+
+  return String(number);
+}
+
+/**
+ * Letter spacing hanya menerima nilai px dengan
+ * rentang terbatas.
+ */
+function normalizeLetterSpacing(value) {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const normalized = value.trim();
+
+  const match = normalized.match(
+    /^(-?\d+(?:\.\d+)?)px$/
+  );
+
+  if (!match) return null;
+
+  const number = Number(match[1]);
+
+  if (
+    !Number.isFinite(number) ||
+    number < -2 ||
+    number > 4
+  ) {
+    return null;
+  }
+
+  return `${number}px`;
+}
+
+/**
+ * Perataan teks dibatasi pada nilai CSS yang diizinkan.
+ */
+function normalizeTextAlign(value) {
+  const allowed = [
+    'left',
+    'center',
+    'right',
+  ];
+
+  return allowed.includes(value)
+    ? value
+    : null;
 }
 
 // ==========================================
@@ -190,6 +345,235 @@ function getThemeVariables(designConfig = {}) {
       'rgba(255, 255, 255, 0.68)'
     ),
   };
+}
+
+// ==========================================
+// SECTION STYLE VARIABLES
+// ==========================================
+
+/**
+ * Mengubah style khusus section menjadi CSS variables.
+ *
+ * Konfigurasi sumber:
+ *
+ * designConfig.sections[].style
+ *
+ * Contoh struktur:
+ *
+ * {
+ *   background: '#ffffff',
+ *   surface: '#f7faf8',
+ *   title: '#17211d',
+ *   text: '#34483a',
+ *   muted: '#68746d',
+ *   accent: '#16845b',
+ *   buttonBackground: '#16845b',
+ *   buttonText: '#ffffff',
+ *   border: '#e7ece8',
+ *   fontFamily: 'Arial, Helvetica, sans-serif',
+ *   titleSize: '40px',
+ *   bodySize: '15px',
+ *   titleWeight: '700',
+ *   bodyWeight: '400',
+ *   lineHeight: '1.6',
+ *   letterSpacing: '0px',
+ *   textAlign: 'left'
+ * }
+ *
+ * Hanya properti yang benar-benar diatur pengguna
+ * yang menghasilkan CSS custom property.
+ *
+ * Dengan demikian, nilai default dari preset tetap
+ * digunakan saat suatu properti belum dikonfigurasi.
+ */
+function getSectionStyleVariables(sectionStyle = {}) {
+  if (!isPlainObject(sectionStyle)) {
+    return {};
+  }
+
+  const variables = {};
+
+  // ========================================
+  // COLORS
+  // ========================================
+
+  const colorMappings = {
+    background: '--section-background',
+    surface: '--section-surface',
+    title: '--section-title-color',
+    text: '--section-text-color',
+    muted: '--section-muted-color',
+    accent: '--section-accent-color',
+    buttonBackground: '--section-button-background',
+    buttonText: '--section-button-text',
+    border: '--section-border-color',
+  };
+
+  Object.entries(colorMappings).forEach(
+    ([field, variable]) => {
+      if (
+        !Object.prototype.hasOwnProperty.call(
+          sectionStyle,
+          field
+        )
+      ) {
+        return;
+      }
+
+      const color = normalizeColor(
+        sectionStyle[field],
+        null
+      );
+
+      if (color) {
+        variables[variable] = color;
+      }
+    }
+  );
+
+  // ========================================
+  // FONT FAMILY
+  // ========================================
+
+  if (
+    Object.prototype.hasOwnProperty.call(
+      sectionStyle,
+      'fontFamily'
+    )
+  ) {
+    const fontFamily = normalizeFontFamily(
+      sectionStyle.fontFamily
+    );
+
+    if (fontFamily) {
+      variables['--section-font-family'] =
+        fontFamily;
+    }
+  }
+
+  // ========================================
+  // FONT SIZES
+  // ========================================
+
+  const fontSizeMappings = {
+    eyebrowSize: '--section-eyebrow-size',
+    titleSize: '--section-title-size',
+    subtitleSize: '--section-subtitle-size',
+    bodySize: '--section-body-size',
+  };
+
+  Object.entries(fontSizeMappings).forEach(
+    ([field, variable]) => {
+      if (
+        !Object.prototype.hasOwnProperty.call(
+          sectionStyle,
+          field
+        )
+      ) {
+        return;
+      }
+
+      const size = normalizeFontSize(
+        sectionStyle[field]
+      );
+
+      if (size) {
+        variables[variable] = size;
+      }
+    }
+  );
+
+  // ========================================
+  // FONT WEIGHTS
+  // ========================================
+
+  const weightMappings = {
+    titleWeight: '--section-title-weight',
+    bodyWeight: '--section-body-weight',
+  };
+
+  Object.entries(weightMappings).forEach(
+    ([field, variable]) => {
+      if (
+        !Object.prototype.hasOwnProperty.call(
+          sectionStyle,
+          field
+        )
+      ) {
+        return;
+      }
+
+      const weight = normalizeFontWeight(
+        sectionStyle[field]
+      );
+
+      if (weight) {
+        variables[variable] = weight;
+      }
+    }
+  );
+
+  // ========================================
+  // LINE HEIGHT
+  // ========================================
+
+  if (
+    Object.prototype.hasOwnProperty.call(
+      sectionStyle,
+      'lineHeight'
+    )
+  ) {
+    const lineHeight = normalizeLineHeight(
+      sectionStyle.lineHeight
+    );
+
+    if (lineHeight) {
+      variables['--section-line-height'] =
+        lineHeight;
+    }
+  }
+
+  // ========================================
+  // LETTER SPACING
+  // ========================================
+
+  if (
+    Object.prototype.hasOwnProperty.call(
+      sectionStyle,
+      'letterSpacing'
+    )
+  ) {
+    const letterSpacing = normalizeLetterSpacing(
+      sectionStyle.letterSpacing
+    );
+
+    if (letterSpacing) {
+      variables['--section-letter-spacing'] =
+        letterSpacing;
+    }
+  }
+
+  // ========================================
+  // TEXT ALIGN
+  // ========================================
+
+  if (
+    Object.prototype.hasOwnProperty.call(
+      sectionStyle,
+      'textAlign'
+    )
+  ) {
+    const textAlign = normalizeTextAlign(
+      sectionStyle.textAlign
+    );
+
+    if (textAlign) {
+      variables['--section-text-align'] =
+        textAlign;
+    }
+  }
+
+  return variables;
 }
 
 // ==========================================
@@ -319,7 +703,8 @@ function getDefaultVariantId(definition) {
 
 /**
  * Menyiapkan objek section agar seluruh komponen
- * menerima struktur identitas dan variant yang konsisten.
+ * menerima struktur identitas, variant, dan style
+ * yang konsisten.
  *
  * Data konfigurasi asli tidak dimutasi.
  */
@@ -359,7 +744,85 @@ function normalizeSectionForRender(section) {
 
     // Menjaga kompatibilitas komponen lama.
     presetId: variantId,
+
+    // Pastikan style merupakan objek yang aman.
+    style: isPlainObject(section.style)
+      ? section.style
+      : {},
+
+    // Pastikan settings tersedia untuk semua section.
+    settings: isPlainObject(section.settings)
+      ? section.settings
+      : {},
   };
+}
+
+// ==========================================
+// GET VISIBLE SECTIONS
+// ==========================================
+
+/**
+ * Mengambil section yang boleh ditampilkan berdasarkan:
+ * - Urutan pada preset-engine.
+ * - Status visible.
+ * - Jenis section yang mempunyai renderer.
+ * - Instance ID yang valid dan unik.
+ * - Variant yang dapat digunakan.
+ */
+function getVisibleSections(designConfig = {}) {
+  if (!isPlainObject(designConfig)) {
+    return [];
+  }
+
+  const orderedSections = getOrderedSections(
+    designConfig,
+    {
+      includeHidden: true,
+    }
+  );
+
+  if (!Array.isArray(orderedSections)) {
+    return [];
+  }
+
+  const visibleSections = [];
+  const usedInstanceIds = new Set();
+
+  for (const section of orderedSections) {
+    if (!isPlainObject(section)) {
+      continue;
+    }
+
+    // Section yang sengaja disembunyikan tidak dirender.
+    if (section.visible === false) {
+      continue;
+    }
+
+    const normalizedSection =
+      normalizeSectionForRender(section);
+
+    if (!normalizedSection) {
+      continue;
+    }
+
+    const instanceId = getSectionIdentity(
+      normalizedSection
+    );
+
+    if (!instanceId) {
+      continue;
+    }
+
+    // Mencegah instance ID duplikat.
+    if (usedInstanceIds.has(instanceId)) {
+      continue;
+    }
+
+    usedInstanceIds.add(instanceId);
+    visibleSections.push(normalizedSection);
+  }
+
+  return visibleSections;
 }
 
 // ==========================================
@@ -396,77 +859,6 @@ function shouldIgnoreSectionClick(target) {
 }
 
 // ==========================================
-// GET VISIBLE SECTIONS
-// ==========================================
-
-/**
- * Mengambil seluruh section berdasarkan urutan desain.
- *
- * Aturan:
- * - visible === true  : ditampilkan.
- * - visible === false : disembunyikan.
- * - visible undefined : dianggap tampil.
- *
- * Properti required tidak menentukan visibility.
- *
- * Setiap section harus:
- * - Memiliki type yang valid.
- * - Memiliki renderer.
- * - Memiliki instanceId unik.
- * - Memiliki variant yang dapat digunakan.
- */
-function getVisibleSections(designConfig = {}) {
-  if (!isPlainObject(designConfig)) {
-    return [];
-  }
-
-  const orderedSections = getOrderedSections(
-    designConfig,
-    {
-      includeHidden: true,
-    }
-  );
-
-  if (!Array.isArray(orderedSections)) {
-    return [];
-  }
-
-  const visibleSections = [];
-  const usedInstanceIds = new Set();
-
-  orderedSections.forEach((section) => {
-    if (!isPlainObject(section)) {
-      return;
-    }
-
-    // Hanya visible === false yang menyembunyikan section.
-    if (section.visible === false) {
-      return;
-    }
-
-    const normalizedSection =
-      normalizeSectionForRender(section);
-
-    if (!normalizedSection) {
-      return;
-    }
-
-    const instanceId = normalizedSection.instanceId;
-
-    // Hindari React key dan DOM ID yang duplikat.
-    if (usedInstanceIds.has(instanceId)) {
-      return;
-    }
-
-    usedInstanceIds.add(instanceId);
-
-    visibleSections.push(normalizedSection);
-  });
-
-  return visibleSections;
-}
-
-// ==========================================
 // SECTION ITEM
 // ==========================================
 
@@ -477,6 +869,7 @@ function SectionItem({
   designConfig,
   products,
   productCategories,
+  businessBanners,
   cartEnabled,
   previewMode,
   onAddToCart,
@@ -519,6 +912,54 @@ function SectionItem({
   }
 
   // ========================================
+  // SECTION SETTINGS
+  // ========================================
+
+  /**
+   * Pengaturan teknis section.
+   *
+   * Untuk Promo Banner, settings dapat berisi:
+   * - width
+   * - height
+   * - desktopHeight
+   * - mobileHeight
+   * - imageFit
+   * - imagePosition
+   * - borderRadius
+   * - autoplay
+   * - interval
+   * - transition
+   * - showNavigation
+   * - showPagination
+   * - loop
+   * - slidesPerView
+   * - gap
+   *
+   * Validasi khusus akan dilakukan oleh komponen
+   * PromoBannerSection sebelum menerapkan nilai CSS.
+   */
+  const sectionSettings = isPlainObject(section.settings)
+    ? section.settings
+    : {};
+
+  // ========================================
+  // SECTION STYLE
+  // ========================================
+
+  /**
+   * Ambil style khusus dari section yang sedang dirender.
+   *
+   * CSS variables diwariskan ke komponen section dan
+   * elemen di dalamnya.
+   */
+  const sectionStyle = isPlainObject(section.style)
+    ? section.style
+    : {};
+
+  const sectionStyleVariables =
+    getSectionStyleVariables(sectionStyle);
+
+  // ========================================
   // SECTION CONTENT
   // ========================================
 
@@ -537,6 +978,25 @@ function SectionItem({
     sectionIdentity,
     sectionType
   );
+
+  // ========================================
+  // BUSINESS BANNER DATA
+  // ========================================
+
+  /**
+   * Data banner bisnis berasal dari server page.
+   *
+   * Renderer tidak melakukan query Supabase sendiri.
+   *
+   * PromoBannerSection akan mencocokkan content.bannerIds
+   * dengan businessBanners yang diterima.
+   *
+   * Data yang tidak tersedia tidak boleh dibuat-buat.
+   */
+  const sectionBusinessBanners =
+    sectionType === 'promo-banner'
+      ? businessBanners
+      : [];
 
   // ========================================
   // SECTION SELECTION
@@ -580,6 +1040,9 @@ function SectionItem({
 
       variantId,
       presetId: variantId,
+
+      style: sectionStyle,
+      settings: sectionSettings,
     },
 
     instanceId: sectionIdentity,
@@ -602,6 +1065,22 @@ function SectionItem({
       designConfig.themeId ||
       designConfig.theme?.presetId ||
       'fresh-green',
+
+    // Style khusus section.
+    sectionStyle,
+
+    // Alias untuk mempermudah kompatibilitas.
+    sectionStyles: sectionStyle,
+
+    // CSS variables khusus section.
+    sectionStyleVariables,
+
+    // Pengaturan teknis section.
+    sectionSettings,
+    settings: sectionSettings,
+
+    // Materi banner milik bisnis.
+    businessBanners: sectionBusinessBanners,
 
     products,
     productCategories,
@@ -632,6 +1111,7 @@ function SectionItem({
       ]
         .filter(Boolean)
         .join(' ')}
+      style={sectionStyleVariables}
       data-section-type={sectionType}
       data-section-instance={sectionIdentity}
       data-section-variant={variantId}
@@ -639,6 +1119,7 @@ function SectionItem({
       data-section-selected={
         isSelected ? 'true' : 'false'
       }
+      data-section-style-version="1"
       onClick={handleClick}
     >
       <SectionComponent {...sectionProps} />
@@ -657,6 +1138,10 @@ export default function WebsiteRenderer({
 
   products = [],
   productCategories = [],
+
+  // Data banner bisnis yang diambil oleh server page.
+  // Opsional agar pemanggilan renderer lama tetap kompatibel.
+  businessBanners = [],
 
   cartEnabled = false,
 
@@ -691,6 +1176,10 @@ export default function WebsiteRenderer({
 
   const safeProductCategories = Array.isArray(productCategories)
     ? productCategories
+    : [];
+
+  const safeBusinessBanners = Array.isArray(businessBanners)
+    ? businessBanners
     : [];
 
   // ========================================
@@ -749,6 +1238,7 @@ export default function WebsiteRenderer({
             designConfig={safeDesignConfig}
             products={safeProducts}
             productCategories={safeProductCategories}
+            businessBanners={safeBusinessBanners}
             cartEnabled={cartEnabled}
             previewMode={previewMode}
             onAddToCart={onAddToCart}

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -28,6 +29,7 @@ import {
   ImagePlus,
   Upload,
   GripVertical,
+  Type,
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
@@ -158,7 +160,197 @@ const PALETTES = [
 ];
 
 /* =========================================================
-   FIELD CONFIGURATION
+   SECTION STYLE CONFIGURATION
+========================================================= */
+
+const SECTION_COLOR_FIELDS = [
+  { key: 'background', label: 'Warna latar section', defaultColor: '#ffffff' },
+  { key: 'surface', label: 'Warna kartu / permukaan', defaultColor: '#ffffff' },
+  { key: 'title', label: 'Warna judul', defaultColor: '#17211d' },
+  { key: 'text', label: 'Warna teks', defaultColor: '#17211d' },
+  { key: 'muted', label: 'Warna teks sekunder', defaultColor: '#68746d' },
+  { key: 'accent', label: 'Warna aksen', defaultColor: '#16845b' },
+  { key: 'buttonBackground', label: 'Warna latar tombol', defaultColor: '#16845b' },
+  { key: 'buttonText', label: 'Warna teks tombol', defaultColor: '#ffffff' },
+  { key: 'border', label: 'Warna garis / border', defaultColor: '#e7ece8' },
+];
+
+const FONT_FAMILIES = [
+  {
+    value: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    label: 'System UI (Default)',
+  },
+  { value: 'Arial, Helvetica, sans-serif', label: 'Arial' },
+  { value: 'Verdana, Geneva, sans-serif', label: 'Verdana' },
+  { value: 'Georgia, "Times New Roman", serif', label: 'Georgia' },
+  { value: '"Trebuchet MS", Arial, sans-serif', label: 'Trebuchet MS' },
+];
+
+const TYPOGRAPHY_FIELDS = [
+  {
+    key: 'eyebrowSize',
+    label: 'Ukuran eyebrow',
+    options: [
+      ['10px', '10 px'], ['11px', '11 px'], ['12px', '12 px'],
+      ['13px', '13 px'], ['14px', '14 px'], ['15px', '15 px'],
+      ['16px', '16 px'],
+    ],
+    defaultValue: '12px',
+  },
+  {
+    key: 'titleSize',
+    label: 'Ukuran judul',
+    options: [
+      ['20px', '20 px'], ['24px', '24 px'], ['28px', '28 px'],
+      ['32px', '32 px'], ['36px', '36 px'], ['40px', '40 px'],
+      ['44px', '44 px'], ['48px', '48 px'], ['52px', '52 px'],
+      ['56px', '56 px'], ['60px', '60 px'], ['64px', '64 px'],
+    ],
+    defaultValue: '36px',
+  },
+  {
+    key: 'subtitleSize',
+    label: 'Ukuran subjudul',
+    options: [
+      ['13px', '13 px'], ['14px', '14 px'], ['15px', '15 px'],
+      ['16px', '16 px'], ['17px', '17 px'], ['18px', '18 px'],
+      ['20px', '20 px'], ['22px', '22 px'], ['24px', '24 px'],
+    ],
+    defaultValue: '18px',
+  },
+  {
+    key: 'bodySize',
+    label: 'Ukuran deskripsi / teks',
+    options: [
+      ['12px', '12 px'], ['13px', '13 px'], ['14px', '14 px'],
+      ['15px', '15 px'], ['16px', '16 px'], ['17px', '17 px'],
+      ['18px', '18 px'], ['19px', '19 px'], ['20px', '20 px'],
+    ],
+    defaultValue: '15px',
+  },
+  {
+    key: 'titleWeight',
+    label: 'Ketebalan judul',
+    options: [
+      ['400', 'Normal'], ['500', 'Medium'], ['600', 'Semi Bold'],
+      ['700', 'Bold'], ['800', 'Extra Bold'], ['900', 'Black'],
+    ],
+    defaultValue: '700',
+  },
+  {
+    key: 'bodyWeight',
+    label: 'Ketebalan teks',
+    options: [
+      ['300', 'Light'], ['400', 'Normal'], ['500', 'Medium'],
+      ['600', 'Semi Bold'], ['700', 'Bold'],
+    ],
+    defaultValue: '400',
+  },
+  {
+    key: 'lineHeight',
+    label: 'Tinggi baris',
+    options: [
+      ['1.2', '1.2 - Rapat'], ['1.35', '1.35'],
+      ['1.5', '1.5 - Normal'], ['1.6', '1.6'],
+      ['1.75', '1.75 - Renggang'], ['1.8', '1.8'],
+      ['2', '2.0'],
+    ],
+    defaultValue: '1.6',
+  },
+  {
+    key: 'letterSpacing',
+    label: 'Jarak antarhuruf',
+    options: [
+      ['-0.5px', '-0.5 px'], ['-0.25px', '-0.25 px'],
+      ['0px', 'Normal'], ['0.25px', '0.25 px'],
+      ['0.5px', '0.5 px'], ['0.75px', '0.75 px'],
+      ['1px', '1 px'],
+    ],
+    defaultValue: '0px',
+  },
+  {
+    key: 'textAlign',
+    label: 'Perataan teks',
+    options: [
+      ['left', 'Rata kiri'],
+      ['center', 'Rata tengah'],
+      ['right', 'Rata kanan'],
+    ],
+    defaultValue: 'left',
+  },
+];
+
+/* =========================================================
+   BANNER ASPECT RATIO OPTIONS
+========================================================= */
+
+const BANNER_ASPECT_RATIO_OPTIONS = [
+  { value: 'auto', label: 'Auto - Ikuti gambar asli' },
+  { value: '16 / 9', label: '16:9 - Landscape' },
+  { value: '4 / 3', label: '4:3 - Standard' },
+  { value: '3 / 2', label: '3:2 - Foto' },
+  { value: '21 / 9', label: '21:9 - Ultrawide' },
+  { value: '4 / 1', label: '4:1 - Banner lebar' },
+  { value: '3 / 1', label: '3:1 - Banner horizontal' },
+  { value: '1 / 1', label: '1:1 - Persegi' },
+  { value: '9 / 16', label: '9:16 - Portrait' },
+  { value: 'custom', label: 'Custom - Atur sendiri' },
+];
+
+const BANNER_CUSTOM_RATIO_DEFAULTS = {
+  desktop: { width: 1200, height: 300 },
+  mobile: { width: 720, height: 960 },
+};
+
+/* =========================================================
+   STATS ICON OPTIONS
+========================================================= */
+
+const STATS_ICON_OPTIONS = [
+  { value: 'users', label: 'Pelanggan / Komunitas' },
+  { value: 'shopping-bag', label: 'Pesanan / Belanja' },
+  { value: 'package', label: 'Produk' },
+  { value: 'star', label: 'Rating / Bintang' },
+  { value: 'award', label: 'Penghargaan' },
+  { value: 'clock', label: 'Waktu / Pengalaman' },
+  { value: 'shield-check', label: 'Kepercayaan' },
+  { value: 'truck', label: 'Pengiriman' },
+  { value: 'store', label: 'Toko / Usaha' },
+  { value: 'heart', label: 'Favorit' },
+  { value: 'zap', label: 'Kecepatan' },
+  { value: 'check-circle', label: 'Selesai / Berhasil' },
+];
+
+/* =========================================================
+   FEATURES / SERVICES ICON OPTIONS
+========================================================= */
+
+const FEATURES_ICON_OPTIONS = [
+  { value: 'award', label: 'Penghargaan / Kualitas' },
+  { value: 'badge-check', label: 'Badge / Terverifikasi' },
+  { value: 'check-circle', label: 'Centang / Keunggulan' },
+  { value: 'clock', label: 'Waktu / Cepat' },
+  { value: 'credit-card', label: 'Pembayaran' },
+  { value: 'gift', label: 'Hadiah / Bonus' },
+  { value: 'headphones', label: 'Layanan pelanggan' },
+  { value: 'heart', label: 'Favorit / Kepuasan' },
+  { value: 'map-pin', label: 'Lokasi' },
+  { value: 'message-circle', label: 'Komunikasi' },
+  { value: 'package', label: 'Produk / Paket' },
+  { value: 'shield-check', label: 'Keamanan / Kepercayaan' },
+  { value: 'shopping-bag', label: 'Belanja' },
+  { value: 'smartphone', label: 'Digital / Smartphone' },
+  { value: 'sparkles', label: 'Fitur unggulan' },
+  { value: 'star', label: 'Rating / Kualitas' },
+  { value: 'store', label: 'Toko / Usaha' },
+  { value: 'truck', label: 'Pengiriman' },
+  { value: 'wallet', label: 'Dompet / Pembayaran' },
+  { value: 'zap', label: 'Kecepatan' },
+  { value: 'clipboard-list', label: 'Daftar / Pemesanan' },
+];
+
+/* =========================================================
+   FIELD LABELS AND SECTION TEXT FIELDS
 ========================================================= */
 
 const FIELD_LABELS = {
@@ -167,6 +359,8 @@ const FIELD_LABELS = {
   heading: 'Judul alternatif',
   subtitle: 'Subjudul',
   description: 'Deskripsi',
+  question: 'Pertanyaan',
+  answer: 'Jawaban',
   buttonText: 'Teks tombol utama',
   buttonUrl: 'Link tombol utama',
   ctaText: 'Teks tombol',
@@ -207,99 +401,45 @@ const FIELD_LABELS = {
   message: 'Isi testimoni',
   rating: 'Rating',
   label: 'Label',
+  badge: 'Badge / Label tambahan',
   url: 'URL / Link',
   href: 'URL / Link',
   platform: 'Platform',
-  value: 'Teks',
+  value: 'Nilai statistik',
+  icon: 'Ikon',
 };
 
 const TEXT_FIELDS = {
-  header: [
-    'businessName',
-    'tagline',
-    'buttonText',
-    'buttonUrl',
-  ],
+  header: ['businessName', 'tagline', 'buttonText', 'buttonUrl'],
   hero: [
-    'eyebrow',
-    'title',
-    'subtitle',
-    'description',
-    'imageAlt',
-    'imageCaption',
-    'buttonText',
-    'buttonUrl',
-    'secondaryButtonText',
-    'secondaryButtonUrl',
+    'eyebrow', 'title', 'subtitle', 'description', 'imageAlt',
+    'imageCaption', 'buttonText', 'buttonUrl',
+    'secondaryButtonText', 'secondaryButtonUrl',
   ],
-  about: [
-    'eyebrow',
-    'title',
-    'heading',
-    'description',
-    'imageAlt',
-    'imageCaption',
-  ],
+  about: ['eyebrow', 'title', 'heading', 'description', 'imageAlt', 'imageCaption'],
   products: [
-    'eyebrow',
-    'title',
-    'description',
-    'allCategoriesLabel',
-    'orderButtonText',
-    'addToCartButtonText',
-    'unavailableLabel',
-    'emptyStateTitle',
-    'emptyStateDescription',
+    'eyebrow', 'title', 'description', 'allCategoriesLabel',
+    'orderButtonText', 'addToCartButtonText', 'unavailableLabel',
+    'emptyStateTitle', 'emptyStateDescription',
   ],
-  categories: [
-    'eyebrow',
-    'title',
-    'description',
-  ],
-  gallery: [
-    'eyebrow',
-    'title',
-    'description',
-  ],
-  testimonials: [
-    'eyebrow',
-    'title',
-    'description',
-  ],
+  categories: ['eyebrow', 'title', 'description'],
+  gallery: ['eyebrow', 'title', 'description'],
+  testimonials: ['eyebrow', 'title', 'description'],
+  stats: ['eyebrow', 'title', 'description'],
+  features: ['eyebrow', 'title', 'description'],
+  faq: ['eyebrow', 'title', 'description'],
   location: [
-    'eyebrow',
-    'title',
-    'description',
-    'addressLabel',
-    'address',
-    'googleMapsUrl',
-    'mapEmbedUrl',
-    'mapTitle',
-    'buttonText',
+    'eyebrow', 'title', 'description', 'addressLabel', 'address',
+    'googleMapsUrl', 'mapEmbedUrl', 'mapTitle', 'buttonText',
   ],
   contact: [
-    'eyebrow',
-    'title',
-    'description',
-    'whatsappNumber',
-    'whatsappLabel',
-    'whatsappMessage',
-    'phoneNumber',
-    'phoneLabel',
-    'email',
-    'emailLabel',
-    'address',
-    'addressLabel',
-    'buttonText',
-    'buttonUrl',
+    'eyebrow', 'title', 'description', 'whatsappNumber',
+    'whatsappLabel', 'whatsappMessage', 'phoneNumber',
+    'phoneLabel', 'email', 'emailLabel', 'address',
+    'addressLabel', 'buttonText', 'buttonUrl',
   ],
-  footer: [
-    'businessName',
-    'description',
-    'copyrightPrefix',
-    'copyright',
-    'backToTopText',
-  ],
+  footer: ['businessName', 'description', 'copyrightPrefix', 'copyright', 'backToTopText'],
+  'promo-banner': ['eyebrow', 'title', 'description', 'buttonText'],
 };
 
 const IMAGE_ACCEPT =
@@ -358,9 +498,7 @@ function getSectionType(section) {
 function getSectionTitle(section, contentConfig) {
   const identity = getSectionIdentity(section);
   const sectionType = getSectionType(section);
-
-  const content =
-    contentConfig?.sections?.[identity] || {};
+  const content = contentConfig?.sections?.[identity] || {};
 
   return (
     content.title ||
@@ -400,30 +538,19 @@ function getTestimonialAvatarPath(item) {
 }
 
 function resolveImagePreview(storagePath) {
-  if (
-    !storagePath ||
-    typeof storagePath !== 'string'
-  ) {
+  if (!storagePath || typeof storagePath !== 'string') {
     return '';
   }
 
   try {
     return getStorageImageUrl(storagePath) || '';
   } catch (error) {
-    console.error(
-      'Resolve image preview error:',
-      error
-    );
-
+    console.error('Resolve image preview error:', error);
     return '';
   }
 }
 
-function getSimpleItemLabel(
-  item,
-  index,
-  fallback = 'Item'
-) {
+function getSimpleItemLabel(item, index, fallback = 'Item') {
   return (
     item?.label ||
     item?.title ||
@@ -433,10 +560,6 @@ function getSimpleItemLabel(
   );
 }
 
-/**
- * Mengambil nilai profil untuk preview.
- * Jika field konten sudah ada, string kosong tetap dihormati.
- */
 function getPreviewBusinessValue(
   content,
   field,
@@ -453,20 +576,12 @@ function getPreviewBusinessValue(
   return record?.[recordField] ?? '';
 }
 
-/**
- * Menormalisasi kategori database agar dapat digunakan
- * komponen CategoriesSection dan ProductsSection.
- *
- * Field asli tetap dipertahankan untuk kompatibilitas.
- */
 function normalizePreviewCategory(category) {
   return {
     ...category,
-
     isActive:
       category?.is_active !== false &&
       category?.isActive !== false,
-
     image: Object.prototype.hasOwnProperty.call(
       category || {},
       'image'
@@ -478,6 +593,160 @@ function normalizePreviewCategory(category) {
           ''
         ),
   };
+}
+
+function getEditorCategoryId(category) {
+  return String(
+    category?.id ??
+    category?.category_id ??
+    ''
+  );
+}
+
+function getEditorCategoryName(category) {
+  return (
+    category?.name ||
+    category?.title ||
+    ''
+  );
+}
+
+function getEditorProductCategoryId(product) {
+  return String(
+    product?.category_id ??
+    product?.categoryId ??
+    product?.product_category_id ??
+    ''
+  );
+}
+
+function getThemeSectionColors(designConfig) {
+  const activePalette = PALETTES.find(
+    (palette) => palette.id === designConfig?.themeId
+  ) || PALETTES[0];
+
+  const colors = activePalette.colors;
+
+  return {
+    background: colors.background,
+    surface: colors.surface,
+    title: colors.text,
+    text: colors.text,
+    muted: colors.muted,
+    accent: colors.accent,
+    buttonBackground: colors.primary,
+    buttonText: '#ffffff',
+    border: colors.border,
+  };
+}
+
+/**
+ * Mengubah path Storage menjadi URL publik.
+ * Digunakan untuk gambar banner bisnis pada preview editor.
+ */
+function getBusinessBannerImageUrl(supabase, path) {
+  if (
+    !path ||
+    typeof path !== 'string' ||
+    !path.trim()
+  ) {
+    return '';
+  }
+
+  const { data } = supabase.storage
+    .from('business-assets')
+    .getPublicUrl(path);
+
+  return data?.publicUrl || '';
+}
+
+/**
+ * Format tanggal banner untuk informasi pada galeri editor.
+ */
+function formatBannerDate(value) {
+  if (!value) return '';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(date);
+  } catch {
+    return date.toLocaleString('id-ID');
+  }
+}
+
+/**
+ * Status ini hanya untuk informasi di editor.
+ * Status jadwal tetap diperiksa kembali oleh RPC publik.
+ */
+function getEditorBannerStatus(banner) {
+  if (!banner?.is_active) {
+    return { label: 'Nonaktif', type: 'inactive' };
+  }
+
+  const now = Date.now();
+
+  if (banner.starts_at) {
+    const startsAt = new Date(banner.starts_at).getTime();
+
+    if (Number.isFinite(startsAt) && now < startsAt) {
+      return { label: 'Terjadwal', type: 'scheduled' };
+    }
+  }
+
+  if (banner.ends_at) {
+    const endsAt = new Date(banner.ends_at).getTime();
+
+    if (Number.isFinite(endsAt) && now >= endsAt) {
+      return { label: 'Melewati jadwal', type: 'expired' };
+    }
+  }
+
+  return { label: 'Aktif', type: 'active' };
+}
+
+function normalizeCustomRatioValue(value, fallback) {
+  const parsed = Number(value);
+
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return fallback;
+  }
+
+  return Math.min(10000, Math.max(1, Math.round(parsed)));
+}
+
+/**
+ * Menormalkan posisi fokus gambar dalam rentang 0–100.
+ * Mendukung angka biasa maupun string persentase seperti "45%".
+ */
+function normalizeFocalPointValue(value, fallback = 50) {
+  if (
+    value === undefined ||
+    value === null ||
+    value === ''
+  ) {
+    return fallback;
+  }
+
+  const normalizedValue =
+    typeof value === 'string'
+      ? value.trim().replace(/%$/, '')
+      : value;
+
+  const parsed = Number(normalizedValue);
+
+  if (!Number.isFinite(parsed)) {
+    return fallback;
+  }
+
+  return Math.min(100, Math.max(0, Math.round(parsed)));
 }
 
 /* =========================================================
@@ -497,10 +766,7 @@ function StatusIndicator({ status, error }) {
   if (status === 'saving') {
     return (
       <span className={styles.statusSaving}>
-        <LoaderCircle
-          size={15}
-          className={styles.spin}
-        />
+        <LoaderCircle size={15} className={styles.spin} />
         Menyimpan...
       </span>
     );
@@ -517,10 +783,7 @@ function StatusIndicator({ status, error }) {
 
   return (
     <span className={styles.statusSaving}>
-      <LoaderCircle
-        size={15}
-        className={styles.spin}
-      />
+      <LoaderCircle size={15} className={styles.spin} />
       Memuat...
     </span>
   );
@@ -543,6 +806,7 @@ function FieldEditor({
     'whatsappMessage',
     'emptyStateDescription',
     'message',
+    'answer',
   ].includes(field);
 
   const isUrl = [
@@ -581,16 +845,148 @@ function FieldEditor({
           value={value ?? ''}
           placeholder={
             placeholder ||
-            (
-              isUrl
-                ? 'https://...'
-                : `Masukkan ${label.toLowerCase()}`
-            )
+            (isUrl
+              ? 'https://...'
+              : `Masukkan ${label.toLowerCase()}`)
           }
           onChange={(event) =>
             onChange(event.target.value)
           }
         />
+      )}
+    </label>
+  );
+}
+
+/* =========================================================
+   SECTION COLOR FIELD
+========================================================= */
+
+function SectionColorField({
+  label,
+  value,
+  defaultColor,
+  onChange,
+}) {
+  const currentColor = value || defaultColor || '#ffffff';
+  const isValidHex = /^#[0-9a-fA-F]{6}$/.test(currentColor);
+
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr) auto',
+        alignItems: 'center',
+        gap: 10,
+        padding: '10px 0',
+        borderBottom: '1px solid #edf1ee',
+      }}
+    >
+      <div
+        style={{
+          display: 'grid',
+          gap: 3,
+          minWidth: 0,
+        }}
+      >
+        <strong
+          style={{
+            color: '#34483a',
+            fontSize: 12,
+            fontWeight: 650,
+          }}
+        >
+          {label}
+        </strong>
+
+        <span
+          style={{
+            color: '#8a978f',
+            fontSize: 10,
+          }}
+        >
+          {value ? currentColor.toUpperCase() : 'Mengikuti warna tema'}
+        </span>
+      </div>
+
+      <label
+        title={`Pilih ${label.toLowerCase()}`}
+        style={{
+          position: 'relative',
+          width: 42,
+          height: 36,
+          overflow: 'hidden',
+          display: 'block',
+          border: '1px solid #dce5df',
+          borderRadius: 9,
+          background: currentColor,
+          cursor: 'pointer',
+        }}
+      >
+        <input
+          type="color"
+          value={isValidHex ? currentColor : '#ffffff'}
+          onChange={(event) => onChange(event.target.value)}
+          aria-label={label}
+          style={{
+            position: 'absolute',
+            inset: -8,
+            width: 60,
+            height: 52,
+            padding: 0,
+            border: 0,
+            opacity: 0,
+            cursor: 'pointer',
+          }}
+        />
+      </label>
+    </div>
+  );
+}
+
+/* =========================================================
+   SECTION TYPOGRAPHY FIELD
+========================================================= */
+
+function SectionTypographyField({
+  label,
+  value,
+  defaultValue,
+  options,
+  onChange,
+}) {
+  return (
+    <label
+      className={styles.field}
+      style={{ marginBottom: 12 }}
+    >
+      <span className={styles.fieldLabel}>
+        {label}
+      </span>
+
+      <select
+        className={styles.input}
+        value={value || defaultValue}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        {options.map(([optionValue, optionLabel]) => (
+          <option key={optionValue} value={optionValue}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
+
+      {!value && (
+        <small
+          style={{
+            display: 'block',
+            marginTop: 4,
+            color: '#89968e',
+            fontSize: 10,
+          }}
+        >
+          Menggunakan pengaturan default.
+        </small>
       )}
     </label>
   );
@@ -712,21 +1108,12 @@ function ImageUploadField({
           color: '#16845b',
           fontSize: 12,
           fontWeight: 750,
-          cursor:
-            disabled || uploading
-              ? 'not-allowed'
-              : 'pointer',
-          opacity:
-            disabled || uploading
-              ? 0.6
-              : 1,
+          cursor: disabled || uploading ? 'not-allowed' : 'pointer',
+          opacity: disabled || uploading ? 0.6 : 1,
         }}
       >
         {uploading ? (
-          <LoaderCircle
-            size={15}
-            className={styles.spin}
-          />
+          <LoaderCircle size={15} className={styles.spin} />
         ) : (
           <Upload size={15} />
         )}
@@ -745,9 +1132,7 @@ function ImageUploadField({
           multiple={multiple}
           disabled={disabled || uploading}
           onChange={(event) => {
-            const files = Array.from(
-              event.target.files || []
-            );
+            const files = Array.from(event.target.files || []);
 
             if (files.length) {
               onUpload?.(files);
@@ -793,8 +1178,7 @@ function PaletteSelector({
   designConfig,
   onChange,
 }) {
-  const activeId =
-    designConfig?.themeId || 'fresh-green';
+  const activeId = designConfig?.themeId || 'fresh-green';
 
   return (
     <div className={styles.paletteList}>
@@ -804,30 +1188,16 @@ function PaletteSelector({
           type="button"
           className={[
             styles.paletteButton,
-            activeId === palette.id
-              ? styles.paletteActive
-              : '',
+            activeId === palette.id ? styles.paletteActive : '',
           ]
             .filter(Boolean)
             .join(' ')}
           onClick={() => onChange(palette)}
         >
           <span className={styles.paletteDots}>
-            <span
-              style={{
-                background: palette.colors.primary,
-              }}
-            />
-            <span
-              style={{
-                background: palette.colors.soft,
-              }}
-            />
-            <span
-              style={{
-                background: palette.colors.text,
-              }}
-            />
+            <span style={{ background: palette.colors.primary }} />
+            <span style={{ background: palette.colors.soft }} />
+            <span style={{ background: palette.colors.text }} />
           </span>
 
           <span>{palette.name}</span>
@@ -856,11 +1226,7 @@ function VariantThumbnail({
   const dark = '#34483a';
   const muted = '#cbd7cf';
 
-  const line = (
-    width = '70%',
-    height = 4,
-    color = muted
-  ) => (
+  const line = (width = '70%', height = 4, color = muted) => (
     <span
       style={{
         display: 'block',
@@ -879,8 +1245,7 @@ function VariantThumbnail({
         width,
         height,
         borderRadius: 5,
-        background:
-          'linear-gradient(135deg, #dce9df, #b8d5c2)',
+        background: 'linear-gradient(135deg, #dce9df, #b8d5c2)',
       }}
     />
   );
@@ -928,13 +1293,7 @@ function VariantThumbnail({
   if (sectionType === 'hero') {
     if (id.includes('center') || id.includes('minimal')) {
       preview = (
-        <div
-          style={{
-            ...base,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
+        <div style={{ ...base, alignItems: 'center', justifyContent: 'center' }}>
           {line('25%', 3, primary)}
           {line('65%', 7, dark)}
           {line('48%', 4)}
@@ -951,8 +1310,7 @@ function VariantThumbnail({
           style={{
             ...base,
             justifyContent: 'flex-end',
-            background:
-              'linear-gradient(135deg, #d9e9de, #a8cbb4)',
+            background: 'linear-gradient(135deg, #d9e9de, #a8cbb4)',
           }}
         >
           {line('55%', 6, dark)}
@@ -962,21 +1320,8 @@ function VariantThumbnail({
       );
     } else {
       preview = (
-        <div
-          style={{
-            ...base,
-            flexDirection: 'row',
-            alignItems: 'center',
-          }}
-        >
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 6,
-            }}
-          >
+        <div style={{ ...base, flexDirection: 'row', alignItems: 'center' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {line('80%', 6, dark)}
             {line('90%', 4)}
             {button()}
@@ -989,8 +1334,7 @@ function VariantThumbnail({
                   display: 'block',
                   height: 65,
                   borderRadius: '45% 45% 10px 10px',
-                  background:
-                    'linear-gradient(135deg, #c8e2d1, #8dbb9d)',
+                  background: 'linear-gradient(135deg, #c8e2d1, #8dbb9d)',
                 }}
               />
             ) : (
@@ -1000,18 +1344,10 @@ function VariantThumbnail({
         </div>
       );
     }
-  } else if (
-    ['products', 'categories', 'gallery'].includes(sectionType)
-  ) {
+  } else if (['products', 'categories', 'gallery'].includes(sectionType)) {
     preview = (
       <div style={base}>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 4,
-          }}
-        >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {line('32%', 3, primary)}
           {line('58%', 6, dark)}
         </div>
@@ -1019,9 +1355,7 @@ function VariantThumbnail({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: id.includes('list')
-              ? '1fr'
-              : 'repeat(3, 1fr)',
+            gridTemplateColumns: id.includes('list') ? '1fr' : 'repeat(3, 1fr)',
             gap: 5,
             flex: 1,
           }}
@@ -1035,9 +1369,7 @@ function VariantThumbnail({
                 gap: 3,
                 padding: id.includes('card') ? 3 : 0,
                 borderRadius: 5,
-                border: id.includes('card')
-                  ? '1px solid #e3ebe5'
-                  : 0,
+                border: id.includes('card') ? '1px solid #e3ebe5' : 0,
                 background: '#fff',
               }}
             >
@@ -1051,34 +1383,11 @@ function VariantThumbnail({
     );
   } else if (sectionType === 'header') {
     preview = (
-      <div
-        style={{
-          ...base,
-          gap: 8,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <span
-            style={{
-              width: 18,
-              height: 18,
-              borderRadius: 5,
-              background: primary,
-            }}
-          />
+      <div style={{ ...base, gap: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ width: 18, height: 18, borderRadius: 5, background: primary }} />
 
-          <div
-            style={{
-              display: 'flex',
-              gap: 4,
-            }}
-          >
+          <div style={{ display: 'flex', gap: 4 }}>
             {line('16px', 3)}
             {line('16px', 3)}
             {line('16px', 3)}
@@ -1091,9 +1400,7 @@ function VariantThumbnail({
           style={{
             height: 35,
             borderRadius: id.includes('overlay') ? 8 : 4,
-            background: id.includes('overlay')
-              ? '#dce9df'
-              : '#fff',
+            background: id.includes('overlay') ? '#dce9df' : '#fff',
             border: '1px solid #e4ebe6',
           }}
         />
@@ -1104,9 +1411,7 @@ function VariantThumbnail({
       <div
         style={{
           ...base,
-          flexDirection: id.includes('center')
-            ? 'column'
-            : 'row',
+          flexDirection: id.includes('center') ? 'column' : 'row',
           alignItems: 'center',
         }}
       >
@@ -1119,46 +1424,24 @@ function VariantThumbnail({
           </>
         ) : (
           <>
-            <div
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-              }}
-            >
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
               {line('55%', 4, primary)}
               {line('85%', 7, dark)}
               {line('95%', 3)}
               {line('75%', 3)}
             </div>
-
-            <div style={{ flex: 1 }}>
-              {image('100%', 65)}
-            </div>
+            <div style={{ flex: 1 }}>{image('100%', 65)}</div>
           </>
         )}
       </div>
     );
   } else if (sectionType === 'testimonials') {
     preview = (
-      <div
-        style={{
-          ...base,
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
+      <div style={{ ...base, justifyContent: 'center', alignItems: 'center' }}>
         {line('28%', 4, primary)}
         {line('55%', 6, dark)}
 
-        <div
-          style={{
-            display: 'flex',
-            gap: 5,
-            width: '100%',
-          }}
-        >
+        <div style={{ display: 'flex', gap: 5, width: '100%' }}>
           {Array.from({ length: 3 }).map((_, index) => (
             <span
               key={index}
@@ -1174,24 +1457,119 @@ function VariantThumbnail({
         </div>
       </div>
     );
+  } else if (sectionType === 'stats') {
+    preview = (
+      <div style={{ ...base, flexDirection: 'row', alignItems: 'center' }}>
+        {Array.from({ length: 3 }).map((_, index) => (
+          <span
+            key={index}
+            style={{
+              flex: 1,
+              height: 60,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 5,
+              border: '1px solid #e4ebe6',
+              borderRadius: 6,
+              background: '#fff',
+            }}
+          >
+            <span style={{ width: 20, height: 5, borderRadius: 4, background: primary }} />
+            <span style={{ width: '65%', height: 8, borderRadius: 4, background: dark }} />
+            <span style={{ width: '75%', height: 3, borderRadius: 4, background: muted }} />
+          </span>
+        ))}
+      </div>
+    );
+  } else if (sectionType === 'features') {
+    preview = (
+      <div style={{ ...base, flexDirection: 'row', alignItems: 'center' }}>
+        {Array.from({ length: 3 }).map((_, index) => (
+          <span
+            key={index}
+            style={{
+              flex: 1,
+              height: 64,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 5,
+              padding: 5,
+              border: '1px solid #e4ebe6',
+              borderRadius: id.includes('step') ? 5 : 8,
+              background: '#fff',
+            }}
+          >
+            <span
+              style={{
+                width: id.includes('step') ? 16 : 21,
+                height: id.includes('step') ? 16 : 21,
+                borderRadius: id.includes('step') ? '50%' : 6,
+                background: soft,
+              }}
+            />
+            <span style={{ width: '70%', height: 5, borderRadius: 4, background: dark }} />
+            <span style={{ width: '85%', height: 3, borderRadius: 4, background: muted }} />
+          </span>
+        ))}
+      </div>
+    );
+  } else if (sectionType === 'faq') {
+    preview = (
+      <div style={{ ...base, justifyContent: 'center' }}>
+        {line('28%', 4, primary)}
+        {line('62%', 6, dark)}
+
+        {Array.from({ length: 3 }).map((_, index) => (
+          <span
+            key={index}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 5,
+              width: '100%',
+              minHeight: 13,
+              padding: '3px 6px',
+              border: '1px solid #e4ebe6',
+              borderRadius: id.includes('cards') ? 5 : 3,
+              background: '#fff',
+            }}
+          >
+            <span
+              style={{
+                width: `${58 + index * 8}%`,
+                height: 3,
+                borderRadius: 4,
+                background: index === 0 ? dark : muted,
+              }}
+            />
+
+            <span
+              style={{
+                width: 7,
+                height: 7,
+                flexShrink: 0,
+                borderRadius: '50%',
+                background: soft,
+              }}
+            />
+          </span>
+        ))}
+      </div>
+    );
   } else if (sectionType === 'location') {
     preview = (
       <div
         style={{
           ...base,
-          flexDirection: id.includes('center')
-            ? 'column'
-            : 'row',
+          flexDirection: id.includes('center') ? 'column' : 'row',
         }}
       >
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-          }}
-        >
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
           {line('65%', 6, dark)}
           {line('85%', 4)}
           {line('75%', 4)}
@@ -1212,23 +1590,11 @@ function VariantThumbnail({
     );
   } else if (sectionType === 'contact') {
     preview = (
-      <div
-        style={{
-          ...base,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+      <div style={{ ...base, alignItems: 'center', justifyContent: 'center' }}>
         {line('35%', 4, primary)}
         {line('65%', 7, dark)}
 
-        <div
-          style={{
-            display: 'flex',
-            width: '85%',
-            gap: 5,
-          }}
-        >
+        <div style={{ display: 'flex', width: '85%', gap: 5 }}>
           {card(25)}
           {card(25)}
         </div>
@@ -1238,32 +1604,16 @@ function VariantThumbnail({
     );
   } else if (sectionType === 'footer') {
     preview = (
-      <div
-        style={{
-          ...base,
-          justifyContent: 'flex-end',
-          background: '#30483a',
-        }}
-      >
+      <div style={{ ...base, justifyContent: 'flex-end', background: '#30483a' }}>
         {line('30%', 5, '#fff')}
 
-        <div
-          style={{
-            display: 'flex',
-            gap: 8,
-          }}
-        >
+        <div style={{ display: 'flex', gap: 8 }}>
           {Array.from({
             length: id.includes('columns') ? 3 : 2,
           }).map((_, index) => (
             <span
               key={index}
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 5,
-              }}
+              style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 5 }}
             >
               {line('75%', 3, '#d4e4d9')}
               {line('55%', 3, '#8eaa98')}
@@ -1273,24 +1623,50 @@ function VariantThumbnail({
         </div>
       </div>
     );
-  } else {
+  } else if (sectionType === 'promo-banner') {
     preview = (
       <div
         style={{
           ...base,
-          justifyContent: 'center',
+          flexDirection: 'row',
           alignItems: 'center',
+          justifyContent: 'center',
+          gap: 5,
         }}
       >
+        {id.includes('grid') ? (
+          <>
+            {card(60)}
+            {card(60)}
+            {card(60)}
+          </>
+        ) : id.includes('strip') ? (
+          <>
+            {image('42%', 52)}
+            {image('42%', 52)}
+          </>
+        ) : id.includes('coverflow') ? (
+          <>
+            {image('20%', 35)}
+            {image('58%', 65)}
+            {image('20%', 35)}
+          </>
+        ) : id.includes('slider') || id.includes('slide') ? (
+          <>
+            {image('78%', 65)}
+            <span style={{ color: primary, fontSize: 13, fontWeight: 800 }}>›</span>
+          </>
+        ) : (
+          image('100%', 68)
+        )}
+      </div>
+    );
+  } else {
+    preview = (
+      <div style={{ ...base, justifyContent: 'center', alignItems: 'center' }}>
         {line('55%', 6, dark)}
 
-        <div
-          style={{
-            display: 'flex',
-            width: '90%',
-            gap: 5,
-          }}
-        >
+        <div style={{ display: 'flex', width: '90%', gap: 5 }}>
           {card(35)}
           {card(35)}
           {card(35)}
@@ -1373,10 +1749,7 @@ function VariantSelector({
                 </strong>
 
                 {active && (
-                  <CheckCircle2
-                    size={14}
-                    className={styles.variantCheck}
-                  />
+                  <CheckCircle2 size={14} className={styles.variantCheck} />
                 )}
               </span>
             </button>
@@ -1386,6 +1759,7 @@ function VariantSelector({
     </div>
   );
 }
+
 /* =========================================================
    MAIN EDITOR PAGE
 ========================================================= */
@@ -1407,7 +1781,6 @@ export default function DesainWebsitePage() {
     uploadSectionImage,
   } = useWebsiteDraft();
 
-  // Client Supabase khusus untuk mengambil katalog preview.
   const supabase = useMemo(
     () => createClient(),
     []
@@ -1415,6 +1788,7 @@ export default function DesainWebsitePage() {
 
   const [selectedSectionId, setSelectedSectionId] = useState(null);
   const [leftPanelTab, setLeftPanelTab] = useState('sections');
+  const [rightPanelTab, setRightPanelTab] = useState('content');
   const [previewDevice, setPreviewDevice] = useState('desktop');
   const [showLeftPanel, setShowLeftPanel] = useState(true);
   const [showRightPanel, setShowRightPanel] = useState(true);
@@ -1426,13 +1800,15 @@ export default function DesainWebsitePage() {
   const [uploadedImageUrls, setUploadedImageUrls] = useState({});
   const [imageUploadErrors, setImageUploadErrors] = useState({});
 
-  // Data katalog untuk preview editor.
   const [editorProducts, setEditorProducts] = useState([]);
   const [editorCategories, setEditorCategories] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalogError, setCatalogError] = useState('');
 
-  // State drag and drop section.
+  const [editorBanners, setEditorBanners] = useState([]);
+  const [bannerCatalogLoading, setBannerCatalogLoading] = useState(false);
+  const [bannerCatalogError, setBannerCatalogError] = useState('');
+
   const [draggedSectionId, setDraggedSectionId] = useState(null);
   const [dragOverSectionId, setDragOverSectionId] = useState(null);
 
@@ -1466,6 +1842,27 @@ export default function DesainWebsitePage() {
     ? TEXT_FIELDS[getSectionType(selectedSection)] || []
     : [];
 
+  const selectedSectionStyle = (
+    selectedSection?.style &&
+    typeof selectedSection.style === 'object' &&
+    !Array.isArray(selectedSection.style)
+  )
+    ? selectedSection.style
+    : {};
+
+  const selectedSectionSettings = (
+    selectedSection?.settings &&
+    typeof selectedSection.settings === 'object' &&
+    !Array.isArray(selectedSection.settings)
+  )
+    ? selectedSection.settings
+    : {};
+
+  const themeSectionColors = useMemo(
+    () => getThemeSectionColors(designConfig),
+    [designConfig]
+  );
+
   const editorLayoutClass = [
     styles.editorLayout,
     !showLeftPanel ? styles.leftPanelHidden : '',
@@ -1474,22 +1871,10 @@ export default function DesainWebsitePage() {
     .filter(Boolean)
     .join(' ');
 
-  /**
-   * Mengambil produk, kategori, denominasi, dan form pelanggan
-   * untuk live preview editor.
-   *
-   * Kategori merupakan fitur universal untuk semua bisnis.
-   * Tidak ada pemeriksaan template atau jenis usaha.
-   *
-   * Sumber data:
-   * - products
-   * - product_categories
-   * - product_denominations
-   * - product_form_fields
-   *
-   * Struktur produk tetap dilengkapi denominations dan form_fields
-   * agar kompatibel dengan renderer yang sudah digunakan.
-   */
+  /* -------------------------------------------------------
+     LOAD EDITOR CATALOG
+  ------------------------------------------------------- */
+
   useEffect(() => {
     let cancelled = false;
 
@@ -1506,10 +1891,6 @@ export default function DesainWebsitePage() {
       setCatalogError('');
 
       try {
-        // ======================================
-        // LOAD PRODUCTS
-        // ======================================
-
         const {
           data: productRows,
           error: productsError,
@@ -1520,16 +1901,9 @@ export default function DesainWebsitePage() {
           .order('sort_order')
           .order('created_at');
 
-        if (productsError) {
-          throw productsError;
-        }
+        if (productsError) throw productsError;
 
         const productList = productRows || [];
-
-        // ======================================
-        // LOAD PRODUCT CATEGORIES
-        // UNIVERSAL UNTUK SEMUA BISNIS
-        // ======================================
 
         const {
           data: categoryRows,
@@ -1553,10 +1927,6 @@ export default function DesainWebsitePage() {
             categoryError.message ||
             'Kategori produk gagal dimuat.';
         }
-
-        // ======================================
-        // LOAD DENOMINATIONS & FORM FIELDS
-        // ======================================
 
         const productIds = productList.map(
           (product) => product.id
@@ -1609,65 +1979,35 @@ export default function DesainWebsitePage() {
           formFields = fieldData || [];
         }
 
-        // ======================================
-        // GROUP DENOMINATIONS BY PRODUCT
-        // ======================================
-
         const denominationsMap = new Map();
 
         for (const item of denominations) {
-          if (
-            !denominationsMap.has(item.product_id)
-          ) {
-            denominationsMap.set(
-              item.product_id,
-              []
-            );
+          if (!denominationsMap.has(item.product_id)) {
+            denominationsMap.set(item.product_id, []);
           }
 
-          denominationsMap.get(item.product_id).push(
-            item
-          );
+          denominationsMap.get(item.product_id).push(item);
         }
-
-        // ======================================
-        // GROUP FORM FIELDS BY PRODUCT
-        // ======================================
 
         const formFieldsMap = new Map();
 
         for (const item of formFields) {
           if (!formFieldsMap.has(item.product_id)) {
-            formFieldsMap.set(
-              item.product_id,
-              []
-            );
+            formFieldsMap.set(item.product_id, []);
           }
 
-          formFieldsMap.get(item.product_id).push(
-            item
-          );
+          formFieldsMap.get(item.product_id).push(item);
         }
-
-        // ======================================
-        // BUILD PRODUCTS WITH DETAILS
-        // ======================================
 
         const productsWithDetails = productList.map(
           (product) => ({
             ...product,
-
             denominations:
               denominationsMap.get(product.id) || [],
-
             form_fields:
               formFieldsMap.get(product.id) || [],
           })
         );
-
-        // ======================================
-        // NORMALIZE CATEGORY DATA
-        // ======================================
 
         const normalizedCategories = (
           categoryRows || []
@@ -1711,6 +2051,104 @@ export default function DesainWebsitePage() {
     isLoaded,
   ]);
 
+  /* -------------------------------------------------------
+     LOAD BUSINESS BANNER GALLERY FOR EDITOR PREVIEW
+  ------------------------------------------------------- */
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadEditorBanners() {
+      if (!isLoaded || !businessRecord?.id) {
+        setEditorBanners([]);
+        setBannerCatalogError('');
+        setBannerCatalogLoading(false);
+        return;
+      }
+
+      setBannerCatalogLoading(true);
+      setBannerCatalogError('');
+
+      try {
+        const {
+          data: bannerRows,
+          error: bannerError,
+        } = await supabase
+          .from('business_banners')
+          .select(`
+            id,
+            business_id,
+            title,
+            image_path,
+            mobile_image_path,
+            target_url,
+            alt_text,
+            sort_order,
+            is_active,
+            starts_at,
+            ends_at,
+            created_at,
+            updated_at
+          `)
+          .eq('business_id', businessRecord.id)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: true });
+
+        if (bannerError) throw bannerError;
+
+        const normalizedBanners = (bannerRows || []).map(
+          (banner) => ({
+            ...banner,
+            image_url: getBusinessBannerImageUrl(
+              supabase,
+              banner.image_path
+            ),
+            mobile_image_url: getBusinessBannerImageUrl(
+              supabase,
+              banner.mobile_image_path
+            ),
+          })
+        );
+
+        if (cancelled) return;
+
+        setEditorBanners(normalizedBanners);
+        setBannerCatalogError('');
+      } catch (error) {
+        console.error(
+          'Gagal memuat Galeri Banner preview:',
+          error
+        );
+
+        if (cancelled) return;
+
+        setEditorBanners([]);
+        setBannerCatalogError(
+          error?.message ||
+          'Galeri Banner gagal dimuat. Periksa akses dan kebijakan RLS.'
+        );
+      } finally {
+        if (!cancelled) {
+          setBannerCatalogLoading(false);
+        }
+      }
+    }
+
+    loadEditorBanners();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    supabase,
+    businessRecord?.id,
+    isLoaded,
+  ]);
+
+  /* -------------------------------------------------------
+     BUSINESS PREVIEW DATA
+  ------------------------------------------------------- */
+
   const business = useMemo(() => {
     const record = businessRecord || {};
     const content = contentConfig?.business || {};
@@ -1718,118 +2156,22 @@ export default function DesainWebsitePage() {
     return {
       ...record,
 
-      // Nilai string kosong dari editor tetap dipertahankan.
-      name: getPreviewBusinessValue(
-        content,
-        'name',
-        record,
-        'name'
-      ),
-
-      description: getPreviewBusinessValue(
-        content,
-        'description',
-        record,
-        'description'
-      ),
-
-      tagline: getPreviewBusinessValue(
-        content,
-        'tagline',
-        record,
-        'tagline'
-      ),
-
-      logo_url: getPreviewBusinessValue(
-        content,
-        'logo',
-        record,
-        'logo_url'
-      ),
-
-      cover_url: getPreviewBusinessValue(
-        content,
-        'cover',
-        record,
-        'cover_url'
-      ),
-
-      whatsapp_number: getPreviewBusinessValue(
-        content,
-        'whatsappNumber',
-        record,
-        'whatsapp_number'
-      ),
-
-      phone_number: getPreviewBusinessValue(
-        content,
-        'phoneNumber',
-        record,
-        'phone_number'
-      ),
-
-      email: getPreviewBusinessValue(
-        content,
-        'email',
-        record,
-        'email'
-      ),
-
-      address: getPreviewBusinessValue(
-        content,
-        'address',
-        record,
-        'address'
-      ),
-
-      google_maps_url: getPreviewBusinessValue(
-        content,
-        'googleMapsUrl',
-        record,
-        'google_maps_url'
-      ),
-
-      instagram_url: getPreviewBusinessValue(
-        content,
-        'instagramUrl',
-        record,
-        'instagram_url'
-      ),
-
-      facebook_url: getPreviewBusinessValue(
-        content,
-        'facebookUrl',
-        record,
-        'facebook_url'
-      ),
-
-      tiktok_url: getPreviewBusinessValue(
-        content,
-        'tiktokUrl',
-        record,
-        'tiktok_url'
-      ),
-
-      shopee_url: getPreviewBusinessValue(
-        content,
-        'shopeeUrl',
-        record,
-        'shopee_url'
-      ),
-
-      tokopedia_url: getPreviewBusinessValue(
-        content,
-        'tokopediaUrl',
-        record,
-        'tokopedia_url'
-      ),
-
-      additional_contact: getPreviewBusinessValue(
-        content,
-        'additionalContact',
-        record,
-        'additional_contact'
-      ),
+      name: getPreviewBusinessValue(content, 'name', record, 'name'),
+      description: getPreviewBusinessValue(content, 'description', record, 'description'),
+      tagline: getPreviewBusinessValue(content, 'tagline', record, 'tagline'),
+      logo_url: getPreviewBusinessValue(content, 'logo', record, 'logo_url'),
+      cover_url: getPreviewBusinessValue(content, 'cover', record, 'cover_url'),
+      whatsapp_number: getPreviewBusinessValue(content, 'whatsappNumber', record, 'whatsapp_number'),
+      phone_number: getPreviewBusinessValue(content, 'phoneNumber', record, 'phone_number'),
+      email: getPreviewBusinessValue(content, 'email', record, 'email'),
+      address: getPreviewBusinessValue(content, 'address', record, 'address'),
+      google_maps_url: getPreviewBusinessValue(content, 'googleMapsUrl', record, 'google_maps_url'),
+      instagram_url: getPreviewBusinessValue(content, 'instagramUrl', record, 'instagram_url'),
+      facebook_url: getPreviewBusinessValue(content, 'facebookUrl', record, 'facebook_url'),
+      tiktok_url: getPreviewBusinessValue(content, 'tiktokUrl', record, 'tiktok_url'),
+      shopee_url: getPreviewBusinessValue(content, 'shopeeUrl', record, 'shopee_url'),
+      tokopedia_url: getPreviewBusinessValue(content, 'tokopediaUrl', record, 'tokopedia_url'),
+      additional_contact: getPreviewBusinessValue(content, 'additionalContact', record, 'additional_contact'),
     };
   }, [
     businessRecord,
@@ -1843,6 +2185,7 @@ export default function DesainWebsitePage() {
   const handleSelectSection = (instanceId) => {
     setSelectedSectionId(instanceId);
     setLeftPanelTab('sections');
+    setRightPanelTab('content');
     setMobileEditorTab('properties');
   };
 
@@ -1910,6 +2253,344 @@ export default function DesainWebsitePage() {
   };
 
   /* -------------------------------------------------------
+     PROMO BANNER SELECTION HANDLERS
+  ------------------------------------------------------- */
+
+  const handleBannerSelectionChange = (
+    bannerId,
+    checked
+  ) => {
+    if (
+      !selectedSection ||
+      selectedSection.type !== 'promo-banner' ||
+      !bannerId
+    ) {
+      return;
+    }
+
+    const currentIds = Array.isArray(selectedContent.bannerIds)
+      ? selectedContent.bannerIds
+          .map((item) => (
+            typeof item === 'string' ? item : item?.id
+          ))
+          .filter(Boolean)
+      : [];
+
+    const nextIds = checked
+      ? [
+          ...currentIds.filter(
+            (id) => String(id) !== String(bannerId)
+          ),
+          String(bannerId),
+        ]
+      : currentIds.filter(
+          (id) => String(id) !== String(bannerId)
+        );
+
+    handleContentChange('bannerIds', nextIds);
+  };
+
+  const handleMoveSelectedBanner = (
+    bannerId,
+    direction
+  ) => {
+    if (!selectedSection) return;
+
+    const currentIds = Array.isArray(selectedContent.bannerIds)
+      ? selectedContent.bannerIds
+          .map((item) => (
+            typeof item === 'string' ? item : item?.id
+          ))
+          .filter(Boolean)
+      : [];
+
+    const currentIndex = currentIds.findIndex(
+      (id) => String(id) === String(bannerId)
+    );
+
+    if (currentIndex < 0) return;
+
+    const nextIndex = currentIndex + direction;
+
+    if (nextIndex < 0 || nextIndex >= currentIds.length) {
+      return;
+    }
+
+    const nextIds = [...currentIds];
+
+    [nextIds[currentIndex], nextIds[nextIndex]] = [
+      nextIds[nextIndex],
+      nextIds[currentIndex],
+    ];
+
+    handleContentChange('bannerIds', nextIds);
+  };
+
+  /* -------------------------------------------------------
+     STATS ITEM ORDER HANDLER
+  ------------------------------------------------------- */
+
+  /**
+   * Memindahkan item statistik ke atas atau ke bawah.
+   * Urutan baru disimpan sebagai array items di contentConfig.
+   */
+  const handleMoveStatItem = (itemId, direction) => {
+    if (
+      !selectedSection ||
+      selectedSection.type !== 'stats'
+    ) {
+      return;
+    }
+
+    const currentItems = Array.isArray(selectedContent.items)
+      ? [...selectedContent.items]
+      : [];
+
+    const currentIndex = currentItems.findIndex(
+      (item) => String(item?.id) === String(itemId)
+    );
+
+    if (currentIndex < 0) return;
+
+    const nextIndex = currentIndex + direction;
+
+    if (
+      nextIndex < 0 ||
+      nextIndex >= currentItems.length
+    ) {
+      return;
+    }
+
+    [
+      currentItems[currentIndex],
+      currentItems[nextIndex],
+    ] = [
+      currentItems[nextIndex],
+      currentItems[currentIndex],
+    ];
+
+    handleContentChange('items', currentItems);
+  };
+
+  /* -------------------------------------------------------
+     FEATURES ITEM ORDER HANDLER
+  ------------------------------------------------------- */
+
+  /**
+   * Memindahkan item fitur atau layanan ke atas/bawah.
+   * Urutan baru disimpan pada contentConfig.sections[instanceId].items.
+   */
+  const handleMoveFeatureItem = (itemId, direction) => {
+    if (
+      !selectedSection ||
+      selectedSection.type !== 'features'
+    ) {
+      return;
+    }
+
+    const currentItems = Array.isArray(selectedContent.items)
+      ? [...selectedContent.items]
+      : [];
+
+    const currentIndex = currentItems.findIndex(
+      (item) => String(item?.id) === String(itemId)
+    );
+
+    if (currentIndex < 0) return;
+
+    const nextIndex = currentIndex + direction;
+
+    if (
+      nextIndex < 0 ||
+      nextIndex >= currentItems.length
+    ) {
+      return;
+    }
+
+    [
+      currentItems[currentIndex],
+      currentItems[nextIndex],
+    ] = [
+      currentItems[nextIndex],
+      currentItems[currentIndex],
+    ];
+
+    handleContentChange('items', currentItems);
+  };
+
+  /* -------------------------------------------------------
+     FAQ ITEM ORDER HANDLER
+  ------------------------------------------------------- */
+
+  /**
+   * Memindahkan item FAQ ke atas atau ke bawah.
+   *
+   * Pertanyaan dan jawaban tetap menjadi satu item
+   * agar pasangan Q&A tidak terpisah ketika diurutkan.
+   */
+  const handleMoveFaqItem = (itemId, direction) => {
+    if (
+      !selectedSection ||
+      selectedSection.type !== 'faq'
+    ) {
+      return;
+    }
+
+    const currentItems = Array.isArray(selectedContent.items)
+      ? [...selectedContent.items]
+      : [];
+
+    const currentIndex = currentItems.findIndex(
+      (item) => String(item?.id) === String(itemId)
+    );
+
+    if (currentIndex < 0) return;
+
+    const nextIndex = currentIndex + direction;
+
+    if (
+      nextIndex < 0 ||
+      nextIndex >= currentItems.length
+    ) {
+      return;
+    }
+
+    [
+      currentItems[currentIndex],
+      currentItems[nextIndex],
+    ] = [
+      currentItems[nextIndex],
+      currentItems[currentIndex],
+    ];
+
+    handleContentChange('items', currentItems);
+  };
+
+  /* -------------------------------------------------------
+     SECTION STYLE HANDLERS
+  ------------------------------------------------------- */
+
+  const handleSectionStyleChange = (
+    field,
+    value
+  ) => {
+    if (!selectedSection) return;
+
+    const selectedId = getSectionIdentity(selectedSection);
+
+    setDesignConfig((current) => {
+      if (!current || !Array.isArray(current.sections)) {
+        return current;
+      }
+
+      return {
+        ...current,
+        sections: current.sections.map((section) => {
+          if (getSectionIdentity(section) !== selectedId) {
+            return section;
+          }
+
+          const currentStyle = (
+            section.style &&
+            typeof section.style === 'object' &&
+            !Array.isArray(section.style)
+          )
+            ? section.style
+            : {};
+
+          return {
+            ...section,
+            style: {
+              ...currentStyle,
+              [field]: value,
+            },
+          };
+        }),
+      };
+    });
+  };
+
+  /* -------------------------------------------------------
+     SECTION SETTINGS HANDLERS
+  ------------------------------------------------------- */
+
+  /**
+   * Pengaturan teknis section disimpan di:
+   * designConfig.sections[].settings
+   *
+   * Pengaturan rasio banner dan posisi fokus gambar
+   * menggunakan fungsi ini. Style warna dan tipografi
+   * tetap disimpan terpisah pada .style.
+   */
+  const handleSectionSettingsChange = (
+    field,
+    value
+  ) => {
+    if (!selectedSection || !field) return;
+
+    const selectedId = getSectionIdentity(selectedSection);
+
+    setDesignConfig((current) => {
+      if (!current || !Array.isArray(current.sections)) {
+        return current;
+      }
+
+      return {
+        ...current,
+        sections: current.sections.map((section) => {
+          if (getSectionIdentity(section) !== selectedId) {
+            return section;
+          }
+
+          const currentSettings = (
+            section.settings &&
+            typeof section.settings === 'object' &&
+            !Array.isArray(section.settings)
+          )
+            ? section.settings
+            : {};
+
+          return {
+            ...section,
+            settings: {
+              ...currentSettings,
+              [field]: value,
+            },
+          };
+        }),
+      };
+    });
+  };
+
+  const handleResetSectionStyle = () => {
+    if (!selectedSection) return;
+
+    const selectedId = getSectionIdentity(selectedSection);
+
+    setDesignConfig((current) => {
+      if (!current || !Array.isArray(current.sections)) {
+        return current;
+      }
+
+      return {
+        ...current,
+        sections: current.sections.map((section) => {
+          if (getSectionIdentity(section) !== selectedId) {
+            return section;
+          }
+
+          const {
+            style,
+            ...sectionWithoutStyle
+          } = section;
+
+          return sectionWithoutStyle;
+        }),
+      };
+    });
+  };
+
+  /* -------------------------------------------------------
      IMAGE STATE HELPERS
   ------------------------------------------------------- */
 
@@ -1917,9 +2598,7 @@ export default function DesainWebsitePage() {
     sectionId,
     field,
     itemId = ''
-  ) => (
-    `${sectionId}:${field}:${itemId || 'main'}`
-  );
+  ) => `${sectionId}:${field}:${itemId || 'main'}`;
 
   const getImagePreview = (
     key,
@@ -2071,10 +2750,7 @@ export default function DesainWebsitePage() {
 
       return result;
     } catch (error) {
-      console.error(
-        'Upload section image error:',
-        error
-      );
+      console.error('Upload section image error:', error);
 
       setImageError(
         key,
@@ -2138,9 +2814,7 @@ export default function DesainWebsitePage() {
         );
 
         if (!result?.path) {
-          throw new Error(
-            'Path gambar tidak ditemukan.'
-          );
+          throw new Error('Path gambar tidak ditemukan.');
         }
 
         setContentConfig((current) =>
@@ -2165,10 +2839,7 @@ export default function DesainWebsitePage() {
           }));
         }
       } catch (error) {
-        console.error(
-          'Upload gallery image error:',
-          error
-        );
+        console.error('Upload gallery image error:', error);
 
         setImageError(
           key,
@@ -2219,9 +2890,9 @@ export default function DesainWebsitePage() {
       )
     );
   };
-    /* -------------------------------------------------------
+
+  /* -------------------------------------------------------
      TESTIMONIAL HANDLERS
-     content-config.js v2 menyimpan testimoni pada field "items".
   ------------------------------------------------------- */
 
   const uploadTestimonialAvatar = async (
@@ -2290,15 +2961,11 @@ export default function DesainWebsitePage() {
         removeImagePreview(key);
       }
     } catch (error) {
-      console.error(
-        'Upload testimonial avatar error:',
-        error
-      );
+      console.error('Upload testimonial avatar error:', error);
 
       setImageError(
         key,
-        error?.message ||
-        'Gagal mengunggah foto pelanggan.'
+        error?.message || 'Gagal mengunggah foto pelanggan.'
       );
     } finally {
       setImageUploading(key, false);
@@ -2403,8 +3070,7 @@ export default function DesainWebsitePage() {
     );
 
     const newSection = nextSections.find(
-      (section) =>
-        !existingIds.has(section.instanceId)
+      (section) => !existingIds.has(section.instanceId)
     );
 
     if (!newSection) {
@@ -2427,6 +3093,7 @@ export default function DesainWebsitePage() {
 
     setSelectedSectionId(newSection.instanceId);
     setLeftPanelTab('sections');
+    setRightPanelTab('content');
     setMobileEditorTab('properties');
     setShowAddSection(false);
     setAddingType('hero');
@@ -2455,6 +3122,7 @@ export default function DesainWebsitePage() {
     );
 
     setSelectedSectionId(newInstanceId);
+    setRightPanelTab('content');
     setMobileEditorTab('properties');
   };
 
@@ -2463,11 +3131,7 @@ export default function DesainWebsitePage() {
     const sectionType = getSectionType(section);
 
     if (!sectionId || !sectionType) {
-      console.error(
-        'Identitas section tidak valid:',
-        section
-      );
-
+      console.error('Identitas section tidak valid:', section);
       return;
     }
 
@@ -2477,29 +3141,20 @@ export default function DesainWebsitePage() {
 
     if (!confirmed) return;
 
-    // Hapus section berdasarkan identitas instance.
-    // Tidak ada pengecualian untuk section required.
     setDesignConfig((current) => {
-      if (
-        !current ||
-        !Array.isArray(current.sections)
-      ) {
+      if (!current || !Array.isArray(current.sections)) {
         return current;
       }
 
       const nextSections = current.sections.filter(
-        (item) =>
-          getSectionIdentity(item) !== sectionId
+        (item) => getSectionIdentity(item) !== sectionId
       );
 
-      if (
-        nextSections.length === current.sections.length
-      ) {
+      if (nextSections.length === current.sections.length) {
         console.warn(
           'Section yang akan dihapus tidak ditemukan:',
           sectionId
         );
-
         return current;
       }
 
@@ -2513,10 +3168,9 @@ export default function DesainWebsitePage() {
       removeSectionContent(current, sectionId)
     );
 
-    if (
-      String(selectedSectionId || '') === sectionId
-    ) {
+    if (String(selectedSectionId || '') === sectionId) {
       setSelectedSectionId(null);
+      setRightPanelTab('content');
       setMobileEditorTab('sections');
     }
 
@@ -2526,9 +3180,6 @@ export default function DesainWebsitePage() {
 
   /* -------------------------------------------------------
      VISIBILITY HANDLER
-
-     isVisible yang belum didefinisikan dianggap visible.
-     Klik pertama mengubah visible menjadi hidden (false).
   ------------------------------------------------------- */
 
   const handleToggleVisibility = (section) => {
@@ -2566,10 +3217,7 @@ export default function DesainWebsitePage() {
     setDragOverSectionId(null);
 
     event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData(
-      'text/plain',
-      sectionId
-    );
+    event.dataTransfer.setData('text/plain', sectionId);
   };
 
   const handleSectionDragOver = (
@@ -2604,22 +3252,16 @@ export default function DesainWebsitePage() {
 
     const targetId = getSectionIdentity(targetSection);
 
-    if (
-      !sourceId ||
-      !targetId ||
-      sourceId === targetId
-    ) {
+    if (!sourceId || !targetId || sourceId === targetId) {
       setDraggedSectionId(null);
       setDragOverSectionId(null);
       return;
     }
 
-    const targetRect =
-      event.currentTarget.getBoundingClientRect();
+    const targetRect = event.currentTarget.getBoundingClientRect();
 
     const dropAfter =
-      event.clientY >
-      targetRect.top + targetRect.height / 2;
+      event.clientY > targetRect.top + targetRect.height / 2;
 
     setDesignConfig((current) => {
       const currentSections = getOrderedSections(
@@ -2634,15 +3276,11 @@ export default function DesainWebsitePage() {
       const sourceIndex = nextIds.indexOf(sourceId);
       const targetIndex = nextIds.indexOf(targetId);
 
-      if (
-        sourceIndex < 0 ||
-        targetIndex < 0
-      ) {
+      if (sourceIndex < 0 || targetIndex < 0) {
         return current;
       }
 
       const reorderedIds = [...nextIds];
-
       reorderedIds.splice(sourceIndex, 1);
 
       const targetIndexAfterRemoval =
@@ -2653,47 +3291,34 @@ export default function DesainWebsitePage() {
       }
 
       const insertionIndex =
-        targetIndexAfterRemoval +
-        (dropAfter ? 1 : 0);
+        targetIndexAfterRemoval + (dropAfter ? 1 : 0);
 
-      reorderedIds.splice(
-        insertionIndex,
-        0,
-        sourceId
-      );
+      reorderedIds.splice(insertionIndex, 0, sourceId);
 
       const reorderedConfig = reorderSections(
         current,
         reorderedIds
       );
 
-      if (
-        Array.isArray(reorderedConfig?.sections)
-      ) {
+      if (Array.isArray(reorderedConfig?.sections)) {
         const orderById = new Map(
-          reorderedIds.map((id, index) => [
-            id,
-            index,
-          ])
+          reorderedIds.map((id, index) => [id, index])
         );
 
         return {
           ...reorderedConfig,
+          sections: reorderedConfig.sections.map((item) => {
+            const id = getSectionIdentity(item);
+            const order = orderById.get(id);
 
-          sections: reorderedConfig.sections.map(
-            (item) => {
-              const id = getSectionIdentity(item);
-              const order = orderById.get(id);
+            if (order === undefined) return item;
 
-              if (order === undefined) return item;
-
-              return {
-                ...item,
-                order,
-                sortOrder: order,
-              };
-            }
-          ),
+            return {
+              ...item,
+              order,
+              sortOrder: order,
+            };
+          }),
         };
       }
 
@@ -2711,10 +3336,7 @@ export default function DesainWebsitePage() {
 
   const handlePaletteChange = (palette) => {
     setDesignConfig((current) => {
-      const themed = changeTheme(
-        current,
-        palette.id
-      );
+      const themed = changeTheme(current, palette.id);
 
       return updateThemeColors(
         themed,
@@ -2740,10 +3362,7 @@ export default function DesainWebsitePage() {
     try {
       await publishWebsite();
     } catch (error) {
-      console.error(
-        'Publish website error:',
-        error
-      );
+      console.error('Publish website error:', error);
     } finally {
       setPublishing(false);
     }
@@ -2761,10 +3380,7 @@ export default function DesainWebsitePage() {
     try {
       await reloadDraft();
     } catch (error) {
-      console.error(
-        'Reload website draft error:',
-        error
-      );
+      console.error('Reload website draft error:', error);
     }
   };
 
@@ -2773,10 +3389,7 @@ export default function DesainWebsitePage() {
   ------------------------------------------------------- */
 
   const renderTextFields = () => {
-    if (
-      !selectedSection ||
-      !selectedFields.length
-    ) {
+    if (!selectedSection || !selectedFields.length) {
       return null;
     }
 
@@ -2806,9 +3419,7 @@ export default function DesainWebsitePage() {
   }) => {
     if (!selectedSection) return null;
 
-    const items = Array.isArray(
-      selectedContent[field]
-    )
+    const items = Array.isArray(selectedContent[field])
       ? selectedContent[field]
       : [];
 
@@ -2837,8 +3448,7 @@ export default function DesainWebsitePage() {
           }}
         >
           <Plus size={15} />
-          {addButtonLabel ||
-            `Tambah ${title.toLowerCase()}`}
+          {addButtonLabel || `Tambah ${title.toLowerCase()}`}
         </button>
 
         {items.length === 0 && (
@@ -2853,8 +3463,7 @@ export default function DesainWebsitePage() {
               lineHeight: 1.6,
             }}
           >
-            {emptyMessage ||
-              `Belum ada ${title.toLowerCase()}.`}
+            {emptyMessage || `Belum ada ${title.toLowerCase()}.`}
           </div>
         )}
 
@@ -2874,11 +3483,7 @@ export default function DesainWebsitePage() {
             >
               <div className={styles.subPanelHeading}>
                 <strong>
-                  {getSimpleItemLabel(
-                    item,
-                    index,
-                    title
-                  )}
+                  {getSimpleItemLabel(item, index, title)}
                 </strong>
 
                 <button
@@ -2886,10 +3491,7 @@ export default function DesainWebsitePage() {
                   className={styles.panelToggleButton}
                   style={{ color: '#d34b4b' }}
                   onClick={() =>
-                    handleArrayItemRemove(
-                      field,
-                      itemId
-                    )
+                    handleArrayItemRemove(field, itemId)
                   }
                   aria-label={`Hapus ${title} ${index + 1}`}
                   title="Hapus item"
@@ -2928,21 +3530,12 @@ export default function DesainWebsitePage() {
       return null;
     }
 
-    const columns = Array.isArray(
-      selectedContent.columns
-    )
+    const columns = Array.isArray(selectedContent.columns)
       ? selectedContent.columns
       : [];
 
-    const updateColumn = (
-      columnId,
-      updates
-    ) => {
-      handleArrayItemChange(
-        'columns',
-        columnId,
-        updates
-      );
+    const updateColumn = (columnId, updates) => {
+      handleArrayItemChange('columns', columnId, updates);
     };
 
     const addColumnLink = (column) => {
@@ -2990,8 +3583,7 @@ export default function DesainWebsitePage() {
 
       updateColumn(column.id, {
         links: links.filter(
-          (link) =>
-            String(link.id) !== String(linkId)
+          (link) => String(link.id) !== String(linkId)
         ),
       });
     };
@@ -3042,11 +3634,7 @@ export default function DesainWebsitePage() {
         )}
 
         {columns.map((column, index) => {
-          const columnId = getItemId(
-            column,
-            index
-          );
-
+          const columnId = getItemId(column, index);
           const links = Array.isArray(column.links)
             ? column.links
             : [];
@@ -3070,10 +3658,7 @@ export default function DesainWebsitePage() {
                   className={styles.panelToggleButton}
                   style={{ color: '#d34b4b' }}
                   onClick={() =>
-                    handleArrayItemRemove(
-                      'columns',
-                      columnId
-                    )
+                    handleArrayItemRemove('columns', columnId)
                   }
                   aria-label={`Hapus kolom ${index + 1}`}
                   title="Hapus kolom"
@@ -3086,9 +3671,7 @@ export default function DesainWebsitePage() {
                 field="title"
                 value={column.title || ''}
                 onChange={(value) =>
-                  updateColumn(columnId, {
-                    title: value,
-                  })
+                  updateColumn(columnId, { title: value })
                 }
               />
 
@@ -3096,9 +3679,7 @@ export default function DesainWebsitePage() {
                 field="heading"
                 value={column.heading || ''}
                 onChange={(value) =>
-                  updateColumn(columnId, {
-                    heading: value,
-                  })
+                  updateColumn(columnId, { heading: value })
                 }
               />
 
@@ -3117,9 +3698,7 @@ export default function DesainWebsitePage() {
                 <button
                   type="button"
                   className={styles.secondaryButton}
-                  onClick={() =>
-                    addColumnLink(column)
-                  }
+                  onClick={() => addColumnLink(column)}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -3132,10 +3711,7 @@ export default function DesainWebsitePage() {
                 </button>
 
                 {links.map((link, linkIndex) => {
-                  const linkId = getItemId(
-                    link,
-                    linkIndex
-                  );
+                  const linkId = getItemId(link, linkIndex);
 
                   return (
                     <div
@@ -3149,19 +3725,14 @@ export default function DesainWebsitePage() {
                       }}
                     >
                       <div className={styles.subPanelHeading}>
-                        <strong>
-                          Tautan {linkIndex + 1}
-                        </strong>
+                        <strong>Tautan {linkIndex + 1}</strong>
 
                         <button
                           type="button"
                           className={styles.panelToggleButton}
                           style={{ color: '#d34b4b' }}
                           onClick={() =>
-                            removeColumnLink(
-                              column,
-                              linkId
-                            )
+                            removeColumnLink(column, linkId)
                           }
                           aria-label={`Hapus tautan ${linkIndex + 1}`}
                         >
@@ -3250,17 +3821,13 @@ export default function DesainWebsitePage() {
             field
           );
 
-          const storagePath =
-            selectedContent[field] || '';
+          const storagePath = selectedContent[field] || '';
 
           return (
             <ImageUploadField
               key={field}
               label={label}
-              previewUrl={getImagePreview(
-                key,
-                storagePath
-              )}
+              previewUrl={getImagePreview(key, storagePath)}
               uploading={isImageUploading(key)}
               error={getImageError(key)}
               onUpload={(files) =>
@@ -3293,14 +3860,13 @@ export default function DesainWebsitePage() {
       ? selectedContent.images
       : [];
 
-    const galleryUploading = Object.entries(
-      uploadingImages
-    ).some(
-      ([key, value]) =>
-        key.startsWith(
-          `${selectedSection.instanceId}:gallery:`
-        ) && value
-    );
+    const galleryUploading = Object.entries(uploadingImages)
+      .some(
+        ([key, value]) =>
+          key.startsWith(
+            `${selectedSection.instanceId}:gallery:`
+          ) && value
+      );
 
     return (
       <div className={styles.propertyGroup}>
@@ -3372,10 +3938,7 @@ export default function DesainWebsitePage() {
 
               <ImageUploadField
                 label="Gambar"
-                previewUrl={getImagePreview(
-                  key,
-                  imagePath
-                )}
+                previewUrl={getImagePreview(key, imagePath)}
                 uploading={isImageUploading(key)}
                 error={getImageError(key)}
                 onUpload={(files) =>
@@ -3431,15 +3994,11 @@ export default function DesainWebsitePage() {
   ------------------------------------------------------- */
 
   const renderTestimonialsEditor = () => {
-    if (
-      selectedSection?.type !== 'testimonials'
-    ) {
+    if (selectedSection?.type !== 'testimonials') {
       return null;
     }
 
-    const testimonials = Array.isArray(
-      selectedContent.items
-    )
+    const testimonials = Array.isArray(selectedContent.items)
       ? selectedContent.items
       : [];
 
@@ -3447,9 +4006,7 @@ export default function DesainWebsitePage() {
       <div className={styles.propertyGroup}>
         <div className={styles.subPanelHeading}>
           <strong>Daftar testimoni</strong>
-          <span>
-            {testimonials.length} testimoni
-          </span>
+          <span>{testimonials.length} testimoni</span>
         </div>
 
         <button
@@ -3505,9 +4062,7 @@ export default function DesainWebsitePage() {
               }}
             >
               <div className={styles.subPanelHeading}>
-                <strong>
-                  Pelanggan {index + 1}
-                </strong>
+                <strong>Pelanggan {index + 1}</strong>
 
                 <button
                   type="button"
@@ -3532,10 +4087,7 @@ export default function DesainWebsitePage() {
                 uploading={isImageUploading(key)}
                 error={getImageError(key)}
                 onUpload={(files) =>
-                  uploadTestimonialAvatar(
-                    itemId,
-                    files[0]
-                  )
+                  uploadTestimonialAvatar(itemId, files[0])
                 }
                 onRemove={() => {
                   handleTestimonialChange(
@@ -3603,18 +4155,13 @@ export default function DesainWebsitePage() {
                     handleTestimonialChange(
                       itemId,
                       {
-                        rating: Number(
-                          event.target.value
-                        ),
+                        rating: Number(event.target.value),
                       }
                     )
                   }
                 >
                   {[5, 4, 3, 2, 1].map((rating) => (
-                    <option
-                      key={rating}
-                      value={rating}
-                    >
+                    <option key={rating} value={rating}>
                       {rating} / 5
                     </option>
                   ))}
@@ -3623,6 +4170,2887 @@ export default function DesainWebsitePage() {
             </div>
           );
         })}
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     STATS EDITOR
+  ------------------------------------------------------- */
+
+  const renderStatsEditor = () => {
+    if (selectedSection?.type !== 'stats') {
+      return null;
+    }
+
+    const items = Array.isArray(selectedContent.items)
+      ? selectedContent.items
+      : [];
+
+    const displayOptions = [
+      {
+        field: 'showSectionHeading',
+        label: 'Tampilkan judul dan deskripsi section',
+        defaultChecked: true,
+      },
+      {
+        field: 'showIcons',
+        label: 'Tampilkan ikon statistik',
+        defaultChecked: true,
+      },
+      {
+        field: 'showDescriptions',
+        label: 'Tampilkan keterangan statistik',
+        defaultChecked: true,
+      },
+    ];
+
+    const handleAddStat = () => {
+      handleArrayItemAdd('items', {
+        id: createEditorId('stat'),
+        icon: 'users',
+        value: '',
+        label: '',
+        description: '',
+      });
+    };
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 13,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Kelola statistik usaha
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Masukkan angka dan informasi yang benar-benar menggambarkan usaha Anda. Statistik tidak dibuat otomatis oleh sistem.
+          </p>
+        </div>
+
+        <div className={styles.subPanelHeading}>
+          <strong>Daftar statistik</strong>
+          <span>{items.length} item</span>
+        </div>
+
+        <button
+          type="button"
+          className={styles.secondaryButton}
+          onClick={handleAddStat}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
+            marginBottom: 12,
+          }}
+        >
+          <Plus size={15} />
+          Tambah statistik
+        </button>
+
+        {items.length === 0 && (
+          <div
+            style={{
+              padding: 16,
+              marginBottom: 12,
+              border: '1px dashed #d8e4dc',
+              borderRadius: 10,
+              background: '#f8fbf9',
+              color: '#78877e',
+              fontSize: 11,
+              lineHeight: 1.7,
+              textAlign: 'center',
+            }}
+          >
+            <strong
+              style={{
+                display: 'block',
+                color: '#46584c',
+                fontSize: 12,
+                marginBottom: 5,
+              }}
+            >
+              Belum ada statistik
+            </strong>
+
+            Tambahkan statistik seperti jumlah pelanggan, pesanan selesai, produk, rating, atau lama pengalaman usaha.
+          </div>
+        )}
+
+        {items.map((item, index) => {
+          const itemId = getItemId(item, index);
+
+          return (
+            <div
+              key={itemId}
+              style={{
+                padding: 12,
+                marginBottom: 11,
+                border: '1px solid #e5ece7',
+                borderRadius: 10,
+                background: '#fff',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  marginBottom: 12,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    minWidth: 0,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 27,
+                      height: 27,
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                      borderRadius: 7,
+                      background: '#eaf5ee',
+                      color: '#16845b',
+                      fontSize: 11,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {index + 1}
+                  </span>
+
+                  <strong
+                    style={{
+                      color: '#34483a',
+                      fontSize: 12,
+                    }}
+                  >
+                    Statistik {index + 1}
+                  </strong>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                >
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() =>
+                      handleMoveStatItem(itemId, -1)
+                    }
+                    aria-label={`Pindahkan statistik ${index + 1} ke atas`}
+                    title="Pindahkan ke atas"
+                    style={{
+                      width: 27,
+                      height: 27,
+                      border: '1px solid #dce5df',
+                      borderRadius: 6,
+                      background: '#fff',
+                      color: index === 0 ? '#c3ccc6' : '#52675a',
+                      cursor: index === 0 ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    ↑
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={index === items.length - 1}
+                    onClick={() =>
+                      handleMoveStatItem(itemId, 1)
+                    }
+                    aria-label={`Pindahkan statistik ${index + 1} ke bawah`}
+                    title="Pindahkan ke bawah"
+                    style={{
+                      width: 27,
+                      height: 27,
+                      border: '1px solid #dce5df',
+                      borderRadius: 6,
+                      background: '#fff',
+                      color:
+                        index === items.length - 1
+                          ? '#c3ccc6'
+                          : '#52675a',
+                      cursor:
+                        index === items.length - 1
+                          ? 'not-allowed'
+                          : 'pointer',
+                    }}
+                  >
+                    ↓
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.panelToggleButton}
+                    style={{ color: '#d34b4b' }}
+                    onClick={() =>
+                      handleArrayItemRemove('items', itemId)
+                    }
+                    aria-label={`Hapus statistik ${index + 1}`}
+                    title="Hapus statistik"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  Ikon statistik
+                </span>
+
+                <select
+                  className={styles.input}
+                  value={item?.icon || 'users'}
+                  onChange={(event) =>
+                    handleArrayItemChange(
+                      'items',
+                      itemId,
+                      { icon: event.target.value }
+                    )
+                  }
+                >
+                  {STATS_ICON_OPTIONS.map((option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                    >
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <FieldEditor
+                field="value"
+                value={item?.value ?? ''}
+                placeholder="Contoh: 1.200+, 4.9/5, 24/7"
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'items',
+                    itemId,
+                    { value }
+                  )
+                }
+              />
+
+              <FieldEditor
+                field="label"
+                value={item?.label || ''}
+                placeholder="Contoh: Pelanggan"
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'items',
+                    itemId,
+                    { label: value }
+                  )
+                }
+              />
+
+              <FieldEditor
+                field="description"
+                value={item?.description || ''}
+                placeholder="Keterangan tambahan (opsional)"
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'items',
+                    itemId,
+                    { description: value }
+                  )
+                }
+              />
+            </div>
+          );
+        })}
+
+        <div
+          style={{
+            marginTop: 16,
+            paddingTop: 13,
+            borderTop: '1px solid #e8eee9',
+          }}
+        >
+          <div className={styles.subPanelHeading}>
+            <strong>Pengaturan tampilan</strong>
+          </div>
+
+          {displayOptions.map((option) => (
+            <label
+              key={option.field}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 8,
+                padding: '8px 0',
+                color: '#52675a',
+                fontSize: 11,
+                lineHeight: 1.5,
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={
+                  selectedContent[option.field] === undefined
+                    ? option.defaultChecked
+                    : Boolean(selectedContent[option.field])
+                }
+                onChange={(event) =>
+                  handleContentChange(
+                    option.field,
+                    event.target.checked
+                  )
+                }
+                style={{
+                  marginTop: 2,
+                  accentColor: '#16845b',
+                }}
+              />
+
+              {option.label}
+            </label>
+          ))}
+        </div>
+
+        <div
+          style={{
+            marginTop: 12,
+            padding: 11,
+            borderRadius: 9,
+            background: '#f8faf9',
+            color: '#7b8980',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          Item dengan nilai atau label kosong dapat disimpan sebagai draft, tetapi renderer nantinya hanya akan menampilkan statistik yang memiliki nilai dan label.
+        </div>
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     FEATURES / SERVICES EDITOR
+  ------------------------------------------------------- */
+
+  const renderFeaturesEditor = () => {
+    if (selectedSection?.type !== 'features') {
+      return null;
+    }
+
+    const items = Array.isArray(selectedContent.items)
+      ? selectedContent.items
+      : [];
+
+    const displayOptions = [
+      {
+        field: 'showSectionHeading',
+        label: 'Tampilkan judul dan deskripsi section',
+        defaultChecked: true,
+      },
+      {
+        field: 'showIcons',
+        label: 'Tampilkan ikon fitur atau layanan',
+        defaultChecked: true,
+      },
+      {
+        field: 'showDescriptions',
+        label: 'Tampilkan deskripsi item',
+        defaultChecked: true,
+      },
+      {
+        field: 'showBadges',
+        label: 'Tampilkan badge atau label tambahan',
+        defaultChecked: true,
+      },
+    ];
+
+    const handleAddFeature = () => {
+      handleArrayItemAdd('items', {
+        id: createEditorId('feature'),
+        icon: 'sparkles',
+        title: '',
+        description: '',
+        badge: '',
+      });
+    };
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 13,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Kelola fitur dan layanan
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Tambahkan keunggulan usaha, fasilitas, layanan yang tersedia, atau langkah pemesanan. Isi informasi yang benar-benar disediakan oleh usaha Anda.
+          </p>
+        </div>
+
+        <div className={styles.subPanelHeading}>
+          <strong>Daftar fitur dan layanan</strong>
+          <span>{items.length} item</span>
+        </div>
+
+        <button
+          type="button"
+          className={styles.secondaryButton}
+          onClick={handleAddFeature}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
+            marginBottom: 12,
+          }}
+        >
+          <Plus size={15} />
+          Tambah fitur / layanan
+        </button>
+
+        {items.length === 0 && (
+          <div
+            style={{
+              padding: 16,
+              marginBottom: 12,
+              border: '1px dashed #d8e4dc',
+              borderRadius: 10,
+              background: '#f8fbf9',
+              color: '#78877e',
+              fontSize: 11,
+              lineHeight: 1.7,
+              textAlign: 'center',
+            }}
+          >
+            <strong
+              style={{
+                display: 'block',
+                color: '#46584c',
+                fontSize: 12,
+                marginBottom: 5,
+              }}
+            >
+              Belum ada fitur atau layanan
+            </strong>
+
+            Tambahkan contoh seperti pembayaran aman, pengiriman, layanan pelanggan, garansi, fasilitas, atau tahapan pemesanan.
+          </div>
+        )}
+
+        {items.map((item, index) => {
+          const itemId = getItemId(item, index);
+
+          return (
+            <div
+              key={itemId}
+              style={{
+                padding: 12,
+                marginBottom: 11,
+                border: '1px solid #e5ece7',
+                borderRadius: 10,
+                background: '#fff',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  marginBottom: 12,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    minWidth: 0,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 27,
+                      height: 27,
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                      borderRadius: 7,
+                      background: '#eaf5ee',
+                      color: '#16845b',
+                      fontSize: 11,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {index + 1}
+                  </span>
+
+                  <strong
+                    style={{
+                      color: '#34483a',
+                      fontSize: 12,
+                    }}
+                  >
+                    {item?.title?.trim()
+                      ? item.title
+                      : `Fitur / Layanan ${index + 1}`}
+                  </strong>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                >
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() =>
+                      handleMoveFeatureItem(itemId, -1)
+                    }
+                    aria-label={`Pindahkan fitur ${index + 1} ke atas`}
+                    title="Pindahkan ke atas"
+                    style={{
+                      width: 27,
+                      height: 27,
+                      border: '1px solid #dce5df',
+                      borderRadius: 6,
+                      background: '#fff',
+                      color: index === 0 ? '#c3ccc6' : '#52675a',
+                      cursor: index === 0 ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    ↑
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={index === items.length - 1}
+                    onClick={() =>
+                      handleMoveFeatureItem(itemId, 1)
+                    }
+                    aria-label={`Pindahkan fitur ${index + 1} ke bawah`}
+                    title="Pindahkan ke bawah"
+                    style={{
+                      width: 27,
+                      height: 27,
+                      border: '1px solid #dce5df',
+                      borderRadius: 6,
+                      background: '#fff',
+                      color:
+                        index === items.length - 1
+                          ? '#c3ccc6'
+                          : '#52675a',
+                      cursor:
+                        index === items.length - 1
+                          ? 'not-allowed'
+                          : 'pointer',
+                    }}
+                  >
+                    ↓
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.panelToggleButton}
+                    style={{ color: '#d34b4b' }}
+                    onClick={() =>
+                      handleArrayItemRemove('items', itemId)
+                    }
+                    aria-label={`Hapus fitur atau layanan ${index + 1}`}
+                    title="Hapus fitur atau layanan"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  Ikon fitur / layanan
+                </span>
+
+                <select
+                  className={styles.input}
+                  value={item?.icon || 'sparkles'}
+                  onChange={(event) =>
+                    handleArrayItemChange(
+                      'items',
+                      itemId,
+                      { icon: event.target.value }
+                    )
+                  }
+                >
+                  {FEATURES_ICON_OPTIONS.map((option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                    >
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <FieldEditor
+                field="title"
+                value={item?.title || ''}
+                placeholder="Contoh: Pembayaran Aman"
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'items',
+                    itemId,
+                    { title: value }
+                  )
+                }
+              />
+
+              <FieldEditor
+                field="description"
+                value={item?.description || ''}
+                placeholder="Jelaskan fitur atau layanan secara singkat."
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'items',
+                    itemId,
+                    { description: value }
+                  )
+                }
+              />
+
+              <FieldEditor
+                field="badge"
+                value={item?.badge || ''}
+                placeholder="Contoh: Populer, Gratis, Unggulan (opsional)"
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'items',
+                    itemId,
+                    { badge: value }
+                  )
+                }
+              />
+            </div>
+          );
+        })}
+
+        <div
+          style={{
+            marginTop: 16,
+            paddingTop: 13,
+            borderTop: '1px solid #e8eee9',
+          }}
+        >
+          <div className={styles.subPanelHeading}>
+            <strong>Pengaturan tampilan</strong>
+          </div>
+
+          {displayOptions.map((option) => (
+            <label
+              key={option.field}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 8,
+                padding: '8px 0',
+                color: '#52675a',
+                fontSize: 11,
+                lineHeight: 1.5,
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={
+                  selectedContent[option.field] === undefined
+                    ? option.defaultChecked
+                    : Boolean(selectedContent[option.field])
+                }
+                onChange={(event) =>
+                  handleContentChange(
+                    option.field,
+                    event.target.checked
+                  )
+                }
+                style={{
+                  marginTop: 2,
+                  accentColor: '#16845b',
+                }}
+              />
+
+              {option.label}
+            </label>
+          ))}
+        </div>
+
+        <div
+          style={{
+            marginTop: 12,
+            padding: 11,
+            borderRadius: 9,
+            background: '#f8faf9',
+            color: '#7b8980',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          Item yang belum memiliki judul dapat disimpan sebagai draft, tetapi tidak akan ditampilkan pada website publik. Deskripsi dan badge bersifat opsional.
+        </div>
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     FAQ EDITOR
+  ------------------------------------------------------- */
+
+  const renderFaqEditor = () => {
+    if (selectedSection?.type !== 'faq') {
+      return null;
+    }
+
+    const items = Array.isArray(selectedContent.items)
+      ? selectedContent.items
+      : [];
+
+    const displayOptions = [
+      {
+        field: 'showSectionHeading',
+        label: 'Tampilkan judul dan deskripsi section',
+        defaultChecked: true,
+      },
+      {
+        field: 'showSectionIcon',
+        label: 'Tampilkan ikon pada heading FAQ',
+        defaultChecked: true,
+      },
+      {
+        field: 'showQuestionIcons',
+        label: 'Tampilkan ikon pada pertanyaan',
+        defaultChecked: true,
+      },
+    ];
+
+    const handleAddFaq = () => {
+      handleArrayItemAdd('items', {
+        id: createEditorId('faq'),
+        question: '',
+        answer: '',
+      });
+    };
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 13,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Kelola pertanyaan dan jawaban
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Buat daftar pertanyaan yang sering diajukan pelanggan, misalnya tentang cara pemesanan, pembayaran, pengiriman, produk, atau layanan usaha. Setiap pertanyaan dipasangkan dengan jawabannya.
+          </p>
+        </div>
+
+        <div className={styles.subPanelHeading}>
+          <strong>Daftar FAQ</strong>
+          <span>{items.length} pertanyaan</span>
+        </div>
+
+        <button
+          type="button"
+          className={styles.secondaryButton}
+          onClick={handleAddFaq}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
+            marginBottom: 12,
+          }}
+        >
+          <Plus size={15} />
+          Tambah pertanyaan
+        </button>
+
+        {items.length === 0 && (
+          <div
+            style={{
+              padding: 16,
+              marginBottom: 12,
+              border: '1px dashed #d8e4dc',
+              borderRadius: 10,
+              background: '#f8fbf9',
+              color: '#78877e',
+              fontSize: 11,
+              lineHeight: 1.7,
+              textAlign: 'center',
+            }}
+          >
+            <strong
+              style={{
+                display: 'block',
+                color: '#46584c',
+                fontSize: 12,
+                marginBottom: 5,
+              }}
+            >
+              Belum ada pertanyaan
+            </strong>
+
+            Tambahkan pertanyaan dan jawaban yang dapat membantu pelanggan memahami usaha Anda sebelum melakukan pemesanan.
+          </div>
+        )}
+
+        {items.map((item, index) => {
+          const itemId = getItemId(item, index);
+
+          return (
+            <div
+              key={itemId}
+              style={{
+                padding: 12,
+                marginBottom: 11,
+                border: '1px solid #e5ece7',
+                borderRadius: 10,
+                background: '#fff',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  marginBottom: 12,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    minWidth: 0,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 27,
+                      height: 27,
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                      borderRadius: 7,
+                      background: '#eaf5ee',
+                      color: '#16845b',
+                      fontSize: 11,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {index + 1}
+                  </span>
+
+                  <strong
+                    style={{
+                      color: '#34483a',
+                      fontSize: 12,
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
+                    {item?.question?.trim()
+                      ? item.question
+                      : `Pertanyaan ${index + 1}`}
+                  </strong>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    flexShrink: 0,
+                  }}
+                >
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() =>
+                      handleMoveFaqItem(itemId, -1)
+                    }
+                    aria-label={`Pindahkan pertanyaan ${index + 1} ke atas`}
+                    title="Pindahkan ke atas"
+                    style={{
+                      width: 27,
+                      height: 27,
+                      border: '1px solid #dce5df',
+                      borderRadius: 6,
+                      background: '#fff',
+                      color: index === 0 ? '#c3ccc6' : '#52675a',
+                      cursor: index === 0 ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    ↑
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={index === items.length - 1}
+                    onClick={() =>
+                      handleMoveFaqItem(itemId, 1)
+                    }
+                    aria-label={`Pindahkan pertanyaan ${index + 1} ke bawah`}
+                    title="Pindahkan ke bawah"
+                    style={{
+                      width: 27,
+                      height: 27,
+                      border: '1px solid #dce5df',
+                      borderRadius: 6,
+                      background: '#fff',
+                      color:
+                        index === items.length - 1
+                          ? '#c3ccc6'
+                          : '#52675a',
+                      cursor:
+                        index === items.length - 1
+                          ? 'not-allowed'
+                          : 'pointer',
+                    }}
+                  >
+                    ↓
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.panelToggleButton}
+                    style={{ color: '#d34b4b' }}
+                    onClick={() =>
+                      handleArrayItemRemove('items', itemId)
+                    }
+                    aria-label={`Hapus pertanyaan ${index + 1}`}
+                    title="Hapus pertanyaan"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+
+              <FieldEditor
+                field="question"
+                value={item?.question || ''}
+                placeholder="Contoh: Bagaimana cara melakukan pemesanan?"
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'items',
+                    itemId,
+                    { question: value }
+                  )
+                }
+              />
+
+              <FieldEditor
+                field="answer"
+                value={item?.answer || ''}
+                placeholder="Tuliskan jawaban yang jelas dan mudah dipahami pelanggan."
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'items',
+                    itemId,
+                    { answer: value }
+                  )
+                }
+              />
+
+              <div
+                style={{
+                  marginTop: 7,
+                  color: '#89968e',
+                  fontSize: 10,
+                  lineHeight: 1.5,
+                }}
+              >
+                Pertanyaan dan jawaban disimpan sebagai satu item. Keduanya dapat diedit kapan saja.
+              </div>
+            </div>
+          );
+        })}
+
+        <div
+          style={{
+            marginTop: 16,
+            paddingTop: 13,
+            borderTop: '1px solid #e8eee9',
+          }}
+        >
+          <div className={styles.subPanelHeading}>
+            <strong>Pengaturan tampilan</strong>
+          </div>
+
+          {displayOptions.map((option) => (
+            <label
+              key={option.field}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 8,
+                padding: '8px 0',
+                color: '#52675a',
+                fontSize: 11,
+                lineHeight: 1.5,
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={
+                  selectedContent[option.field] === undefined
+                    ? option.defaultChecked
+                    : Boolean(selectedContent[option.field])
+                }
+                onChange={(event) =>
+                  handleContentChange(
+                    option.field,
+                    event.target.checked
+                  )
+                }
+                style={{
+                  marginTop: 2,
+                  accentColor: '#16845b',
+                }}
+              />
+
+              {option.label}
+            </label>
+          ))}
+        </div>
+
+        <div
+          style={{
+            marginTop: 12,
+            padding: 11,
+            borderRadius: 9,
+            background: '#f8faf9',
+            color: '#7b8980',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          Pertanyaan atau jawaban yang masih kosong tetap tersimpan sebagai draft. FAQ pada website publik hanya menampilkan pasangan pertanyaan dan jawaban yang sudah terisi.
+        </div>
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     CATEGORIES EDITOR
+  ------------------------------------------------------- */
+
+  const renderCategoriesEditor = () => {
+    if (selectedSection?.type !== 'categories') {
+      return null;
+    }
+
+    const categories = (
+      Array.isArray(editorCategories)
+        ? editorCategories
+        : []
+    )
+      .filter((category) => (
+        category &&
+        category.is_active !== false &&
+        category.isActive !== false
+      ))
+      .map((category) => ({
+        id: getEditorCategoryId(category),
+        name: getEditorCategoryName(category),
+      }))
+      .filter((category) => (
+        category.id &&
+        category.name
+      ));
+
+    const selectedCategoryId = String(
+      selectedSectionSettings.categoryId ??
+      selectedSectionSettings.category_id ??
+      selectedSectionSettings.productCategoryId ??
+      ''
+    );
+
+    const selectedCategory = categories.find(
+      (category) =>
+        category.id === selectedCategoryId
+    );
+
+    const matchingProducts = selectedCategoryId
+      ? editorProducts.filter((product) => (
+          product &&
+          product.is_active !== false &&
+          getEditorProductCategoryId(product) ===
+            selectedCategoryId
+        ))
+      : [];
+
+    /* -----------------------------------------
+       CATEGORY CARD SIZE OPTIONS
+    ----------------------------------------- */
+
+    const cardSizeOptions = [
+      {
+        value: 'small',
+        label: 'Small',
+        description: 'Kartu lebih kecil agar lebih banyak produk terlihat.',
+      },
+      {
+        value: 'medium',
+        label: 'Medium',
+        description: 'Ukuran seimbang untuk tampilan kategori.',
+      },
+      {
+        value: 'large',
+        label: 'Large',
+        description: 'Kartu lebih besar dengan area visual lebih luas.',
+      },
+      {
+        value: 'extra-large',
+        label: 'Extra Large',
+        description: 'Kartu paling besar untuk menonjolkan setiap produk.',
+      },
+    ];
+
+    // Mendukung card_size sebagai alias konfigurasi lama.
+    const configuredCardSize = (
+      selectedSectionSettings.cardSize ??
+      selectedSectionSettings.card_size
+    );
+
+    const selectedCardSize = cardSizeOptions.some(
+      (option) => option.value === configuredCardSize
+    )
+      ? configuredCardSize
+      : 'medium';
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 13,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Pilih kategori produk
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Satu section hanya menampilkan produk dari satu
+            kategori. Untuk menampilkan kategori lainnya,
+            duplikasikan section ini lalu pilih kategori berbeda.
+          </p>
+        </div>
+
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>
+            Kategori yang ditampilkan
+          </span>
+
+          <select
+            className={styles.input}
+            value={selectedCategoryId}
+            onChange={(event) =>
+              handleSectionSettingsChange(
+                'categoryId',
+                event.target.value
+              )
+            }
+            disabled={catalogLoading}
+          >
+            <option value="">
+              Pilih kategori produk
+            </option>
+
+            {categories.map((category) => (
+              <option
+                key={category.id}
+                value={category.id}
+              >
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {/* UKURAN KARTU PRODUK CATEGORIES */}
+
+        <div
+          style={{
+            marginTop: 16,
+            paddingTop: 14,
+            borderTop: '1px solid #e8eee9',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Ukuran card produk
+          </strong>
+
+          <p
+            style={{
+              margin: '0 0 11px',
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Atur ukuran kartu produk yang ditampilkan pada
+            kategori ini. Pengaturan berlaku khusus untuk
+            instance Categories yang sedang dipilih.
+          </p>
+
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>
+              Pilih ukuran kartu
+            </span>
+
+            <select
+              className={styles.input}
+              value={selectedCardSize}
+              onChange={(event) =>
+                handleSectionSettingsChange(
+                  'cardSize',
+                  event.target.value
+                )
+              }
+            >
+              {cardSizeOptions.map((option) => (
+                <option
+                  key={option.value}
+                  value={option.value}
+                >
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div
+            style={{
+              padding: 11,
+              borderRadius: 9,
+              background: '#f8faf9',
+              color: '#718078',
+              fontSize: 10,
+              lineHeight: 1.6,
+            }}
+          >
+            {cardSizeOptions.find(
+              (option) => option.value === selectedCardSize
+            )?.description}
+          </div>
+        </div>
+
+        {catalogLoading && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: 11,
+              borderRadius: 8,
+              background: '#f8faf9',
+              color: '#718078',
+              fontSize: 11,
+            }}
+          >
+            <LoaderCircle
+              size={14}
+              className={styles.spin}
+            />
+            Memuat kategori dan produk...
+          </div>
+        )}
+
+        {!catalogLoading && catalogError && (
+          <div
+            role="alert"
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 8,
+              padding: 11,
+              border: '1px solid #f1d2d2',
+              borderRadius: 9,
+              background: '#fff7f7',
+              color: '#b44444',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            <AlertCircle
+              size={15}
+              style={{
+                flexShrink: 0,
+                marginTop: 1,
+              }}
+            />
+
+            <span>{catalogError}</span>
+          </div>
+        )}
+
+        {!catalogLoading &&
+          !catalogError &&
+          categories.length === 0 && (
+            <div
+              style={{
+                padding: 15,
+                border: '1px dashed #d8e4dc',
+                borderRadius: 10,
+                background: '#f8fbf9',
+                textAlign: 'center',
+              }}
+            >
+              <strong
+                style={{
+                  display: 'block',
+                  color: '#46584c',
+                  fontSize: 12,
+                  marginBottom: 5,
+                }}
+              >
+                Belum ada kategori aktif
+              </strong>
+
+              <p
+                style={{
+                  margin: '0 0 11px',
+                  color: '#78877e',
+                  fontSize: 11,
+                  lineHeight: 1.6,
+                }}
+              >
+                Buat kategori dan hubungkan produk melalui
+                halaman pengelolaan produk terlebih dahulu.
+              </p>
+
+              <a
+                href="/dashboard/produk"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  padding: '9px 13px',
+                  borderRadius: 8,
+                  background: '#16845b',
+                  color: '#fff',
+                  fontSize: 11,
+                  fontWeight: 750,
+                  textDecoration: 'none',
+                }}
+              >
+                <Plus size={14} />
+                Kelola produk
+              </a>
+            </div>
+          )}
+
+        {!catalogLoading &&
+          !catalogError &&
+          categories.length > 0 &&
+          selectedCategoryId &&
+          !selectedCategory && (
+            <div
+              role="status"
+              style={{
+                padding: 11,
+                border: '1px solid #f1dfbd',
+                borderRadius: 9,
+                background: '#fffaf0',
+                color: '#89621b',
+                fontSize: 11,
+                lineHeight: 1.6,
+              }}
+            >
+              Kategori yang sebelumnya dipilih tidak
+              ditemukan atau sudah tidak aktif. Silakan
+              pilih kategori lain.
+            </div>
+          )}
+
+        {selectedCategory && (
+          <div
+            style={{
+              marginTop: 12,
+              padding: 12,
+              border: '1px solid #dcebe1',
+              borderRadius: 9,
+              background: '#f8fbf9',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <span
+                  style={{
+                    display: 'block',
+                    color: '#89968e',
+                    fontSize: 10,
+                    marginBottom: 4,
+                  }}
+                >
+                  Kategori terpilih
+                </span>
+
+                <strong
+                  style={{
+                    display: 'block',
+                    color: '#34483a',
+                    fontSize: 13,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {selectedCategory.name}
+                </strong>
+              </div>
+
+              <span
+                style={{
+                  flexShrink: 0,
+                  padding: '5px 9px',
+                  borderRadius: 999,
+                  background: '#e7f6ec',
+                  color: '#187344',
+                  fontSize: 10,
+                  fontWeight: 750,
+                }}
+              >
+                {matchingProducts.length} produk
+              </span>
+            </div>
+
+            {matchingProducts.length === 0 && (
+              <p
+                style={{
+                  margin: '10px 0 0',
+                  color: '#89968e',
+                  fontSize: 10,
+                  lineHeight: 1.6,
+                }}
+              >
+                Belum ada produk aktif yang terhubung
+                dengan kategori ini. Tambahkan produk atau
+                periksa kategori produk pada halaman
+                pengelolaan produk.
+              </p>
+            )}
+          </div>
+        )}
+
+        <div
+          style={{
+            marginTop: 12,
+            padding: 11,
+            borderRadius: 9,
+            background: '#f8faf9',
+            color: '#7b8980',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          Produk akan difilter menggunakan ID kategori
+          yang terhubung pada data produk. Section ini
+          hanya menampilkan foto dan nama produk.
+        </div>
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     PROMO BANNER ASPECT RATIO SETTINGS
+  ------------------------------------------------------- */
+
+  const renderBannerAspectRatioSettings = () => {
+    if (selectedSection?.type !== 'promo-banner') {
+      return null;
+    }
+
+    const settings = selectedSectionSettings;
+
+    const ratioDevices = [
+      {
+        id: 'desktop',
+        label: 'Rasio Desktop',
+        description: 'Digunakan pada tampilan desktop dan layar lebar.',
+        modeKey: 'aspectRatio',
+        widthKey: 'aspectRatioWidth',
+        heightKey: 'aspectRatioHeight',
+        defaults: BANNER_CUSTOM_RATIO_DEFAULTS.desktop,
+      },
+      {
+        id: 'mobile',
+        label: 'Rasio Mobile',
+        description: 'Dapat menggunakan rasio tersendiri untuk gambar mobile.',
+        modeKey: 'mobileAspectRatio',
+        widthKey: 'mobileAspectRatioWidth',
+        heightKey: 'mobileAspectRatioHeight',
+        defaults: BANNER_CUSTOM_RATIO_DEFAULTS.mobile,
+      },
+    ];
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 13,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Atur rasio gambar banner
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Mode Auto mengikuti ukuran asli gambar sehingga banner pendek dan lebar tidak menyisakan ruang kosong berlebihan. Rasio desktop dan mobile dapat diatur secara terpisah.
+          </p>
+        </div>
+
+        {ratioDevices.map((device) => {
+          const currentMode = settings[device.modeKey] || 'auto';
+
+          const customWidth = normalizeCustomRatioValue(
+            settings[device.widthKey],
+            device.defaults.width
+          );
+
+          const customHeight = normalizeCustomRatioValue(
+            settings[device.heightKey],
+            device.defaults.height
+          );
+
+          return (
+            <div
+              key={device.id}
+              style={{
+                padding: 12,
+                marginBottom: 12,
+                border: '1px solid #e5ece7',
+                borderRadius: 10,
+                background: '#fff',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  marginBottom: 9,
+                }}
+              >
+                <span
+                  style={{
+                    width: 29,
+                    height: 29,
+                    display: 'grid',
+                    placeItems: 'center',
+                    borderRadius: 8,
+                    background: '#eaf5ee',
+                    color: '#16845b',
+                    flexShrink: 0,
+                  }}
+                >
+                  {device.id === 'desktop' ? (
+                    <Monitor size={15} />
+                  ) : (
+                    <Smartphone size={15} />
+                  )}
+                </span>
+
+                <div>
+                  <strong
+                    style={{
+                      display: 'block',
+                      color: '#34483a',
+                      fontSize: 12,
+                    }}
+                  >
+                    {device.label}
+                  </strong>
+
+                  <span
+                    style={{
+                      display: 'block',
+                      color: '#89968e',
+                      fontSize: 10,
+                    }}
+                  >
+                    {device.description}
+                  </span>
+                </div>
+              </div>
+
+              <label
+                className={styles.field}
+                style={{
+                  display: 'block',
+                  marginBottom: 10,
+                }}
+              >
+                <span className={styles.fieldLabel}>
+                  Pilih rasio
+                </span>
+
+                <select
+                  className={styles.input}
+                  value={currentMode}
+                  onChange={(event) =>
+                    handleSectionSettingsChange(
+                      device.modeKey,
+                      event.target.value
+                    )
+                  }
+                >
+                  {BANNER_ASPECT_RATIO_OPTIONS.map((option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                    >
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {currentMode === 'custom' && (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: 10,
+                    padding: 11,
+                    border: '1px solid #e8eee9',
+                    borderRadius: 9,
+                    background: '#f8faf9',
+                  }}
+                >
+                  <label
+                    style={{
+                      display: 'grid',
+                      gap: 5,
+                      minWidth: 0,
+                    }}
+                  >
+                    <span
+                      style={{
+                        color: '#52675a',
+                        fontSize: 11,
+                        fontWeight: 700,
+                      }}
+                    >
+                      Lebar rasio
+                    </span>
+
+                    <input
+                      className={styles.input}
+                      type="number"
+                      min="1"
+                      max="10000"
+                      step="1"
+                      value={
+                        settings[device.widthKey] ??
+                        device.defaults.width
+                      }
+                      onChange={(event) => {
+                        const raw = event.target.value;
+
+                        handleSectionSettingsChange(
+                          device.widthKey,
+                          raw === ''
+                            ? ''
+                            : normalizeCustomRatioValue(
+                                raw,
+                                device.defaults.width
+                              )
+                        );
+                      }}
+                    />
+                  </label>
+
+                  <label
+                    style={{
+                      display: 'grid',
+                      gap: 5,
+                      minWidth: 0,
+                    }}
+                  >
+                    <span
+                      style={{
+                        color: '#52675a',
+                        fontSize: 11,
+                        fontWeight: 700,
+                      }}
+                    >
+                      Tinggi rasio
+                    </span>
+
+                    <input
+                      className={styles.input}
+                      type="number"
+                      min="1"
+                      max="10000"
+                      step="1"
+                      value={
+                        settings[device.heightKey] ??
+                        device.defaults.height
+                      }
+                      onChange={(event) => {
+                        const raw = event.target.value;
+
+                        handleSectionSettingsChange(
+                          device.heightKey,
+                          raw === ''
+                            ? ''
+                            : normalizeCustomRatioValue(
+                                raw,
+                                device.defaults.height
+                              )
+                        );
+                      }}
+                    />
+                  </label>
+
+                  <div
+                    style={{
+                      gridColumn: '1 / -1',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      paddingTop: 2,
+                    }}
+                  >
+                    <span
+                      style={{
+                        color: '#718078',
+                        fontSize: 10,
+                      }}
+                    >
+                      Perbandingan rasio
+                    </span>
+
+                    <strong
+                      style={{
+                        color: '#16845b',
+                        fontSize: 12,
+                      }}
+                    >
+                      {customWidth}:{customHeight}
+                    </strong>
+                  </div>
+                </div>
+              )}
+
+              {currentMode === 'auto' && (
+                <div
+                  style={{
+                    padding: 10,
+                    borderRadius: 8,
+                    background: '#f2f8f4',
+                    color: '#547260',
+                    fontSize: 10,
+                    lineHeight: 1.6,
+                  }}
+                >
+                  Gambar akan ditampilkan mengikuti rasio intrinsiknya. Cocok untuk banner yang sangat lebar atau gambar dengan ukuran berbeda-beda.
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        <div
+          style={{
+            padding: 11,
+            borderRadius: 9,
+            background: '#f8faf9',
+            color: '#7b8980',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          Catatan: pilihan rasio manual membentuk area gambar sesuai perbandingan yang dipilih. Pengaturan cara gambar mengisi area (Cover atau Contain), tinggi khusus, dan titik fokus gambar tetap merupakan pengaturan terpisah.
+        </div>
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     PROMO BANNER FOCAL POINT SETTINGS
+  ------------------------------------------------------- */
+
+  const renderBannerFocalPointSettings = () => {
+    if (selectedSection?.type !== 'promo-banner') {
+      return null;
+    }
+
+    const settings = selectedSectionSettings;
+
+    const focusDevices = [
+      {
+        id: 'desktop',
+        label: 'Posisi Fokus Desktop',
+        description: 'Mengatur bagian gambar yang diprioritaskan pada layar desktop dan layar lebar.',
+        xKey: 'focalPointX',
+        yKey: 'focalPointY',
+        fallbackX: 'focalPointX',
+        fallbackY: 'focalPointY',
+      },
+      {
+        id: 'mobile',
+        label: 'Posisi Fokus Mobile',
+        description: 'Mengatur bagian gambar yang diprioritaskan pada layar ponsel. Nilai awal mengikuti posisi Desktop sampai diubah.',
+        xKey: 'mobileFocalPointX',
+        yKey: 'mobileFocalPointY',
+        fallbackX: 'focalPointX',
+        fallbackY: 'focalPointY',
+      },
+    ];
+
+    const renderFocusSlider = ({
+      label,
+      value,
+      settingKey,
+    }) => (
+      <div
+        style={{
+          display: 'grid',
+          gap: 7,
+          padding: '10px 0',
+          borderBottom: '1px solid #edf1ee',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+          }}
+        >
+          <strong
+            style={{
+              color: '#405348',
+              fontSize: 11,
+            }}
+          >
+            {label}
+          </strong>
+
+          <strong
+            style={{
+              minWidth: 46,
+              padding: '5px 7px',
+              borderRadius: 7,
+              background: '#edf7f0',
+              color: '#16845b',
+              fontSize: 11,
+              textAlign: 'center',
+              flexShrink: 0,
+            }}
+          >
+            {value}%
+          </strong>
+        </div>
+
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={value}
+          aria-label={label}
+          onChange={(event) =>
+            handleSectionSettingsChange(
+              settingKey,
+              Number(event.target.value)
+            )
+          }
+          style={{
+            width: '100%',
+            margin: 0,
+            accentColor: '#16845b',
+            cursor: 'pointer',
+          }}
+        />
+
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            color: '#9aa69e',
+            fontSize: 9,
+          }}
+        >
+          <span>
+            {settingKey.endsWith('X') ? 'Kiri (0%)' : 'Atas (0%)'}
+          </span>
+          <span>
+            {settingKey.endsWith('X') ? 'Kanan (100%)' : 'Bawah (100%)'}
+          </span>
+        </div>
+      </div>
+    );
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 13,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Atur posisi fokus gambar
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Geser pengaturan horizontal dan vertikal untuk menentukan bagian gambar yang ingin ditonjolkan ketika gambar menggunakan mode Cover. Posisi Desktop dan Mobile dapat diatur secara terpisah.
+          </p>
+        </div>
+
+        {focusDevices.map((device) => {
+          const fallbackX = (
+            settings[device.fallbackX] ??
+            settings.focusX ??
+            50
+          );
+
+          const fallbackY = (
+            settings[device.fallbackY] ??
+            settings.focusY ??
+            50
+          );
+
+          const xValue = normalizeFocalPointValue(
+            settings[device.xKey] ?? fallbackX,
+            50
+          );
+
+          const yValue = normalizeFocalPointValue(
+            settings[device.yKey] ?? fallbackY,
+            50
+          );
+
+          return (
+            <div
+              key={device.id}
+              style={{
+                padding: 12,
+                marginBottom: 12,
+                border: '1px solid #e5ece7',
+                borderRadius: 10,
+                background: '#fff',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 9,
+                  marginBottom: 4,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    minWidth: 0,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 29,
+                      height: 29,
+                      display: 'grid',
+                      placeItems: 'center',
+                      borderRadius: 8,
+                      background: '#eaf5ee',
+                      color: '#16845b',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {device.id === 'desktop' ? (
+                      <Monitor size={15} />
+                    ) : (
+                      <Smartphone size={15} />
+                    )}
+                  </span>
+
+                  <strong
+                    style={{
+                      color: '#34483a',
+                      fontSize: 12,
+                    }}
+                  >
+                    {device.label}
+                  </strong>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSectionSettingsChange(device.xKey, 50);
+                    handleSectionSettingsChange(device.yKey, 50);
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 5,
+                    minHeight: 29,
+                    padding: '5px 8px',
+                    border: '1px solid #dce9e0',
+                    borderRadius: 7,
+                    background: '#f8fbf9',
+                    color: '#547260',
+                    fontSize: 9,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }}
+                  title="Kembalikan posisi fokus ke tengah"
+                >
+                  <RefreshCw size={11} />
+                  Reset tengah
+                </button>
+              </div>
+
+              <p
+                style={{
+                  margin: '5px 0 7px',
+                  color: '#89968e',
+                  fontSize: 10,
+                  lineHeight: 1.5,
+                }}
+              >
+                {device.description}
+              </p>
+
+              {renderFocusSlider({
+                label: 'Posisi horizontal (X)',
+                value: xValue,
+                settingKey: device.xKey,
+              })}
+
+              {renderFocusSlider({
+                label: 'Posisi vertikal (Y)',
+                value: yValue,
+                settingKey: device.yKey,
+              })}
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  marginTop: 9,
+                  padding: '8px 9px',
+                  borderRadius: 7,
+                  background: '#f8faf9',
+                  color: '#718078',
+                  fontSize: 10,
+                }}
+              >
+                <span>Posisi fokus saat ini</span>
+
+                <strong
+                  style={{
+                    color: '#16845b',
+                    fontSize: 11,
+                  }}
+                >
+                  X: {xValue}% · Y: {yValue}%
+                </strong>
+              </div>
+            </div>
+          );
+        })}
+
+        <div
+          style={{
+            padding: 11,
+            borderRadius: 9,
+            background: '#f8faf9',
+            color: '#7b8980',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          Catatan: 0% berarti sisi kiri atau atas, 50% berarti tengah, dan 100% berarti sisi kanan atau bawah. Pengaturan ini mengubah titik fokus, bukan ukuran atau rasio banner. Efek pemotongan paling terlihat ketika mode gambar menggunakan Cover.
+        </div>
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     PROMO BANNER GALLERY SELECTOR
+  ------------------------------------------------------- */
+
+  const renderPromoBannerEditor = () => {
+    if (selectedSection?.type !== 'promo-banner') {
+      return null;
+    }
+
+    const selectedIds = Array.isArray(selectedContent.bannerIds)
+      ? selectedContent.bannerIds
+          .map((item) => (
+            typeof item === 'string' ? item : item?.id
+          ))
+          .filter(Boolean)
+          .map(String)
+      : [];
+
+    const selectedBannerList = selectedIds
+      .map((id) => (
+        editorBanners.find(
+          (banner) => String(banner.id) === id
+        )
+      ))
+      .filter(Boolean);
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div className={styles.subPanelHeading}>
+          <strong>Galeri Banner Bisnis</strong>
+          <span>{selectedIds.length} dipilih</span>
+        </div>
+
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 13,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Pilih banner untuk section ini
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Pilih satu atau beberapa banner dari Galeri Banner. Urutan banner pada daftar pilihan juga menentukan urutan banner yang digunakan oleh section ini.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            flexWrap: 'wrap',
+            marginBottom: 12,
+          }}
+        >
+          <span style={{ color: '#718078', fontSize: 11 }}>
+            {editorBanners.length} banner tersedia
+          </span>
+
+          <a
+            href="/dashboard/banner"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              color: '#16845b',
+              fontSize: 11,
+              fontWeight: 750,
+              textDecoration: 'none',
+            }}
+          >
+            <ImagePlus size={14} />
+            Kelola Galeri Banner
+          </a>
+        </div>
+
+        {bannerCatalogLoading && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: 13,
+              marginBottom: 10,
+              borderRadius: 9,
+              background: '#f8faf9',
+              color: '#718078',
+              fontSize: 12,
+            }}
+          >
+            <LoaderCircle size={15} className={styles.spin} />
+            Memuat Galeri Banner...
+          </div>
+        )}
+
+        {bannerCatalogError && (
+          <div
+            role="alert"
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 8,
+              padding: 12,
+              marginBottom: 12,
+              border: '1px solid #f1d2d2',
+              borderRadius: 9,
+              background: '#fff7f7',
+              color: '#b44444',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            <AlertCircle
+              size={16}
+              style={{ flexShrink: 0, marginTop: 1 }}
+            />
+            <span>{bannerCatalogError}</span>
+          </div>
+        )}
+
+        {!bannerCatalogLoading &&
+          !bannerCatalogError &&
+          editorBanners.length === 0 && (
+            <div
+              style={{
+                padding: 18,
+                border: '1px dashed #d8e4dc',
+                borderRadius: 10,
+                background: '#f8fbf9',
+                color: '#78877e',
+                textAlign: 'center',
+              }}
+            >
+              <ImagePlus
+                size={25}
+                style={{
+                  margin: '0 auto 9px',
+                  color: '#91a398',
+                }}
+              />
+
+              <strong
+                style={{
+                  display: 'block',
+                  color: '#46584c',
+                  fontSize: 12,
+                  marginBottom: 5,
+                }}
+              >
+                Galeri Banner masih kosong
+              </strong>
+
+              <p
+                style={{
+                  margin: '0 0 12px',
+                  fontSize: 11,
+                  lineHeight: 1.6,
+                }}
+              >
+                Tambahkan banner melalui Galeri Banner Bisnis terlebih dahulu.
+              </p>
+
+              <a
+                href="/dashboard/banner"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  padding: '9px 13px',
+                  borderRadius: 8,
+                  background: '#16845b',
+                  color: '#fff',
+                  fontSize: 11,
+                  fontWeight: 750,
+                  textDecoration: 'none',
+                }}
+              >
+                <Plus size={14} />
+                Buka Galeri Banner
+              </a>
+            </div>
+          )}
+
+        {!bannerCatalogLoading &&
+          editorBanners.map((banner) => {
+            const bannerId = String(banner.id);
+            const checked = selectedIds.includes(bannerId);
+            const status = getEditorBannerStatus(banner);
+            const scheduleParts = [];
+
+            if (banner.starts_at) {
+              scheduleParts.push(
+                `Mulai ${formatBannerDate(banner.starts_at)}`
+              );
+            }
+
+            if (banner.ends_at) {
+              scheduleParts.push(
+                `Berakhir ${formatBannerDate(banner.ends_at)}`
+              );
+            }
+
+            return (
+              <label
+                key={banner.id}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '20px 76px minmax(0, 1fr)',
+                  alignItems: 'start',
+                  gap: 10,
+                  padding: 10,
+                  marginBottom: 9,
+                  border: checked
+                    ? '1px solid #9bc9aa'
+                    : '1px solid #e5ece7',
+                  borderRadius: 10,
+                  background: checked ? '#f4faf6' : '#ffffff',
+                  cursor: 'pointer',
+                  minWidth: 0,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={(event) =>
+                    handleBannerSelectionChange(
+                      bannerId,
+                      event.target.checked
+                    )
+                  }
+                  style={{
+                    width: 16,
+                    height: 16,
+                    margin: '3px 0 0',
+                    accentColor: '#16845b',
+                    cursor: 'pointer',
+                  }}
+                />
+
+                <div
+                  style={{
+                    width: 76,
+                    height: 58,
+                    overflow: 'hidden',
+                    border: '1px solid #e5ece7',
+                    borderRadius: 7,
+                    background: '#f4f7f5',
+                  }}
+                >
+                  {banner.image_url ? (
+                    <img
+                      src={banner.image_url}
+                      alt={banner.alt_text || banner.title || 'Banner'}
+                      loading="lazy"
+                      style={{
+                        display: 'block',
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                      }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        display: 'grid',
+                        width: '100%',
+                        height: '100%',
+                        placeItems: 'center',
+                        color: '#9aa79e',
+                      }}
+                    >
+                      <ImagePlus size={19} />
+                    </div>
+                  )}
+                </div>
+
+                <span style={{ display: 'block', minWidth: 0 }}>
+                  <strong
+                    style={{
+                      display: 'block',
+                      color: '#34483a',
+                      fontSize: 11,
+                      lineHeight: 1.5,
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
+                    {banner.title}
+                  </strong>
+
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      marginTop: 5,
+                      padding: '3px 7px',
+                      borderRadius: 999,
+                      background:
+                        status.type === 'active'
+                          ? '#e7f6ec'
+                          : status.type === 'scheduled'
+                            ? '#fff5df'
+                            : status.type === 'expired'
+                              ? '#fceaea'
+                              : '#eef1ef',
+                      color:
+                        status.type === 'active'
+                          ? '#187344'
+                          : status.type === 'scheduled'
+                            ? '#98600a'
+                            : status.type === 'expired'
+                              ? '#b13b3b'
+                              : '#68746d',
+                      fontSize: 9,
+                      fontWeight: 750,
+                    }}
+                  >
+                    {status.label}
+                  </span>
+
+                  {scheduleParts.length > 0 && (
+                    <span
+                      style={{
+                        display: 'block',
+                        marginTop: 5,
+                        color: '#89968e',
+                        fontSize: 9,
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      {scheduleParts.join(' · ')}
+                    </span>
+                  )}
+
+                  {banner.mobile_image_path && (
+                    <span
+                      style={{
+                        display: 'block',
+                        marginTop: 4,
+                        color: '#718078',
+                        fontSize: 9,
+                      }}
+                    >
+                      Memiliki gambar mobile
+                    </span>
+                  )}
+                </span>
+              </label>
+            );
+          })}
+
+        {selectedIds.length > 0 && (
+          <div
+            style={{
+              marginTop: 15,
+              paddingTop: 13,
+              borderTop: '1px solid #e8eee9',
+            }}
+          >
+            <div className={styles.subPanelHeading}>
+              <strong>Urutan banner terpilih</strong>
+              <span>{selectedBannerList.length} banner</span>
+            </div>
+
+            {selectedBannerList.length === 0 ? (
+              <p
+                style={{
+                  color: '#89968e',
+                  fontSize: 11,
+                  lineHeight: 1.6,
+                }}
+              >
+                Banner yang dipilih tidak ditemukan dalam Galeri Banner saat ini. Pilih ulang banner yang tersedia.
+              </p>
+            ) : (
+              selectedBannerList.map((banner, index) => (
+                <div
+                  key={banner.id}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '24px minmax(0, 1fr) auto',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '8px 0',
+                    borderBottom: '1px solid #edf1ee',
+                  }}
+                >
+                  <span
+                    style={{
+                      color: '#89968e',
+                      fontSize: 10,
+                      fontWeight: 750,
+                    }}
+                  >
+                    {index + 1}.
+                  </span>
+
+                  <span
+                    style={{
+                      color: '#405348',
+                      fontSize: 11,
+                      fontWeight: 650,
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
+                    {banner.title}
+                  </span>
+
+                  <span
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      disabled={index === 0}
+                      onClick={() =>
+                        handleMoveSelectedBanner(banner.id, -1)
+                      }
+                      aria-label={`Pindahkan ${banner.title} ke atas`}
+                      title="Pindahkan ke atas"
+                      style={{
+                        width: 25,
+                        height: 25,
+                        border: '1px solid #dce5df',
+                        borderRadius: 6,
+                        background: '#fff',
+                        color: index === 0 ? '#c3ccc6' : '#52675a',
+                        cursor: index === 0 ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      ↑
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={index === selectedBannerList.length - 1}
+                      onClick={() =>
+                        handleMoveSelectedBanner(banner.id, 1)
+                      }
+                      aria-label={`Pindahkan ${banner.title} ke bawah`}
+                      title="Pindahkan ke bawah"
+                      style={{
+                        width: 25,
+                        height: 25,
+                        border: '1px solid #dce5df',
+                        borderRadius: 6,
+                        background: '#fff',
+                        color:
+                          index === selectedBannerList.length - 1
+                            ? '#c3ccc6'
+                            : '#52675a',
+                        cursor:
+                          index === selectedBannerList.length - 1
+                            ? 'not-allowed'
+                            : 'pointer',
+                      }}
+                    >
+                      ↓
+                    </button>
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        <div
+          style={{
+            marginTop: 16,
+            paddingTop: 14,
+            borderTop: '1px solid #e8eee9',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 9,
+            }}
+          >
+            Ukuran dan rasio banner
+          </strong>
+
+          {renderBannerAspectRatioSettings()}
+        </div>
+
+        <div
+          style={{
+            marginTop: 16,
+            paddingTop: 14,
+            borderTop: '1px solid #e8eee9',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 9,
+            }}
+          >
+            Posisi fokus gambar
+          </strong>
+
+          {renderBannerFocalPointSettings()}
+        </div>
+
+        <div
+          style={{
+            marginTop: 16,
+            paddingTop: 14,
+            borderTop: '1px solid #e8eee9',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 9,
+            }}
+          >
+            Pengaturan teks section
+          </strong>
+
+          {[
+            {
+              field: 'showSectionHeading',
+              label: 'Tampilkan judul dan deskripsi section',
+              defaultChecked: true,
+            },
+            {
+              field: 'showBannerTitle',
+              label: 'Tampilkan judul banner',
+              defaultChecked: true,
+            },
+            {
+              field: 'showButton',
+              label: 'Tampilkan tombol pada banner',
+              defaultChecked: false,
+            },
+          ].map((option) => (
+            <label
+              key={option.field}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 8,
+                padding: '7px 0',
+                color: '#52675a',
+                fontSize: 11,
+                lineHeight: 1.5,
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={
+                  selectedContent[option.field] === undefined
+                    ? option.defaultChecked
+                    : Boolean(selectedContent[option.field])
+                }
+                onChange={(event) =>
+                  handleContentChange(
+                    option.field,
+                    event.target.checked
+                  )
+                }
+                style={{
+                  marginTop: 2,
+                  accentColor: '#16845b',
+                }}
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+
+        <div
+          style={{
+            marginTop: 12,
+            padding: 11,
+            borderRadius: 9,
+            background: '#f8faf9',
+            color: '#7b8980',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          Banner nonaktif dan banner yang belum atau sudah melewati jadwal tetap dapat dilihat pada preview editor. Banner tersebut tidak otomatis ditampilkan kepada pengunjung website publik.
+        </div>
       </div>
     );
   };
@@ -3640,10 +7068,7 @@ export default function DesainWebsitePage() {
           field: 'navigation',
           title: 'Navigasi website',
           itemFields: ['label', 'url'],
-          initialItem: {
-            label: '',
-            url: '',
-          },
+          initialItem: { label: '', url: '' },
           emptyMessage:
             'Belum ada menu navigasi. Tambahkan menu yang ingin ditampilkan pada header.',
           addButtonLabel: 'Tambah menu',
@@ -3654,10 +7079,7 @@ export default function DesainWebsitePage() {
           field: 'highlights',
           title: 'Highlight usaha',
           itemFields: ['title', 'description'],
-          initialItem: {
-            title: '',
-            description: '',
-          },
+          initialItem: { title: '', description: '' },
           emptyMessage:
             'Belum ada highlight. Tambahkan keunggulan atau informasi singkat tentang usaha.',
           addButtonLabel: 'Tambah highlight',
@@ -3667,11 +7089,7 @@ export default function DesainWebsitePage() {
         return renderSimpleArrayEditor({
           field: 'socialLinks',
           title: 'Social links',
-          itemFields: [
-            'platform',
-            'label',
-            'url',
-          ],
+          itemFields: ['platform', 'label', 'url'],
           initialItem: {
             platform: '',
             label: '',
@@ -3691,10 +7109,7 @@ export default function DesainWebsitePage() {
               field: 'links',
               title: 'Tautan footer',
               itemFields: ['label', 'url'],
-              initialItem: {
-                label: '',
-                url: '',
-              },
+              initialItem: { label: '', url: '' },
               emptyMessage:
                 'Belum ada tautan tambahan pada footer.',
               addButtonLabel: 'Tambah tautan footer',
@@ -3703,11 +7118,7 @@ export default function DesainWebsitePage() {
             {renderSimpleArrayEditor({
               field: 'socialLinks',
               title: 'Media sosial footer',
-              itemFields: [
-                'platform',
-                'label',
-                'url',
-              ],
+              itemFields: ['platform', 'label', 'url'],
               initialItem: {
                 platform: '',
                 label: '',
@@ -3723,6 +7134,300 @@ export default function DesainWebsitePage() {
       default:
         return null;
     }
+  };
+
+  /* -------------------------------------------------------
+     COLOR SETTINGS PANEL
+  ------------------------------------------------------- */
+
+  const renderColorSettingsPanel = () => {
+    if (!selectedSection) return null;
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 12,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Warna khusus section
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Atur warna bagian ini tanpa mengubah section lain. Warna yang belum diubah tetap mengikuti tema website.
+          </p>
+        </div>
+
+        {SECTION_COLOR_FIELDS.map((field) => (
+          <SectionColorField
+            key={field.key}
+            label={field.label}
+            value={selectedSectionStyle[field.key] || ''}
+            defaultColor={
+              themeSectionColors[field.key] ||
+              field.defaultColor
+            }
+            onChange={(value) =>
+              handleSectionStyleChange(field.key, value)
+            }
+          />
+        ))}
+
+        <button
+          type="button"
+          className={styles.secondaryButton}
+          onClick={handleResetSectionStyle}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
+            width: '100%',
+            marginTop: 16,
+          }}
+        >
+          <RefreshCw size={14} />
+          Kembalikan style ke default
+        </button>
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     TYPOGRAPHY SETTINGS PANEL
+  ------------------------------------------------------- */
+
+  const renderTypographySettingsPanel = () => {
+    if (!selectedSection) return null;
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 14,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Tipografi khusus section
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Atur karakter tulisan section ini. Pengaturan tipografi tidak mengubah section lainnya.
+          </p>
+        </div>
+
+        <SectionTypographyField
+          label="Jenis font"
+          value={selectedSectionStyle.fontFamily || ''}
+          defaultValue={FONT_FAMILIES[0].value}
+          options={FONT_FAMILIES.map((font) => [
+            font.value,
+            font.label,
+          ])}
+          onChange={(value) =>
+            handleSectionStyleChange('fontFamily', value)
+          }
+        />
+
+        {TYPOGRAPHY_FIELDS.map((field) => (
+          <SectionTypographyField
+            key={field.key}
+            label={field.label}
+            value={selectedSectionStyle[field.key] || ''}
+            defaultValue={field.defaultValue}
+            options={field.options}
+            onChange={(value) =>
+              handleSectionStyleChange(field.key, value)
+            }
+          />
+        ))}
+
+        <button
+          type="button"
+          className={styles.secondaryButton}
+          onClick={handleResetSectionStyle}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
+            width: '100%',
+            marginTop: 6,
+          }}
+        >
+          <RefreshCw size={14} />
+          Kembalikan style ke default
+        </button>
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     PRODUCTS CARD SIZE SETTINGS
+  ------------------------------------------------------- */
+
+  const renderProductsCardSizeSettings = () => {
+    if (selectedSection?.type !== 'products') {
+      return null;
+    }
+
+    const cardSizeOptions = [
+      {
+        value: 'small',
+        label: 'Small',
+        description: 'Kartu lebih kecil agar lebih banyak produk terlihat.',
+      },
+      {
+        value: 'medium',
+        label: 'Medium',
+        description: 'Ukuran seimbang untuk tampilan katalog.',
+      },
+      {
+        value: 'large',
+        label: 'Large',
+        description: 'Kartu lebih besar dengan area visual lebih luas.',
+      },
+      {
+        value: 'extra-large',
+        label: 'Extra Large',
+        description: 'Kartu paling besar untuk menonjolkan setiap produk.',
+      },
+    ];
+
+    const selectedCardSize = cardSizeOptions.some(
+      (option) => option.value === selectedSectionSettings.cardSize
+    )
+      ? selectedSectionSettings.cardSize
+      : 'medium';
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 13,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Atur ukuran kartu produk
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Ukuran ini berlaku khusus untuk section Products yang sedang dipilih. Setiap section Products dapat memiliki ukuran kartu yang berbeda.
+          </p>
+        </div>
+
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>
+            Ukuran card produk
+          </span>
+
+          <select
+            className={styles.input}
+            value={selectedCardSize}
+            onChange={(event) =>
+              handleSectionSettingsChange(
+                'cardSize',
+                event.target.value
+              )
+            }
+          >
+            {cardSizeOptions.map((option) => (
+              <option
+                key={option.value}
+                value={option.value}
+              >
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div
+          style={{
+            padding: 11,
+            borderRadius: 9,
+            background: '#f8faf9',
+            color: '#718078',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          {cardSizeOptions.find(
+            (option) => option.value === selectedCardSize
+          )?.description}
+        </div>
+
+        <div
+          style={{
+            marginTop: 10,
+            padding: 11,
+            border: '1px solid #e5ece7',
+            borderRadius: 9,
+            background: '#ffffff',
+            color: '#718078',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          Pengaturan ukuran kartu terpisah dari pilihan tampilan. Anda tetap dapat menggunakan ukuran Small, Medium, Large, atau Extra Large pada variant Card Slider.
+        </div>
+      </div>
+    );
   };
 
   /* -------------------------------------------------------
@@ -3744,8 +7449,25 @@ export default function DesainWebsitePage() {
       );
     }
 
-    const sectionImageEditor =
-      renderSectionImage();
+    const sectionImageEditor = renderSectionImage();
+
+    const propertyTabs = [
+      {
+        id: 'content',
+        label: 'Konten',
+        icon: <Settings2 size={14} />,
+      },
+      {
+        id: 'colors',
+        label: 'Warna',
+        icon: <Palette size={14} />,
+      },
+      {
+        id: 'typography',
+        label: 'Tipografi',
+        icon: <Type size={14} />,
+      },
+    ];
 
     return (
       <>
@@ -3778,109 +7500,381 @@ export default function DesainWebsitePage() {
           </button>
         </div>
 
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: 5,
+            padding: '10px 12px',
+            borderBottom: '1px solid #e8eee9',
+            background: '#fff',
+          }}
+        >
+          {propertyTabs.map((tab) => {
+            const active = rightPanelTab === tab.id;
+
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setRightPanelTab(tab.id)}
+                aria-pressed={active}
+                style={{
+                  minWidth: 0,
+                  minHeight: 37,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  padding: '7px 5px',
+                  border: active
+                    ? '1px solid #b9ddc6'
+                    : '1px solid transparent',
+                  borderRadius: 8,
+                  background: active ? '#eaf5ee' : '#f7f9f7',
+                  color: active ? '#16845b' : '#738078',
+                  fontSize: 11,
+                  fontWeight: active ? 750 : 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className={styles.propertyContent}>
-          <VariantSelector
-            section={selectedSection}
-            onChange={handleVariantChange}
-          />
+          {/* =====================================
+              TAB KONTEN
+          ===================================== */}
 
-          <div
-            aria-hidden="true"
-            style={{
-              height: 1,
-              margin: '4px 0 17px',
-              background: '#e8eee9',
-            }}
-          />
-
-          <div className={styles.propertyGroup}>
-            <h4>Konten section</h4>
-            {renderTextFields()}
-          </div>
-
-          {sectionImageEditor && (
+          {rightPanelTab === 'content' && (
             <>
+              <VariantSelector
+                section={selectedSection}
+                onChange={handleVariantChange}
+              />
+
               <div
                 aria-hidden="true"
                 style={{
                   height: 1,
-                  margin: '17px 0',
+                  margin: '4px 0 17px',
                   background: '#e8eee9',
                 }}
               />
 
               <div className={styles.propertyGroup}>
-                <h4>Gambar</h4>
-                {sectionImageEditor}
+                <h4>Konten section</h4>
+                {renderTextFields()}
               </div>
+
+              {/* Pengaturan khusus ukuran kartu Products */}
+              {selectedSection.type === 'products' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>Ukuran card produk</h4>
+                    {renderProductsCardSizeSettings()}
+                  </div>
+                </>
+              )}
+
+              {selectedSection.type === 'categories' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>Pengaturan kategori produk</h4>
+                    {renderCategoriesEditor()}
+                  </div>
+                </>
+              )}
+
+              {sectionImageEditor && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>Gambar</h4>
+                    {sectionImageEditor}
+                  </div>
+                </>
+              )}
+
+              {selectedSection.type === 'promo-banner' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>Pilih banner</h4>
+                    {renderPromoBannerEditor()}
+                  </div>
+                </>
+              )}
+
+              {selectedSection.type === 'stats' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>Kelola statistik</h4>
+                    {renderStatsEditor()}
+                  </div>
+                </>
+              )}
+
+              {selectedSection.type === 'features' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>Kelola fitur dan layanan</h4>
+                    {renderFeaturesEditor()}
+                  </div>
+                </>
+              )}
+
+              {selectedSection.type === 'faq' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>Kelola FAQ</h4>
+                    {renderFaqEditor()}
+                  </div>
+                </>
+              )}
+
+              {selectedSection.type === 'gallery' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>Kelola galeri</h4>
+                    {renderGalleryEditor()}
+                  </div>
+                </>
+              )}
+
+              {selectedSection.type === 'testimonials' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>Kelola testimoni</h4>
+                    {renderTestimonialsEditor()}
+                  </div>
+                </>
+              )}
+
+              {[
+                'header',
+                'about',
+                'contact',
+                'footer',
+              ].includes(selectedSection.type) && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      height: 1,
+                      margin: '17px 0',
+                      background: '#e8eee9',
+                    }}
+                  />
+
+                  <div className={styles.propertyGroup}>
+                    <h4>
+                      {selectedSection.type === 'header'
+                        ? 'Menu navigasi'
+                        : selectedSection.type === 'about'
+                          ? 'Highlight usaha'
+                          : selectedSection.type === 'contact'
+                            ? 'Media sosial'
+                            : 'Konten footer'}
+                    </h4>
+
+                    {renderSectionCollectionEditors()}
+                  </div>
+                </>
+              )}
             </>
           )}
 
-          {selectedSection.type === 'gallery' && (
+          {/* =====================================
+              TAB WARNA
+          ===================================== */}
+
+          {rightPanelTab === 'colors' && (
             <>
               <div
-                aria-hidden="true"
                 style={{
-                  height: 1,
-                  margin: '17px 0',
-                  background: '#e8eee9',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  marginBottom: 14,
                 }}
-              />
+              >
+                <span
+                  style={{
+                    width: 32,
+                    height: 32,
+                    display: 'grid',
+                    placeItems: 'center',
+                    flexShrink: 0,
+                    borderRadius: 9,
+                    background: '#eaf5ee',
+                    color: '#16845b',
+                  }}
+                >
+                  <Palette size={17} />
+                </span>
 
-              <div className={styles.propertyGroup}>
-                <h4>Kelola galeri</h4>
-                {renderGalleryEditor()}
+                <div>
+                  <strong
+                    style={{
+                      display: 'block',
+                      color: '#26382e',
+                      fontSize: 13,
+                    }}
+                  >
+                    Pengaturan warna
+                  </strong>
+
+                  <span
+                    style={{
+                      color: '#89968e',
+                      fontSize: 10,
+                    }}
+                  >
+                    {getTypeName(selectedSection.type)}
+                  </span>
+                </div>
               </div>
+
+              {renderColorSettingsPanel()}
             </>
           )}
 
-          {selectedSection.type === 'testimonials' && (
+          {/* =====================================
+              TAB TIPOGRAFI
+          ===================================== */}
+
+          {rightPanelTab === 'typography' && (
             <>
               <div
-                aria-hidden="true"
                 style={{
-                  height: 1,
-                  margin: '17px 0',
-                  background: '#e8eee9',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  marginBottom: 14,
                 }}
-              />
+              >
+                <span
+                  style={{
+                    width: 32,
+                    height: 32,
+                    display: 'grid',
+                    placeItems: 'center',
+                    flexShrink: 0,
+                    borderRadius: 9,
+                    background: '#eaf5ee',
+                    color: '#16845b',
+                  }}
+                >
+                  <Type size={17} />
+                </span>
 
-              <div className={styles.propertyGroup}>
-                <h4>Kelola testimoni</h4>
-                {renderTestimonialsEditor()}
+                <div>
+                  <strong
+                    style={{
+                      display: 'block',
+                      color: '#26382e',
+                      fontSize: 13,
+                    }}
+                  >
+                    Pengaturan tipografi
+                  </strong>
+
+                  <span
+                    style={{
+                      color: '#89968e',
+                      fontSize: 10,
+                    }}
+                  >
+                    {getTypeName(selectedSection.type)}
+                  </span>
+                </div>
               </div>
-            </>
-          )}
 
-          {[
-            'header',
-            'about',
-            'contact',
-            'footer',
-          ].includes(selectedSection.type) && (
-            <>
-              <div
-                aria-hidden="true"
-                style={{
-                  height: 1,
-                  margin: '17px 0',
-                  background: '#e8eee9',
-                }}
-              />
-
-              <div className={styles.propertyGroup}>
-                <h4>
-                  {selectedSection.type === 'header'
-                    ? 'Menu navigasi'
-                    : selectedSection.type === 'about'
-                      ? 'Highlight usaha'
-                      : selectedSection.type === 'contact'
-                        ? 'Media sosial'
-                        : 'Konten footer'}
-                </h4>
-
-                {renderSectionCollectionEditors()}
-              </div>
+              {renderTypographySettingsPanel()}
             </>
           )}
         </div>
@@ -4023,9 +8017,7 @@ export default function DesainWebsitePage() {
               ? styles.mobileTabActive
               : ''
           }
-          onClick={() =>
-            setMobileEditorTab('sections')
-          }
+          onClick={() => setMobileEditorTab('sections')}
         >
           <Layers3 size={16} />
           Section
@@ -4038,9 +8030,7 @@ export default function DesainWebsitePage() {
               ? styles.mobileTabActive
               : ''
           }
-          onClick={() =>
-            setMobileEditorTab('preview')
-          }
+          onClick={() => setMobileEditorTab('preview')}
         >
           <Monitor size={16} />
           Preview
@@ -4053,9 +8043,7 @@ export default function DesainWebsitePage() {
               ? styles.mobileTabActive
               : ''
           }
-          onClick={() =>
-            setMobileEditorTab('properties')
-          }
+          onClick={() => setMobileEditorTab('properties')}
         >
           <Settings2 size={16} />
           Pengaturan
@@ -4063,7 +8051,10 @@ export default function DesainWebsitePage() {
       </nav>
 
       <div className={editorLayoutClass}>
-        {/* LEFT PANEL */}
+        {/* =====================================
+            LEFT PANEL
+        ===================================== */}
+
         <aside
           className={[
             styles.leftPanel,
@@ -4082,9 +8073,7 @@ export default function DesainWebsitePage() {
                   ? styles.leftPanelTabActive
                   : ''
               }
-              onClick={() =>
-                setLeftPanelTab('sections')
-              }
+              onClick={() => setLeftPanelTab('sections')}
             >
               <Layers3 size={15} />
               Section
@@ -4097,9 +8086,7 @@ export default function DesainWebsitePage() {
                   ? styles.leftPanelTabActive
                   : ''
               }
-              onClick={() =>
-                setLeftPanelTab('colors')
-              }
+              onClick={() => setLeftPanelTab('colors')}
             >
               <Palette size={15} />
               Warna
@@ -4119,9 +8106,7 @@ export default function DesainWebsitePage() {
                 <button
                   type="button"
                   className={styles.panelToggleButton}
-                  onClick={() =>
-                    setShowAddSection(true)
-                  }
+                  onClick={() => setShowAddSection(true)}
                   aria-label="Tambah section"
                   title="Tambah section"
                 >
@@ -4131,21 +8116,11 @@ export default function DesainWebsitePage() {
 
               <div className={styles.sectionList}>
                 {sections.map((section, index) => {
-                  const sectionId =
-                    getSectionIdentity(section);
-
-                  const sectionType =
-                    getSectionType(section);
-
-                  const active =
-                    selectedSectionId === sectionId;
-
-                  const isHidden =
-                    section.visible === false;
-
-                  const isDragging =
-                    draggedSectionId === sectionId;
-
+                  const sectionId = getSectionIdentity(section);
+                  const sectionType = getSectionType(section);
+                  const active = selectedSectionId === sectionId;
+                  const isHidden = section.visible === false;
+                  const isDragging = draggedSectionId === sectionId;
                   const isDropTarget =
                     dragOverSectionId === sectionId &&
                     draggedSectionId !== sectionId;
@@ -4155,32 +8130,18 @@ export default function DesainWebsitePage() {
                       key={sectionId || `section-${index}`}
                       className={[
                         styles.sectionItem,
-                        active
-                          ? styles.sectionItemActive
-                          : '',
-                        isHidden
-                          ? styles.sectionItemHidden
-                          : '',
-                        isDragging
-                          ? styles.sectionDragging
-                          : '',
-                        isDropTarget
-                          ? styles.sectionDragOver
-                          : '',
+                        active ? styles.sectionItemActive : '',
+                        isHidden ? styles.sectionItemHidden : '',
+                        isDragging ? styles.sectionDragging : '',
+                        isDropTarget ? styles.sectionDragOver : '',
                       ]
                         .filter(Boolean)
                         .join(' ')}
                       onDragOver={(event) =>
-                        handleSectionDragOver(
-                          event,
-                          section
-                        )
+                        handleSectionDragOver(event, section)
                       }
                       onDrop={(event) =>
-                        handleSectionDrop(
-                          event,
-                          section
-                        )
+                        handleSectionDrop(event, section)
                       }
                       onDragLeave={(event) => {
                         if (
@@ -4199,15 +8160,9 @@ export default function DesainWebsitePage() {
                         draggable
                         onDragStart={(event) => {
                           event.stopPropagation();
-
-                          handleSectionDragStart(
-                            event,
-                            section
-                          );
+                          handleSectionDragStart(event, section);
                         }}
-                        onDragEnd={
-                          handleSectionDragEnd
-                        }
+                        onDragEnd={handleSectionDragEnd}
                         aria-label={`Geser section ${getSectionTitle(
                           section,
                           contentConfig
@@ -4224,21 +8179,14 @@ export default function DesainWebsitePage() {
                           handleSelectSection(sectionId)
                         }
                       >
-                        <span
-                          className={styles.sectionItemText}
-                        >
+                        <span className={styles.sectionItemText}>
                           <strong>
-                            {getSectionTitle(
-                              section,
-                              contentConfig
-                            )}
+                            {getSectionTitle(section, contentConfig)}
                           </strong>
 
                           <small>
                             {getTypeName(sectionType)}
-                            {isHidden
-                              ? ' · Tersembunyi'
-                              : ''}
+                            {isHidden ? ' · Tersembunyi' : ''}
                           </small>
                         </span>
                       </button>
@@ -4288,7 +8236,6 @@ export default function DesainWebsitePage() {
                           onClick={(event) => {
                             event.preventDefault();
                             event.stopPropagation();
-
                             handleRemoveSection(section);
                           }}
                           title="Hapus section"
@@ -4308,9 +8255,7 @@ export default function DesainWebsitePage() {
               <button
                 type="button"
                 className={styles.addSectionButton}
-                onClick={() =>
-                  setShowAddSection(true)
-                }
+                onClick={() => setShowAddSection(true)}
               >
                 <Plus size={16} />
                 Tambah section
@@ -4322,7 +8267,7 @@ export default function DesainWebsitePage() {
                 <div>
                   <strong>Warna website</strong>
                   <span>
-                    Pilih kombinasi warna untuk website.
+                    Pilih kombinasi warna untuk seluruh website.
                   </span>
                 </div>
               </div>
@@ -4335,7 +8280,10 @@ export default function DesainWebsitePage() {
           )}
         </aside>
 
-        {/* CENTER PREVIEW */}
+        {/* =====================================
+            CENTER PREVIEW
+        ===================================== */}
+
         <main
           className={[
             styles.previewPanel,
@@ -4388,10 +8336,7 @@ export default function DesainWebsitePage() {
                     fontSize: 10,
                   }}
                 >
-                  <LoaderCircle
-                    size={12}
-                    className={styles.spin}
-                  />
+                  <LoaderCircle size={12} className={styles.spin} />
                   Memuat katalog...
                 </span>
               )}
@@ -4411,6 +8356,37 @@ export default function DesainWebsitePage() {
                   Katalog gagal dimuat
                 </span>
               )}
+
+              {bannerCatalogLoading && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    color: '#849188',
+                    fontSize: 10,
+                  }}
+                >
+                  <LoaderCircle size={12} className={styles.spin} />
+                  Memuat banner...
+                </span>
+              )}
+
+              {bannerCatalogError && (
+                <span
+                  title={bannerCatalogError}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    color: '#c04444',
+                    fontSize: 10,
+                  }}
+                >
+                  <AlertCircle size={12} />
+                  Banner gagal dimuat
+                </span>
+              )}
             </div>
 
             <div className={styles.previewToolbarRight}>
@@ -4422,13 +8398,9 @@ export default function DesainWebsitePage() {
                       ? styles.deviceActive
                       : ''
                   }
-                  onClick={() =>
-                    setPreviewDevice('desktop')
-                  }
+                  onClick={() => setPreviewDevice('desktop')}
                   aria-label="Preview desktop"
-                  aria-pressed={
-                    previewDevice === 'desktop'
-                  }
+                  aria-pressed={previewDevice === 'desktop'}
                   title="Desktop"
                 >
                   <Monitor size={16} />
@@ -4441,13 +8413,9 @@ export default function DesainWebsitePage() {
                       ? styles.deviceActive
                       : ''
                   }
-                  onClick={() =>
-                    setPreviewDevice('tablet')
-                  }
+                  onClick={() => setPreviewDevice('tablet')}
                   aria-label="Preview tablet"
-                  aria-pressed={
-                    previewDevice === 'tablet'
-                  }
+                  aria-pressed={previewDevice === 'tablet'}
                   title="Tablet"
                 >
                   <Tablet size={16} />
@@ -4460,13 +8428,9 @@ export default function DesainWebsitePage() {
                       ? styles.deviceActive
                       : ''
                   }
-                  onClick={() =>
-                    setPreviewDevice('mobile')
-                  }
+                  onClick={() => setPreviewDevice('mobile')}
                   aria-label="Preview mobile"
-                  aria-pressed={
-                    previewDevice === 'mobile'
-                  }
+                  aria-pressed={previewDevice === 'mobile'}
                   title="Mobile"
                 >
                   <Smartphone size={16} />
@@ -4520,6 +8484,7 @@ export default function DesainWebsitePage() {
                 contentConfig={contentConfig}
                 products={editorProducts}
                 productCategories={editorCategories}
+                businessBanners={editorBanners}
                 cartEnabled={false}
                 previewMode
                 selectedSectionId={selectedSectionId}
@@ -4529,7 +8494,10 @@ export default function DesainWebsitePage() {
           </div>
         </main>
 
-        {/* RIGHT PANEL */}
+        {/* =====================================
+            RIGHT PANEL
+        ===================================== */}
+
         <aside
           className={[
             styles.rightPanel,
@@ -4544,14 +8512,15 @@ export default function DesainWebsitePage() {
         </aside>
       </div>
 
-      {/* ADD SECTION MODAL */}
+      {/* =====================================
+          ADD SECTION MODAL
+      ===================================== */}
+
       {showAddSection && (
         <div
           className={styles.modalBackdrop}
           onMouseDown={(event) => {
-            if (
-              event.target === event.currentTarget
-            ) {
+            if (event.target === event.currentTarget) {
               setShowAddSection(false);
             }
           }}
@@ -4580,9 +8549,7 @@ export default function DesainWebsitePage() {
               <button
                 type="button"
                 className={styles.panelToggleButton}
-                onClick={() =>
-                  setShowAddSection(false)
-                }
+                onClick={() => setShowAddSection(false)}
                 aria-label="Tutup modal"
               >
                 <X size={18} />
@@ -4600,15 +8567,11 @@ export default function DesainWebsitePage() {
                     type="button"
                     className={[
                       styles.variantCard,
-                      active
-                        ? styles.variantCardActive
-                        : '',
+                      active ? styles.variantCardActive : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
-                    onClick={() =>
-                      setAddingType(type)
-                    }
+                    onClick={() => setAddingType(type)}
                     aria-pressed={active}
                   >
                     <span className={styles.sectionNumber}>
@@ -4641,9 +8604,7 @@ export default function DesainWebsitePage() {
               <button
                 type="button"
                 className={styles.secondaryButton}
-                onClick={() =>
-                  setShowAddSection(false)
-                }
+                onClick={() => setShowAddSection(false)}
               >
                 Batal
               </button>
@@ -4651,9 +8612,7 @@ export default function DesainWebsitePage() {
               <button
                 type="button"
                 className={styles.primaryButton}
-                onClick={() =>
-                  handleAddSection(addingType)
-                }
+                onClick={() => handleAddSection(addingType)}
               >
                 <Plus size={16} />
                 Tambahkan section

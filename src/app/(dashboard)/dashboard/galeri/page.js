@@ -1,5 +1,6 @@
 
 import { redirect } from 'next/navigation';
+import { Pencil, Trash2 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
 
@@ -14,11 +15,94 @@ import {
 
 import styles from './gallery.module.css';
 
-export const metadata = {
-  title: 'Galeri Usaha',
-  description:
-    'Kelola foto galeri usaha Anda untuk ditampilkan pada website LinkUsaha.',
-};
+// ==========================================
+// GENERAL HELPERS
+// ==========================================
+
+function isObject(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value)
+  );
+}
+
+// ==========================================
+// DESIGN SECTION HELPERS
+// ==========================================
+
+function getDesignSectionType(section) {
+  if (!isObject(section)) {
+    return '';
+  }
+
+  const candidates = [
+    section.type,
+    section.sectionType,
+    section.id,
+  ];
+
+  return candidates.find((value) => {
+    return (
+      value === 'gallery' ||
+      value === 'testimonials'
+    );
+  }) || '';
+}
+
+function getDesignSectionInstanceId(section) {
+  if (!isObject(section)) {
+    return '';
+  }
+
+  const directIdentity =
+    section.instanceId ||
+    section.instance_id ||
+    section.sectionInstanceId;
+
+  if (
+    directIdentity !== undefined &&
+    directIdentity !== null &&
+    String(directIdentity).trim()
+  ) {
+    return String(directIdentity);
+  }
+
+  const legacyId = section.id;
+  const sectionType = getDesignSectionType(section);
+
+  if (
+    legacyId !== undefined &&
+    legacyId !== null &&
+    String(legacyId).trim() &&
+    String(legacyId) !== sectionType
+  ) {
+    return String(legacyId);
+  }
+
+  return '';
+}
+
+function getGalleryInstanceId(designConfig) {
+  const sections = Array.isArray(designConfig?.sections)
+    ? designConfig.sections
+    : [];
+
+  const gallerySection = sections.find((section) => {
+    return (
+      getDesignSectionType(section) === 'gallery' &&
+      getDesignSectionInstanceId(section)
+    );
+  });
+
+  return gallerySection
+    ? getDesignSectionInstanceId(gallerySection)
+    : '';
+}
+
+// ==========================================
+// IMAGE HELPERS
+// ==========================================
 
 function getImageUrl(supabase, image) {
   if (!image) return '';
@@ -32,15 +116,37 @@ function getImageUrl(supabase, image) {
     .getPublicUrl(image).data.publicUrl;
 }
 
+// ==========================================
+// PAGE METADATA
+// ==========================================
+
+export const metadata = {
+  title: 'Galeri Usaha',
+  description:
+    'Kelola foto galeri usaha Anda untuk ditampilkan pada website LinkUsaha.',
+};
+
+// ==========================================
+// GALLERY PAGE
+// ==========================================
+
 export default async function GalleryPage({ searchParams }) {
   const params = await searchParams;
   const supabase = await createClient();
+
+  // ==========================================
+  // AUTHENTICATION
+  // ==========================================
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) redirect('/login');
+
+  // ==========================================
+  // OWNED BUSINESS
+  // ==========================================
 
   const { data: business } = await supabase
     .from('businesses')
@@ -50,7 +156,14 @@ export default async function GalleryPage({ searchParams }) {
 
   if (!business) redirect('/dashboard');
 
-  const { data: websiteConfig, error } = await supabase
+  // ==========================================
+  // LOAD WEBSITE CONFIGURATION
+  // ==========================================
+
+  const {
+    data: websiteConfig,
+    error,
+  } = await supabase
     .from('business_website_configs')
     .select('draft_config')
     .eq('business_id', business.id)
@@ -60,19 +173,61 @@ export default async function GalleryPage({ searchParams }) {
     console.error('Gallery config error:', error);
   }
 
+  // ==========================================
+  // DESIGN CONFIGURATION
+  // ==========================================
+
+  const rawConfig = websiteConfig?.draft_config;
+
+  const designConfig = isObject(rawConfig?.design)
+    ? rawConfig.design
+    : {};
+
+  // ==========================================
+  // CONTENT CONFIGURATION V2
+  // ==========================================
+
   const content = normalizeContentConfig(
-    websiteConfig?.draft_config?.content
+    rawConfig?.content,
+    designConfig
   );
 
-  const gallery = content.sections.gallery;
-  const images = gallery.images || [];
+  // ==========================================
+  // GALLERY INSTANCE
+  // ==========================================
+
+  const galleryInstanceId = getGalleryInstanceId(
+    designConfig
+  );
+
+  // ==========================================
+  // GALLERY CONTENT
+  // ==========================================
+
+  const gallery = galleryInstanceId
+    ? content.sections?.[galleryInstanceId]
+    : null;
+
+  const images = Array.isArray(gallery?.images)
+    ? gallery.images
+    : [];
+
+  // ==========================================
+  // GALLERY STATISTICS
+  // ==========================================
 
   const activeCount = images.filter(
-    (item) => item.isActive
+    (item) => item.isActive !== false
   ).length;
+
+  // ==========================================
+  // RENDER PAGE
+  // ==========================================
 
   return (
     <div className={styles.page}>
+      {/* PAGE HEADER */}
+
       <header className={styles.header}>
         <div className={styles.headerContent}>
           <span className={styles.eyebrow}>
@@ -93,9 +248,12 @@ export default async function GalleryPage({ searchParams }) {
           <span className={styles.totalNumber}>
             {images.length}
           </span>
+
           <span>Foto</span>
         </div>
       </header>
+
+      {/* NOTIFICATIONS */}
 
       {params?.error && (
         <div className={styles.errorNotice}>
@@ -108,6 +266,8 @@ export default async function GalleryPage({ searchParams }) {
           {params.message}
         </div>
       )}
+
+      {/* ADD GALLERY FORM */}
 
       <section className={styles.panel}>
         <div className={styles.sectionHeader}>
@@ -129,7 +289,10 @@ export default async function GalleryPage({ searchParams }) {
         >
           <div className={styles.field}>
             <label htmlFor="gallery-image">
-              Foto galeri <span className={styles.required}>*</span>
+              Foto galeri{' '}
+              <span className={styles.required}>
+                *
+              </span>
             </label>
 
             <input
@@ -166,16 +329,22 @@ export default async function GalleryPage({ searchParams }) {
               name="is_active"
               defaultChecked
             />
+
             <span>Tampilkan di website</span>
           </label>
 
           <div className={styles.formActions}>
-            <button className={styles.primaryButton} type="submit">
+            <button
+              className={styles.primaryButton}
+              type="submit"
+            >
               Tambah foto
             </button>
           </div>
         </form>
       </section>
+
+      {/* GALLERY LIST */}
 
       <section className={styles.panel}>
         <div className={styles.listHeader}>
@@ -197,8 +366,12 @@ export default async function GalleryPage({ searchParams }) {
 
         {!images.length ? (
           <div className={styles.empty}>
-            <div className={styles.emptyIcon}>▧</div>
+            <div className={styles.emptyIcon}>
+              ▧
+            </div>
+
             <h3>Belum ada foto galeri</h3>
+
             <p>
               Tambahkan foto pertama usaha Anda melalui formulir
               di atas.
@@ -212,126 +385,131 @@ export default async function GalleryPage({ searchParams }) {
                 item.image
               );
 
+              const itemLabel =
+                item.caption ||
+                `Foto galeri ${index + 1}`;
+
               return (
-                <details
+                <article
                   key={item.id}
-                  className={styles.galleryItem}
+                  className={styles.galleryCard}
                 >
-                  <summary className={styles.gallerySummary}>
-                    <div className={styles.thumbnail}>
-                      {imageUrl ? (
-                        <img
-                          src={imageUrl}
-                          alt={
-                            item.caption ||
-                            `Foto galeri ${index + 1}`
-                          }
+                  {/* IMAGE AND EDIT ACTION */}
+
+                  <details className={styles.galleryItem}>
+                    <summary
+                      className={styles.gallerySummary}
+                      aria-label={`Edit ${itemLabel}`}
+                      title={`Edit ${itemLabel}`}
+                    >
+                      <div className={styles.thumbnail}>
+                        {imageUrl ? (
+                          <img
+                            src={imageUrl}
+                            alt={itemLabel}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span>▧</span>
+                        )}
+                      </div>
+
+                      <span className={styles.editAction}>
+                        <Pencil
+                          size={16}
+                          strokeWidth={2}
+                          aria-hidden="true"
                         />
-                      ) : (
-                        <span>▧</span>
-                      )}
-                    </div>
-
-                    <div className={styles.itemInfo}>
-                      <strong>
-                        {item.caption ||
-                          `Foto galeri ${index + 1}`}
-                      </strong>
-
-                      <span
-                        className={
-                          item.isActive
-                            ? styles.activeStatus
-                            : styles.hiddenStatus
-                        }
-                      >
-                        <span className={styles.statusDot} />
-                        {item.isActive
-                          ? 'Ditampilkan di website'
-                          : 'Disembunyikan'}
                       </span>
-                    </div>
+                    </summary>
 
-                    <span className={styles.editLabel}>
-                      Edit <span className={styles.chevron}>⌄</span>
-                    </span>
-                  </summary>
+                    {/* EDIT FORM */}
 
-                  <div className={styles.editContent}>
-                    <form
-                      action={saveGalleryItem}
-                      className={styles.editForm}
-                    >
-                      <input
-                        type="hidden"
-                        name="id"
-                        value={item.id}
-                      />
-
-                      <div className={styles.field}>
-                        <label>Ganti foto</label>
-
-                        <input
-                          name="image"
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          className={styles.fileInput}
-                        />
-
-                        <small>
-                          Kosongkan jika ingin mempertahankan foto lama.
-                        </small>
-                      </div>
-
-                      <div className={styles.field}>
-                        <label>Keterangan foto</label>
-
-                        <textarea
-                          name="caption"
-                          defaultValue={item.caption}
-                          maxLength={300}
-                          rows={3}
-                        />
-                      </div>
-
-                      <label className={styles.checkbox}>
-                        <input
-                          type="checkbox"
-                          name="is_active"
-                          defaultChecked={item.isActive}
-                        />
-                        <span>Tampilkan di website</span>
-                      </label>
-
-                      <div className={styles.formActions}>
-                        <button
-                          className={styles.primaryButton}
-                          type="submit"
-                        >
-                          Simpan perubahan
-                        </button>
-                      </div>
-                    </form>
-
-                    <form
-                      action={deleteGalleryItem}
-                      className={styles.deleteForm}
-                    >
-                      <input
-                        type="hidden"
-                        name="id"
-                        value={item.id}
-                      />
-
-                      <button
-                        className={styles.deleteButton}
-                        type="submit"
+                    <div className={styles.editContent}>
+                      <form
+                        action={saveGalleryItem}
+                        className={styles.editForm}
                       >
-                        Hapus foto
-                      </button>
-                    </form>
-                  </div>
-                </details>
+                        <input
+                          type="hidden"
+                          name="id"
+                          value={item.id}
+                        />
+
+                        <div className={styles.field}>
+                          <label>Ganti foto</label>
+
+                          <input
+                            name="image"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className={styles.fileInput}
+                          />
+
+                          <small>
+                            Kosongkan jika ingin mempertahankan foto lama.
+                          </small>
+                        </div>
+
+                        <div className={styles.field}>
+                          <label>Keterangan foto</label>
+
+                          <textarea
+                            name="caption"
+                            defaultValue={item.caption || ''}
+                            maxLength={300}
+                            rows={3}
+                          />
+                        </div>
+
+                        <label className={styles.checkbox}>
+                          <input
+                            type="checkbox"
+                            name="is_active"
+                            defaultChecked={item.isActive !== false}
+                          />
+
+                          <span>Tampilkan di website</span>
+                        </label>
+
+                        <div className={styles.formActions}>
+                          <button
+                            className={styles.primaryButton}
+                            type="submit"
+                          >
+                            Simpan perubahan
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  </details>
+
+                  {/* DELETE ACTION */}
+
+                  <form
+                    action={deleteGalleryItem}
+                    className={styles.deleteForm}
+                  >
+                    <input
+                      type="hidden"
+                      name="id"
+                      value={item.id}
+                    />
+
+                    <button
+                      className={styles.deleteButton}
+                      type="submit"
+                      aria-label={`Hapus ${itemLabel}`}
+                      title={`Hapus ${itemLabel}`}
+                    >
+                      <Trash2
+                        size={16}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </form>
+                </article>
               );
             })}
           </div>

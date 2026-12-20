@@ -1,19 +1,28 @@
 
 /* ==========================================
-   CATEGORIES SECTION BASE
+   CATEGORIES SECTION — BASE
    ========================================== */
 
 .section {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 84px 0;
-  background: var(--website-soft, #eaf5ef);
+  padding: 88px 0;
+  overflow: hidden;
+  background: var(
+    --section-background,
+    var(--website-soft, #eaf5ef)
+  );
+  color: var(
+    --section-text-color,
+    var(--website-text)
+  );
+  font-family: var(--section-font-family, inherit);
 }
 
 .container {
   box-sizing: border-box;
-  width: min(1200px, calc(100% - 48px));
+  width: min(1280px, calc(100% - 64px));
   min-width: 0;
   margin: 0 auto;
 }
@@ -23,39 +32,59 @@
    ========================================== */
 
 .heading {
-  max-width: 700px;
-  margin: 0 auto 36px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 42px;
   text-align: center;
+  font-family: var(--section-font-family, inherit);
 }
 
 .eyebrow {
   display: inline-block;
   max-width: 100%;
-  margin-bottom: 14px;
-  color: var(--website-primary);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  line-height: 1.4;
+  margin-bottom: 13px;
+  color: var(
+    --section-accent-color,
+    var(--website-primary)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-eyebrow-size, 11px);
+  font-weight: var(--section-body-weight, 800);
+  letter-spacing: var(--section-letter-spacing, .11em);
+  line-height: var(--section-line-height, 1.5);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
 .title {
   margin: 0;
-  color: var(--website-text);
-  font-size: clamp(30px, 3.5vw, 42px);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -.035em;
+  color: var(
+    --section-title-color,
+    var(--website-text)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(
+    --section-title-size,
+    clamp(30px, 3.4vw, 44px)
+  );
+  font-weight: var(--section-title-weight, 800);
+  line-height: var(--section-line-height, 1.16);
+  letter-spacing: var(--section-letter-spacing, -.045em);
   overflow-wrap: anywhere;
 }
 
 .description {
-  margin: 14px 0 0;
-  color: var(--website-muted);
-  font-size: 15px;
-  line-height: 1.8;
+  max-width: 620px;
+  margin: 15px auto 0;
+  color: var(
+    --section-text-color,
+    var(--website-muted)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 15px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.8);
+  letter-spacing: var(--section-letter-spacing, normal);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -68,7 +97,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
-  gap: 22px;
+  gap: 24px;
   min-width: 0;
 }
 
@@ -86,23 +115,35 @@
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--website-border);
-  border-radius: 18px;
-  background: var(--website-surface);
+  border: 1px solid var(
+    --section-border-color,
+    var(--website-border)
+  );
+  border-radius: 20px;
+  color: var(
+    --section-text-color,
+    var(--website-text)
+  );
+  background: var(
+    --section-surface,
+    var(--website-surface)
+  );
+  font-family: var(--section-font-family, inherit);
+  box-shadow: 0 5px 20px rgb(20 40 30 / 3%);
   transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color 180ms ease;
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
 }
 
 .categoryCard:hover {
-  transform: translateY(-3px);
+  transform: translateY(-5px);
   border-color: color-mix(
     in srgb,
-    var(--website-primary) 28%,
-    var(--website-border)
+    var(--section-accent-color, var(--website-primary)) 35%,
+    var(--section-border-color, var(--website-border))
   );
-  box-shadow: 0 12px 28px rgb(0 0 0 / 6%);
+  box-shadow: 0 16px 36px rgb(20 40 30 / 9%);
 }
 
 /* ==========================================
@@ -114,8 +155,15 @@
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  aspect-ratio: 1.45 / 1;
-  background: var(--website-background);
+  aspect-ratio: 1.5 / 1;
+  background: var(
+    --section-surface,
+    var(--website-soft, #eaf5ef)
+  );
+  border-color: var(
+    --section-border-color,
+    var(--website-border)
+  );
 }
 
 .image {
@@ -123,27 +171,43 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 220ms ease;
+  object-position: center;
+  transition: transform 350ms ease;
 }
 
 .categoryCard:hover .image {
-  transform: scale(1.04);
+  transform: scale(1.055);
 }
 
 .imagePlaceholder {
+  position: relative;
   width: 100%;
   height: 100%;
-  min-height: 48px;
+  min-height: 60px;
+  overflow: hidden;
   background:
     radial-gradient(
-      circle at 70% 30%,
-      var(--website-surface),
+      circle at 78% 22%,
+      color-mix(
+        in srgb,
+        var(--section-accent-color, var(--website-primary)) 13%,
+        transparent
+      ),
       transparent 38%
+    ),
+    radial-gradient(
+      circle at 12% 90%,
+      color-mix(
+        in srgb,
+        var(--section-accent-color, var(--website-primary)) 9%,
+        transparent
+      ),
+      transparent 42%
     ),
     linear-gradient(
       135deg,
-      var(--website-soft),
-      var(--website-background)
+      var(--section-surface, var(--website-soft, #eaf5ef)),
+      var(--section-background, var(--website-background, #ffffff))
     );
 }
 
@@ -152,40 +216,58 @@
    ========================================== */
 
 .cardContent {
+  display: flex;
   min-width: 0;
-  padding: 18px;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px;
+  font-family: var(--section-font-family, inherit);
 }
 
 .cardContent h3 {
   margin: 0;
-  color: var(--website-text);
-  font-size: 17px;
-  font-weight: 750;
-  line-height: 1.4;
+  color: var(
+    --section-title-color,
+    var(--website-text)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-subtitle-size, 17px);
+  font-weight: var(--section-title-weight, 750);
+  line-height: var(--section-line-height, 1.4);
+  letter-spacing: var(--section-letter-spacing, -.015em);
   overflow-wrap: anywhere;
 }
 
 .cardContent p {
-  margin: 8px 0 0;
-  color: var(--website-muted);
-  font-size: 13px;
-  line-height: 1.7;
+  margin: 9px 0 0;
+  color: var(
+    --section-text-color,
+    var(--website-muted)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 13px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.7);
+  letter-spacing: var(--section-letter-spacing, normal);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
 /* ==========================================
    01 — CATEGORY PILLS
-   Kategori berbentuk kapsul dengan thumbnail.
+   Thumbnail dan nama kategori berbentuk kapsul.
    ========================================== */
 
 .pills {
-  background: var(--website-background);
+  background: var(
+    --section-background,
+    var(--website-background, #ffffff)
+  );
 }
 
 .pills .heading {
   max-width: 760px;
-  margin-bottom: 30px;
+  margin-bottom: 34px;
 }
 
 .pills .categoryGrid {
@@ -193,12 +275,8 @@
   align-items: stretch;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
 }
-
-/*
- * JSX menggunakan styles.pillCard untuk setiap kategori.
- */
 
 .pills .pillCard {
   display: flex;
@@ -207,85 +285,108 @@
   align-items: center;
   width: auto;
   max-width: 100%;
-  min-height: 68px;
-  padding: 8px 17px 8px 8px;
-  border: 1px solid var(--website-border);
+  min-height: 72px;
+  padding: 9px 20px 9px 9px;
+  border: 1px solid var(
+    --section-border-color,
+    var(--website-border)
+  );
   border-radius: 999px;
-  background: var(--website-surface);
-  box-shadow: 0 3px 12px rgb(0 0 0 / 3%);
+  color: var(
+    --section-text-color,
+    var(--website-text)
+  );
+  background: var(
+    --section-surface,
+    var(--website-surface)
+  );
+  box-shadow: 0 4px 14px rgb(20 40 30 / 3%);
 }
 
 .pills .pillCard:hover {
-  transform: translateY(-2px);
-  border-color: var(--website-primary);
-  box-shadow: 0 7px 18px rgb(0 0 0 / 6%);
+  transform: translateY(-3px);
+  border-color: var(
+    --section-accent-color,
+    var(--website-primary)
+  );
+  box-shadow: 0 9px 22px rgb(20 40 30 / 7%);
 }
 
 .pills .pillCard .imageWrap {
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
   aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.pills .pillCard .image {
   border-radius: 50%;
 }
 
 .pills .pillCard .imagePlaceholder {
   min-height: 0;
+  border-radius: 50%;
 }
 
 .pills .pillCard .cardContent {
   min-width: 0;
-  padding: 0 0 0 12px;
+  padding: 0 0 0 13px;
 }
 
 .pills .pillCard .cardContent h3 {
-  font-size: 14px;
-  font-weight: 750;
-  line-height: 1.4;
+  font-size: var(--section-subtitle-size, 14px);
+  font-weight: var(--section-title-weight, 750);
+  line-height: var(--section-line-height, 1.4);
 }
 
 .pills .pillCard .cardContent p {
   max-width: 240px;
   margin-top: 3px;
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: var(--section-body-size, 11px);
+  line-height: var(--section-line-height, 1.45);
 }
 
 /* ==========================================
    02 — CATEGORY CARDS
-   Kartu bergambar dalam grid.
    ========================================== */
 
 .cards {
-  background: var(--website-soft, #eaf5ef);
+  background: var(
+    --section-background,
+    var(--website-soft, #eaf5ef)
+  );
 }
 
 .cards .categoryGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  gap: 24px;
 }
 
 .cards .categoryCard {
-  border-radius: 18px;
-  background: var(--website-surface);
-  box-shadow: 0 4px 16px rgb(20 40 30 / 3%);
+  border-radius: 20px;
+  background: var(
+    --section-surface,
+    var(--website-surface)
+  );
 }
 
 .cards .categoryCard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 30px rgb(20 40 30 / 8%);
+  transform: translateY(-5px);
+  box-shadow: 0 18px 38px rgb(20 40 30 / 9%);
 }
 
 .cards .imageWrap {
-  aspect-ratio: 1.45 / 1;
+  aspect-ratio: 1.5 / 1;
 }
 
 .cards .cardContent {
-  padding: 18px;
+  padding: 21px;
 }
 
 .cards .cardContent h3 {
-  font-size: 17px;
+  font-size: var(--section-subtitle-size, 18px);
+  font-weight: var(--section-title-weight, 800);
 }
 
 .cards .cardContent p {
@@ -297,15 +398,17 @@
 
 /* ==========================================
    03 — CATEGORY LIST
-   Thumbnail kiri, informasi kanan.
    ========================================== */
 
 .list {
-  background: var(--website-background);
+  background: var(
+    --section-background,
+    var(--website-background, #ffffff)
+  );
 }
 
 .list .container {
-  max-width: 1040px;
+  max-width: 1080px;
 }
 
 .list .heading {
@@ -314,57 +417,99 @@
   text-align: left;
 }
 
+.list .description {
+  max-width: 720px;
+  margin-left: 0;
+}
+
 .list .categoryGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 13px;
+  gap: 14px;
 }
 
 .list .listCard {
   display: flex;
   flex-direction: row;
   align-items: center;
-  min-height: 116px;
-  border: 1px solid var(--website-border);
-  border-radius: 14px;
-  background: var(--website-surface);
-  box-shadow: 0 3px 12px rgb(0 0 0 / 2%);
+  min-height: 124px;
+  border: 1px solid var(
+    --section-border-color,
+    var(--website-border)
+  );
+  border-radius: 16px;
+  background: var(
+    --section-surface,
+    var(--website-surface)
+  );
+  box-shadow: 0 4px 15px rgb(20 40 30 / 3%);
 }
 
 .list .listCard:hover {
   transform: translateX(4px);
-  border-color: var(--website-primary);
-  box-shadow: 0 8px 22px rgb(0 0 0 / 5%);
+  border-color: color-mix(
+    in srgb,
+    var(--section-accent-color, var(--website-primary)) 55%,
+    var(--section-border-color, var(--website-border))
+  );
+  box-shadow: 0 10px 24px rgb(20 40 30 / 6%);
 }
 
 .list .listCard .imageWrap {
-  flex: 0 0 132px;
-  width: 132px;
-  height: 96px;
+  flex: 0 0 144px;
+  width: 144px;
+  height: 102px;
   margin: 10px 0 10px 10px;
   aspect-ratio: 4 / 3;
-  border-radius: 10px;
+  border-radius: 11px;
+}
+
+.list .listCard .image {
+  border-radius: 11px;
 }
 
 .list .listCard .imagePlaceholder {
   min-height: 0;
+  border-radius: 11px;
 }
 
 .list .listCard .cardContent {
   flex: 1;
-  padding: 17px 22px;
+  padding: 18px 24px;
 }
 
 .list .listCard .cardContent h3 {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: var(--section-subtitle-size, 17px);
+  font-weight: var(--section-title-weight, 800);
 }
 
 .list .listCard .cardContent p {
-  max-width: 680px;
-  margin-top: 6px;
-  font-size: 13px;
-  line-height: 1.65;
+  max-width: 700px;
+  margin-top: 7px;
+  font-size: var(--section-body-size, 13px);
+  line-height: var(--section-line-height, 1.7);
+}
+
+/* ==========================================
+   LARGE DESKTOP
+   ========================================== */
+
+@media (min-width: 1440px) {
+  .section {
+    padding: 96px 0;
+  }
+
+  .container {
+    width: min(1280px, calc(100% - 96px));
+  }
+
+  .categoryGrid {
+    gap: 26px;
+  }
+
+  .cards .categoryGrid {
+    gap: 26px;
+  }
 }
 
 /* ==========================================
@@ -376,10 +521,22 @@
     padding: 72px 0;
   }
 
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .heading {
+    margin-bottom: 34px;
+  }
+
   .categoryGrid,
   .cards .categoryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
+  }
+
+  .cards .cardContent {
+    padding: 17px;
   }
 
   .pills .categoryGrid {
@@ -393,13 +550,13 @@
   }
 
   .list .listCard .imageWrap {
-    flex-basis: 116px;
-    width: 116px;
-    height: 88px;
+    flex-basis: 124px;
+    width: 124px;
+    height: 90px;
   }
 
   .list .listCard .cardContent {
-    padding: 14px 18px;
+    padding: 15px 19px;
   }
 }
 
@@ -409,7 +566,7 @@
 
 @media (max-width: 640px) {
   .section {
-    padding: 62px 0;
+    padding: 60px 0;
   }
 
   .container,
@@ -418,16 +575,26 @@
   }
 
   .heading {
-    margin-bottom: 26px;
+    margin-bottom: 27px;
+  }
+
+  .eyebrow {
+    margin-bottom: 10px;
+    font-size: var(--section-eyebrow-size, 10px);
   }
 
   .title {
-    font-size: clamp(27px, 7vw, 36px);
+    font-size: var(
+      --section-title-size,
+      clamp(27px, 7vw, 36px)
+    );
+    line-height: var(--section-line-height, 1.2);
   }
 
   .description {
-    font-size: 14px;
-    line-height: 1.7;
+    margin-top: 11px;
+    font-size: var(--section-body-size, 14px);
+    line-height: var(--section-line-height, 1.7);
   }
 
   /* Category cards */
@@ -435,30 +602,31 @@
   .categoryGrid,
   .cards .categoryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 13px;
   }
 
   .categoryCard,
   .cards .categoryCard {
-    border-radius: 14px;
+    border-radius: 15px;
   }
 
   .imageWrap {
-    aspect-ratio: 1.2 / 1;
+    aspect-ratio: 1.25 / 1;
   }
 
   .cardContent {
-    padding: 12px;
+    padding: 13px;
   }
 
   .cardContent h3 {
-    font-size: 14px;
+    font-size: var(--section-subtitle-size, 14px);
+    line-height: var(--section-line-height, 1.4);
   }
 
   .cardContent p {
     margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.6;
+    font-size: var(--section-body-size, 12px);
+    line-height: var(--section-line-height, 1.6);
   }
 
   /* Pills */
@@ -474,13 +642,13 @@
 
   .pills .pillCard {
     min-height: 60px;
-    padding: 7px 13px 7px 7px;
+    padding: 7px 14px 7px 7px;
   }
 
   .pills .pillCard .imageWrap {
-    flex-basis: 42px;
-    width: 42px;
-    height: 42px;
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
   }
 
   .pills .pillCard .cardContent {
@@ -488,12 +656,30 @@
   }
 
   .pills .pillCard .cardContent h3 {
-    font-size: 13px;
+    font-size: var(--section-subtitle-size, 13px);
   }
 
   .pills .pillCard .cardContent p {
-    max-width: 190px;
-    font-size: 11px;
+    max-width: 180px;
+    font-size: var(--section-body-size, 11px);
+  }
+
+  /* Cards */
+
+  .cards .imageWrap {
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .cards .cardContent {
+    padding: 13px;
+  }
+
+  .cards .cardContent h3 {
+    font-size: var(--section-subtitle-size, 14px);
+  }
+
+  .cards .cardContent p {
+    font-size: var(--section-body-size, 12px);
   }
 
   /* List */
@@ -509,16 +695,24 @@
   }
 
   .list .listCard {
-    min-height: 96px;
-    border-radius: 12px;
+    min-height: 100px;
+    border-radius: 13px;
   }
 
   .list .listCard .imageWrap {
-    flex-basis: 94px;
-    width: 94px;
-    height: 76px;
+    flex: 0 0 100px;
+    width: 100px;
+    height: 78px;
     margin: 9px 0 9px 9px;
-    border-radius: 8px;
+    border-radius: 9px;
+  }
+
+  .list .listCard .image {
+    border-radius: 9px;
+  }
+
+  .list .listCard .imagePlaceholder {
+    border-radius: 9px;
   }
 
   .list .listCard .cardContent {
@@ -526,13 +720,13 @@
   }
 
   .list .listCard .cardContent h3 {
-    font-size: 14px;
+    font-size: var(--section-subtitle-size, 14px);
   }
 
   .list .listCard .cardContent p {
-    margin-top: 4px;
-    font-size: 12px;
-    line-height: 1.55;
+    margin-top: 5px;
+    font-size: var(--section-body-size, 12px);
+    line-height: var(--section-line-height, 1.55);
   }
 }
 
@@ -547,15 +741,19 @@
   }
 
   .section {
-    padding: 54px 0;
+    padding: 52px 0;
   }
 
   .heading {
-    margin-bottom: 22px;
+    margin-bottom: 23px;
   }
 
   .title {
-    font-size: 27px;
+    font-size: var(--section-title-size, 27px);
+  }
+
+  .description {
+    font-size: var(--section-body-size, 13px);
   }
 
   .categoryGrid,
@@ -563,20 +761,29 @@
     gap: 10px;
   }
 
-  .imageWrap {
-    aspect-ratio: 1.1 / 1;
+  .categoryCard,
+  .cards .categoryCard {
+    border-radius: 13px;
   }
 
-  .cardContent {
+  .imageWrap {
+    aspect-ratio: 1.15 / 1;
+  }
+
+  .cardContent,
+  .cards .cardContent {
     padding: 10px;
   }
 
-  .cardContent h3 {
-    font-size: 13px;
+  .cardContent h3,
+  .cards .cardContent h3 {
+    font-size: var(--section-subtitle-size, 13px);
   }
 
-  .cardContent p {
-    font-size: 11px;
+  .cardContent p,
+  .cards .cardContent p {
+    font-size: var(--section-body-size, 11px);
+    line-height: var(--section-line-height, 1.55);
   }
 
   /* Pills */
@@ -591,24 +798,28 @@
   }
 
   .pills .pillCard .imageWrap {
-    flex-basis: 38px;
-    width: 38px;
-    height: 38px;
+    flex-basis: 39px;
+    width: 39px;
+    height: 39px;
+  }
+
+  .pills .pillCard .cardContent {
+    padding-left: 9px;
   }
 
   .pills .pillCard .cardContent h3 {
-    font-size: 12px;
+    font-size: var(--section-subtitle-size, 12px);
   }
 
   /* List */
 
   .list .listCard {
-    min-height: 86px;
+    min-height: 88px;
   }
 
   .list .listCard .imageWrap {
-    flex-basis: 78px;
-    width: 78px;
+    flex-basis: 80px;
+    width: 80px;
     height: 68px;
     margin: 8px 0 8px 8px;
   }
@@ -618,7 +829,11 @@
   }
 
   .list .listCard .cardContent h3 {
-    font-size: 13px;
+    font-size: var(--section-subtitle-size, 13px);
+  }
+
+  .list .listCard .cardContent p {
+    font-size: var(--section-body-size, 11px);
   }
 }
 
@@ -627,6 +842,15 @@
    ========================================== */
 
 @media (max-width: 340px) {
+  .container,
+  .list .container {
+    width: calc(100% - 24px);
+  }
+
+  .section {
+    padding: 46px 0;
+  }
+
   .cards .categoryGrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -636,17 +860,1116 @@
   }
 
   .cards .cardContent {
-    padding: 13px;
+    padding: 14px;
   }
 
   .cards .cardContent h3 {
-    font-size: 15px;
+    font-size: var(--section-subtitle-size, 15px);
+  }
+
+  .cards .cardContent p {
+    font-size: var(--section-body-size, 12px);
+  }
+
+  .pills .pillCard {
+    max-width: 100%;
+  }
+
+  .pills .pillCard .cardContent p {
+    max-width: 150px;
   }
 
   .list .listCard .imageWrap {
     flex-basis: 70px;
     width: 70px;
-    height: 64px;
+    height: 62px;
+  }
+}
+
+/* ==========================================
+   LEGACY COMPACT CARDS
+   Kompatibilitas dengan konfigurasi lama.
+   ========================================== */
+
+.compactCards .categoryGrid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.compactCards .categoryCard {
+  border-radius: 14px;
+}
+
+.compactCards .imageWrap {
+  aspect-ratio: 1 / 1;
+}
+
+.compactCards .imagePlaceholder {
+  min-height: 0;
+}
+
+.compactCards .cardContent {
+  padding: 10px;
+}
+
+.compactCards .cardContent h3 {
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.compactCards .cardContent p {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Compact Pills */
+
+.compactCards.pills .categoryGrid {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.compactCards.pills .pillCard {
+  min-height: 52px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+}
+
+.compactCards.pills .pillCard .imageWrap {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.compactCards.pills .pillCard .image {
+  border-radius: 50%;
+}
+
+.compactCards.pills .pillCard .imagePlaceholder {
+  border-radius: 50%;
+}
+
+.compactCards.pills .pillCard .cardContent {
+  padding: 0 0 0 9px;
+}
+
+.compactCards.pills .pillCard .cardContent h3 {
+  font-size: 12px;
+}
+
+/* Compact List */
+
+.compactCards.list .categoryGrid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+
+.compactCards.list .listCard {
+  min-height: 78px;
+  border-radius: 11px;
+}
+
+.compactCards.list .listCard .imageWrap {
+  flex: 0 0 68px;
+  width: 68px;
+  height: 62px;
+  margin: 7px 0 7px 7px;
+  aspect-ratio: 1;
+  border-radius: 8px;
+}
+
+.compactCards.list .listCard .image {
+  border-radius: 8px;
+}
+
+.compactCards.list .listCard .imagePlaceholder {
+  border-radius: 8px;
+}
+
+.compactCards.list .listCard .cardContent {
+  padding: 9px 12px;
+}
+
+.compactCards.list .listCard .cardContent h3 {
+  font-size: 12px;
+}
+
+/* Compact Cards — Tablet */
+
+@media (max-width: 900px) {
+  .compactCards .categoryGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .compactCards .cardContent {
+    padding: 9px;
+  }
+
+  .compactCards .cardContent h3 {
+    font-size: 12px;
+  }
+
+  .compactCards.pills .categoryGrid {
+    display: flex;
+  }
+}
+
+/* Compact Cards — Mobile */
+
+@media (max-width: 640px) {
+  .compactCards .categoryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .compactCards .categoryCard {
+    border-radius: 11px;
+  }
+
+  .compactCards .imageWrap {
+    aspect-ratio: 1 / 1;
+  }
+
+  .compactCards .cardContent {
+    padding: 8px;
+  }
+
+  .compactCards .cardContent h3 {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .compactCards .cardContent p {
+    font-size: 10px;
+  }
+
+  .compactCards.pills .categoryGrid {
+    gap: 8px;
+  }
+
+  .compactCards.pills .pillCard {
+    min-height: 46px;
+    padding: 5px 10px 5px 5px;
+  }
+
+  .compactCards.pills .pillCard .imageWrap {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .compactCards.pills .pillCard .cardContent {
+    padding-left: 8px;
+  }
+
+  .compactCards.pills .pillCard .cardContent h3 {
+    font-size: 11px;
+  }
+
+  .compactCards.list .listCard {
+    min-height: 70px;
+  }
+
+  .compactCards.list .listCard .imageWrap {
+    flex-basis: 58px;
+    width: 58px;
+    height: 56px;
+    margin: 6px 0 6px 6px;
+  }
+
+  .compactCards.list .listCard .cardContent {
+    padding: 8px 10px;
+  }
+
+  .compactCards.list .listCard .cardContent h3 {
+    font-size: 11px;
+  }
+}
+
+/* Compact Cards — Small Mobile */
+
+@media (max-width: 380px) {
+  .compactCards .categoryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .compactCards .categoryCard {
+    border-radius: 9px;
+  }
+
+  .compactCards .cardContent {
+    padding: 7px;
+  }
+
+  .compactCards .cardContent h3 {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .compactCards.pills .pillCard {
+    min-height: 42px;
+    padding: 4px 8px 4px 4px;
+  }
+
+  .compactCards.pills .pillCard .imageWrap {
+    flex-basis: 33px;
+    width: 33px;
+    height: 33px;
+  }
+
+  .compactCards.pills .pillCard .cardContent {
+    padding-left: 7px;
+  }
+
+  .compactCards.pills .pillCard .cardContent h3 {
+    font-size: 10px;
+  }
+}
+
+/* Compact Cards — Extra Small Mobile */
+
+@media (max-width: 340px) {
+  .compactCards .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .compactCards .cardContent {
+    padding: 8px;
+  }
+
+  .compactCards .cardContent h3 {
+    font-size: 11px;
+  }
+
+  .compactCards.list .listCard .imageWrap {
+    flex-basis: 54px;
+    width: 54px;
+    height: 52px;
+  }
+}
+
+/* ==========================================
+   CARD SIZE SETTINGS
+   Berlaku pada setiap instance Categories.
+   Tidak mengubah variant Pills, Cards, atau List.
+   ========================================== */
+
+/* ------------------------------------------
+   SMALL
+   4 kolom desktop, 3 kolom mobile.
+   ------------------------------------------ */
+
+.cards.cardSizeSmall .categoryGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cards.cardSizeSmall .categoryCard {
+  border-radius: 15px;
+}
+
+.cards.cardSizeSmall .imageWrap {
+  aspect-ratio: 1 / 1;
+}
+
+.cards.cardSizeSmall .cardContent {
+  padding: 13px;
+}
+
+.cards.cardSizeSmall .cardContent h3 {
+  font-size: var(--section-subtitle-size, 14px);
+  line-height: 1.4;
+}
+
+/* Small Pills */
+
+.pills.cardSizeSmall .pillCard {
+  min-height: 52px;
+  padding: 6px 12px 6px 6px;
+}
+
+.pills.cardSizeSmall .pillCard .imageWrap {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+}
+
+.pills.cardSizeSmall .pillCard .cardContent {
+  padding-left: 9px;
+}
+
+.pills.cardSizeSmall .pillCard .cardContent h3 {
+  font-size: var(--section-subtitle-size, 12px);
+}
+
+/* Small List */
+
+.list.cardSizeSmall .listCard {
+  min-height: 92px;
+}
+
+.list.cardSizeSmall .listCard .imageWrap {
+  flex: 0 0 104px;
+  width: 104px;
+  height: 76px;
+  margin: 8px 0 8px 8px;
+}
+
+.list.cardSizeSmall .listCard .cardContent {
+  padding: 12px 16px;
+}
+
+.list.cardSizeSmall .listCard .cardContent h3 {
+  font-size: var(--section-subtitle-size, 14px);
+}
+
+/* ------------------------------------------
+   MEDIUM
+   Ukuran default: 3 kolom desktop.
+   ------------------------------------------ */
+
+.cards.cardSizeMedium .categoryGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.cards.cardSizeMedium .imageWrap {
+  aspect-ratio: 1.5 / 1;
+}
+
+.cards.cardSizeMedium .cardContent {
+  padding: 21px;
+}
+
+.cards.cardSizeMedium .cardContent h3 {
+  font-size: var(--section-subtitle-size, 18px);
+}
+
+/* Medium Pills */
+
+.pills.cardSizeMedium .pillCard {
+  min-height: 72px;
+  padding: 9px 20px 9px 9px;
+}
+
+.pills.cardSizeMedium .pillCard .imageWrap {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+}
+
+.pills.cardSizeMedium .pillCard .cardContent {
+  padding-left: 13px;
+}
+
+/* Medium List */
+
+.list.cardSizeMedium .listCard {
+  min-height: 124px;
+}
+
+.list.cardSizeMedium .listCard .imageWrap {
+  flex: 0 0 144px;
+  width: 144px;
+  height: 102px;
+  margin: 10px 0 10px 10px;
+}
+
+.list.cardSizeMedium .listCard .cardContent {
+  padding: 18px 24px;
+}
+
+/* ------------------------------------------
+   LARGE
+   2 kolom desktop dengan kartu lebih besar.
+   ------------------------------------------ */
+
+.cards.cardSizeLarge .categoryGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.cards.cardSizeLarge .categoryCard {
+  border-radius: 22px;
+}
+
+.cards.cardSizeLarge .imageWrap {
+  aspect-ratio: 1.55 / 1;
+}
+
+.cards.cardSizeLarge .cardContent {
+  padding: 25px;
+}
+
+.cards.cardSizeLarge .cardContent h3 {
+  font-size: var(--section-subtitle-size, 20px);
+  line-height: 1.45;
+}
+
+/* Large Pills */
+
+.pills.cardSizeLarge .pillCard {
+  min-height: 86px;
+  padding: 11px 24px 11px 11px;
+}
+
+.pills.cardSizeLarge .pillCard .imageWrap {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+}
+
+.pills.cardSizeLarge .pillCard .cardContent {
+  padding-left: 15px;
+}
+
+.pills.cardSizeLarge .pillCard .cardContent h3 {
+  font-size: var(--section-subtitle-size, 16px);
+}
+
+/* Large List */
+
+.list.cardSizeLarge .listCard {
+  min-height: 150px;
+}
+
+.list.cardSizeLarge .listCard .imageWrap {
+  flex: 0 0 180px;
+  width: 180px;
+  height: 126px;
+  margin: 12px 0 12px 12px;
+}
+
+.list.cardSizeLarge .listCard .cardContent {
+  padding: 22px 28px;
+}
+
+.list.cardSizeLarge .listCard .cardContent h3 {
+  font-size: var(--section-subtitle-size, 19px);
+}
+
+/* ------------------------------------------
+   EXTRA LARGE
+   1 kolom desktop dengan area visual terbesar.
+   ------------------------------------------ */
+
+.cards.cardSizeExtraLarge .categoryGrid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+}
+
+.cards.cardSizeExtraLarge .categoryCard {
+  border-radius: 24px;
+}
+
+.cards.cardSizeExtraLarge .imageWrap {
+  aspect-ratio: 2 / 1;
+}
+
+.cards.cardSizeExtraLarge .cardContent {
+  padding: 30px;
+}
+
+.cards.cardSizeExtraLarge .cardContent h3 {
+  font-size: var(--section-subtitle-size, 23px);
+  line-height: 1.45;
+}
+
+/* Extra Large Pills */
+
+.pills.cardSizeExtraLarge .pillCard {
+  min-height: 104px;
+  padding: 14px 30px 14px 14px;
+}
+
+.pills.cardSizeExtraLarge .pillCard .imageWrap {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+}
+
+.pills.cardSizeExtraLarge .pillCard .cardContent {
+  padding-left: 18px;
+}
+
+.pills.cardSizeExtraLarge .pillCard .cardContent h3 {
+  font-size: var(--section-subtitle-size, 18px);
+}
+
+/* Extra Large List */
+
+.list.cardSizeExtraLarge .listCard {
+  min-height: 180px;
+}
+
+.list.cardSizeExtraLarge .listCard .imageWrap {
+  flex: 0 0 220px;
+  width: 220px;
+  height: 155px;
+  margin: 12px 0 12px 12px;
+}
+
+.list.cardSizeExtraLarge .listCard .cardContent {
+  padding: 26px 32px;
+}
+
+.list.cardSizeExtraLarge .listCard .cardContent h3 {
+  font-size: var(--section-subtitle-size, 22px);
+}
+
+/* ==========================================
+   CARD SIZE — LARGE DESKTOP
+   ========================================== */
+
+@media (min-width: 1440px) {
+  .cards.cardSizeSmall .categoryGrid {
+    gap: 18px;
+  }
+
+  .cards.cardSizeLarge .categoryGrid {
+    gap: 30px;
+  }
+
+  .cards.cardSizeExtraLarge .categoryGrid {
+    gap: 34px;
+  }
+}
+
+/* ==========================================
+   CARD SIZE — TABLET
+   ========================================== */
+
+@media (max-width: 900px) {
+  /* Small */
+
+  .cards.cardSizeSmall .categoryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .cards.cardSizeSmall .cardContent {
+    padding: 11px;
+  }
+
+  .cards.cardSizeSmall .cardContent h3 {
+    font-size: var(--section-subtitle-size, 13px);
+  }
+
+  /* Medium */
+
+  .cards.cardSizeMedium .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .cards.cardSizeMedium .cardContent {
+    padding: 17px;
+  }
+
+  /* Large */
+
+  .cards.cardSizeLarge .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .cards.cardSizeLarge .cardContent {
+    padding: 18px;
+  }
+
+  .cards.cardSizeLarge .cardContent h3 {
+    font-size: var(--section-subtitle-size, 17px);
+  }
+
+  /* Extra Large */
+
+  .cards.cardSizeExtraLarge .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .cards.cardSizeExtraLarge .imageWrap {
+    aspect-ratio: 1.8 / 1;
+  }
+
+  .cards.cardSizeExtraLarge .cardContent {
+    padding: 22px;
+  }
+
+  /* Pills */
+
+  .pills.cardSizeLarge .pillCard {
+    min-height: 76px;
+  }
+
+  .pills.cardSizeLarge .pillCard .imageWrap {
+    flex-basis: 56px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .pills.cardSizeExtraLarge .pillCard {
+    min-height: 90px;
+  }
+
+  .pills.cardSizeExtraLarge .pillCard .imageWrap {
+    flex-basis: 66px;
+    width: 66px;
+    height: 66px;
+  }
+
+  /* List */
+
+  .list.cardSizeSmall .listCard .imageWrap {
+    flex-basis: 96px;
+    width: 96px;
+    height: 72px;
+  }
+
+  .list.cardSizeMedium .listCard .imageWrap {
+    flex-basis: 124px;
+    width: 124px;
+    height: 90px;
+  }
+
+  .list.cardSizeLarge .listCard .imageWrap {
+    flex-basis: 144px;
+    width: 144px;
+    height: 104px;
+  }
+
+  .list.cardSizeExtraLarge .listCard .imageWrap {
+    flex-basis: 170px;
+    width: 170px;
+    height: 124px;
+  }
+
+  .list.cardSizeLarge .listCard {
+    min-height: 126px;
+  }
+
+  .list.cardSizeExtraLarge .listCard {
+    min-height: 146px;
+  }
+}
+
+/* ==========================================
+   CARD SIZE — MOBILE
+   ========================================== */
+
+@media (max-width: 640px) {
+  /* Small */
+
+  .cards.cardSizeSmall .categoryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cards.cardSizeSmall .categoryCard {
+    border-radius: 11px;
+  }
+
+  .cards.cardSizeSmall .imageWrap {
+    aspect-ratio: 1 / 1;
+  }
+
+  .cards.cardSizeSmall .cardContent {
+    padding: 8px;
+  }
+
+  .cards.cardSizeSmall .cardContent h3 {
+    font-size: var(--section-subtitle-size, 11px);
+    line-height: 1.35;
+  }
+
+  /* Medium */
+
+  .cards.cardSizeMedium .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .cards.cardSizeMedium .imageWrap {
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .cards.cardSizeMedium .cardContent {
+    padding: 13px;
+  }
+
+  .cards.cardSizeMedium .cardContent h3 {
+    font-size: var(--section-subtitle-size, 14px);
+  }
+
+  /* Large */
+
+  .cards.cardSizeLarge .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .cards.cardSizeLarge .categoryCard {
+    border-radius: 17px;
+  }
+
+  .cards.cardSizeLarge .imageWrap {
+    aspect-ratio: 1.6 / 1;
+  }
+
+  .cards.cardSizeLarge .cardContent {
+    padding: 18px;
+  }
+
+  .cards.cardSizeLarge .cardContent h3 {
+    font-size: var(--section-subtitle-size, 17px);
+  }
+
+  /* Extra Large */
+
+  .cards.cardSizeExtraLarge .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .cards.cardSizeExtraLarge .categoryCard {
+    border-radius: 20px;
+  }
+
+  .cards.cardSizeExtraLarge .imageWrap {
+    aspect-ratio: 1.5 / 1;
+  }
+
+  .cards.cardSizeExtraLarge .cardContent {
+    padding: 22px;
+  }
+
+  .cards.cardSizeExtraLarge .cardContent h3 {
+    font-size: var(--section-subtitle-size, 19px);
+  }
+
+  /* Pills */
+
+  .pills.cardSizeSmall .pillCard {
+    min-height: 46px;
+    padding: 5px 10px 5px 5px;
+  }
+
+  .pills.cardSizeSmall .pillCard .imageWrap {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .pills.cardSizeSmall .pillCard .cardContent {
+    padding-left: 8px;
+  }
+
+  .pills.cardSizeMedium .pillCard {
+    min-height: 60px;
+    padding: 7px 14px 7px 7px;
+  }
+
+  .pills.cardSizeMedium .pillCard .imageWrap {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .pills.cardSizeMedium .pillCard .cardContent {
+    padding-left: 10px;
+  }
+
+  .pills.cardSizeLarge .pillCard {
+    min-height: 68px;
+    padding: 8px 17px 8px 8px;
+  }
+
+  .pills.cardSizeLarge .pillCard .imageWrap {
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .pills.cardSizeLarge .pillCard .cardContent {
+    padding-left: 11px;
+  }
+
+  .pills.cardSizeExtraLarge .pillCard {
+    min-height: 80px;
+    padding: 10px 20px 10px 10px;
+  }
+
+  .pills.cardSizeExtraLarge .pillCard .imageWrap {
+    flex-basis: 60px;
+    width: 60px;
+    height: 60px;
+  }
+
+  .pills.cardSizeExtraLarge .pillCard .cardContent {
+    padding-left: 13px;
+  }
+
+  /* List */
+
+  .list.cardSizeSmall .listCard {
+    min-height: 76px;
+  }
+
+  .list.cardSizeSmall .listCard .imageWrap {
+    flex-basis: 68px;
+    width: 68px;
+    height: 58px;
+    margin: 7px 0 7px 7px;
+  }
+
+  .list.cardSizeSmall .listCard .cardContent {
+    padding: 9px 11px;
+  }
+
+  .list.cardSizeSmall .listCard .cardContent h3 {
+    font-size: var(--section-subtitle-size, 12px);
+  }
+
+  .list.cardSizeMedium .listCard {
+    min-height: 100px;
+  }
+
+  .list.cardSizeMedium .listCard .imageWrap {
+    flex-basis: 100px;
+    width: 100px;
+    height: 78px;
+    margin: 9px 0 9px 9px;
+  }
+
+  .list.cardSizeMedium .listCard .cardContent {
+    padding: 12px 14px;
+  }
+
+  .list.cardSizeLarge .listCard {
+    min-height: 116px;
+  }
+
+  .list.cardSizeLarge .listCard .imageWrap {
+    flex-basis: 120px;
+    width: 120px;
+    height: 90px;
+    margin: 10px 0 10px 10px;
+  }
+
+  .list.cardSizeLarge .listCard .cardContent {
+    padding: 14px 17px;
+  }
+
+  .list.cardSizeLarge .listCard .cardContent h3 {
+    font-size: var(--section-subtitle-size, 15px);
+  }
+
+  .list.cardSizeExtraLarge .listCard {
+    min-height: 136px;
+  }
+
+  .list.cardSizeExtraLarge .listCard .imageWrap {
+    flex-basis: 140px;
+    width: 140px;
+    height: 106px;
+    margin: 10px 0 10px 10px;
+  }
+
+  .list.cardSizeExtraLarge .listCard .cardContent {
+    padding: 16px 18px;
+  }
+
+  .list.cardSizeExtraLarge .listCard .cardContent h3 {
+    font-size: var(--section-subtitle-size, 16px);
+  }
+}
+
+/* ==========================================
+   CARD SIZE — SMALL MOBILE
+   ========================================== */
+
+@media (max-width: 380px) {
+  /* Small */
+
+  .cards.cardSizeSmall .categoryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cards.cardSizeSmall .cardContent {
+    padding: 7px;
+  }
+
+  .cards.cardSizeSmall .cardContent h3 {
+    font-size: var(--section-subtitle-size, 10px);
+  }
+
+  /* Medium */
+
+  .cards.cardSizeMedium .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cards.cardSizeMedium .cardContent {
+    padding: 10px;
+  }
+
+  .cards.cardSizeMedium .cardContent h3 {
+    font-size: var(--section-subtitle-size, 13px);
+  }
+
+  /* Large */
+
+  .cards.cardSizeLarge .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .cards.cardSizeLarge .cardContent {
+    padding: 15px;
+  }
+
+  .cards.cardSizeLarge .cardContent h3 {
+    font-size: var(--section-subtitle-size, 16px);
+  }
+
+  /* Extra Large */
+
+  .cards.cardSizeExtraLarge .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .cards.cardSizeExtraLarge .cardContent {
+    padding: 18px;
+  }
+
+  .cards.cardSizeExtraLarge .cardContent h3 {
+    font-size: var(--section-subtitle-size, 18px);
+  }
+
+  /* Pills */
+
+  .pills.cardSizeSmall .pillCard {
+    min-height: 42px;
+    padding: 4px 8px 4px 4px;
+  }
+
+  .pills.cardSizeSmall .pillCard .imageWrap {
+    flex-basis: 33px;
+    width: 33px;
+    height: 33px;
+  }
+
+  .pills.cardSizeMedium .pillCard {
+    min-height: 54px;
+    padding: 6px 11px 6px 6px;
+  }
+
+  .pills.cardSizeMedium .pillCard .imageWrap {
+    flex-basis: 39px;
+    width: 39px;
+    height: 39px;
+  }
+
+  .pills.cardSizeLarge .pillCard .imageWrap {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .pills.cardSizeExtraLarge .pillCard .imageWrap {
+    flex-basis: 54px;
+    width: 54px;
+    height: 54px;
+  }
+
+  /* List */
+
+  .list.cardSizeSmall .listCard .imageWrap {
+    flex-basis: 58px;
+    width: 58px;
+    height: 52px;
+  }
+
+  .list.cardSizeMedium .listCard .imageWrap {
+    flex-basis: 80px;
+    width: 80px;
+    height: 68px;
+  }
+
+  .list.cardSizeLarge .listCard .imageWrap {
+    flex-basis: 96px;
+    width: 96px;
+    height: 76px;
+  }
+
+  .list.cardSizeExtraLarge .listCard .imageWrap {
+    flex-basis: 112px;
+    width: 112px;
+    height: 88px;
+  }
+}
+
+/* ==========================================
+   CARD SIZE — EXTRA SMALL MOBILE
+   ========================================== */
+
+@media (max-width: 340px) {
+  /* Small */
+
+  .cards.cardSizeSmall .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  /* Medium */
+
+  .cards.cardSizeMedium .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Large dan Extra Large tetap satu kolom */
+
+  .cards.cardSizeLarge .categoryGrid,
+  .cards.cardSizeExtraLarge .categoryGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Pills */
+
+  .pills.cardSizeSmall .pillCard .cardContent h3 {
+    font-size: 10px;
+  }
+
+  .pills.cardSizeMedium .pillCard .imageWrap {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  /* List */
+
+  .list.cardSizeSmall .listCard .imageWrap {
+    flex-basis: 54px;
+    width: 54px;
+    height: 48px;
+  }
+
+  .list.cardSizeMedium .listCard .imageWrap {
+    flex-basis: 70px;
+    width: 70px;
+    height: 62px;
   }
 }
 

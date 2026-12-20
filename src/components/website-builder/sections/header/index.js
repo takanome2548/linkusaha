@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -33,20 +32,357 @@ function isObject(value) {
 }
 
 function hasOwn(object, key) {
-  return Object.prototype.hasOwnProperty.call(
-    object,
-    key
+  return (
+    object !== null &&
+    typeof object === 'object' &&
+    Object.prototype.hasOwnProperty.call(
+      object,
+      key
+    )
   );
 }
 
 function firstText(...values) {
   for (const value of values) {
-    if (typeof value === 'string' && value.trim()) {
+    if (
+      typeof value === 'string' &&
+      value.trim()
+    ) {
       return value.trim();
     }
   }
 
   return '';
+}
+
+/**
+ * Mengambil konfigurasi style khusus section.
+ *
+ * Sumber:
+ * section.style
+ *
+ * Konfigurasi berasal dari:
+ * designConfig.sections[].style
+ */
+function getSectionStyle(section) {
+  if (!isObject(section?.style)) {
+    return {};
+  }
+
+  return section.style;
+}
+
+/**
+ * Memeriksa apakah properti style sudah dikustomisasi.
+ *
+ * Properti kosong tetap menggunakan CSS preset.
+ */
+function hasStyleValue(styleConfig, key) {
+  return (
+    isObject(styleConfig) &&
+    hasOwn(styleConfig, key) &&
+    styleConfig[key] !== '' &&
+    styleConfig[key] !== null &&
+    styleConfig[key] !== undefined
+  );
+}
+
+/**
+ * Membuat inline style hanya untuk properti
+ * yang benar-benar dikustomisasi.
+ */
+function createOptionalStyle(
+  styleConfig,
+  mappings
+) {
+  const result = {};
+
+  Object.entries(mappings).forEach(
+    ([configKey, styleValue]) => {
+      if (!hasStyleValue(styleConfig, configKey)) {
+        return;
+      }
+
+      result[styleValue.property] =
+        styleValue.value;
+    }
+  );
+
+  return result;
+}
+
+// ==========================================
+// SECTION STYLE HELPERS
+// ==========================================
+
+/**
+ * Style utama header.
+ */
+function getHeaderStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      background: {
+        property: 'backgroundColor',
+        value: 'var(--section-background)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style area brand.
+ */
+function getBrandStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style nama usaha.
+ */
+function getBusinessNameStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      titleSize: {
+        property: 'fontSize',
+        value: 'var(--section-title-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style tagline.
+ */
+function getTaglineStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style navigasi.
+ */
+function getNavigationStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style setiap link navigasi.
+ */
+function getNavigationLinkStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+// ==========================================
+// CTA STYLE HELPERS
+// ==========================================
+
+/**
+ * Style tombol CTA desktop dan mobile.
+ */
+function getCtaStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      buttonBackground: {
+        property: 'backgroundColor',
+        value: 'var(--section-button-background)',
+      },
+
+      buttonText: {
+        property: 'color',
+        value: 'var(--section-button-text)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style ikon CTA.
+ *
+ * Warna mengikuti warna teks tombol.
+ */
+function getCtaIconStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      buttonText: {
+        property: 'color',
+        value: 'var(--section-button-text)',
+      },
+    }
+  );
+}
+
+// ==========================================
+// MOBILE MENU STYLE HELPERS
+// ==========================================
+
+/**
+ * Style tombol buka/tutup navigasi mobile.
+ */
+function getMenuButtonStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+    }
+  );
 }
 
 // ==========================================
@@ -69,7 +405,9 @@ function firstText(...values) {
 function safeLinkUrl(value) {
   const url = firstText(value);
 
-  if (!url) return '';
+  if (!url) {
+    return '';
+  }
 
   // Anchor pada halaman yang sama.
   if (/^#[a-zA-Z0-9_-]+$/.test(url)) {
@@ -79,8 +417,7 @@ function safeLinkUrl(value) {
   // Relative path.
   if (
     /^\/(?!\/)/.test(url) ||
-    /^\.\.?\//
-      .test(url) ||
+    /^\.\.?\//.test(url) ||
     /^\?/.test(url)
   ) {
     return url;
@@ -195,7 +532,7 @@ function getAvailableSections(designConfig = {}) {
  *   url
  * }
  *
- * target section dapat berupa instanceId atau type.
+ * Target section dapat berupa instanceId atau type.
  */
 function getNavigationTarget(item, availableSections) {
   if (!isObject(item)) {
@@ -241,10 +578,7 @@ function getNavigationTarget(item, availableSections) {
  * Mengambil daftar navigasi berdasarkan konten Header.
  *
  * content.navigation merupakan sumber utama.
- * Tidak lagi membuat menu otomatis dari judul section.
- *
- * Dengan begitu, pemilik usaha bisa mengatur sendiri
- * label dan tujuan setiap menu melalui editor.
+ * Tidak membuat menu otomatis dari judul section.
  */
 function getNavigation(content, designConfig) {
   const configuredNavigation = Array.isArray(
@@ -332,28 +666,61 @@ export default function HeaderSection({
   const [menuOpen, setMenuOpen] = useState(false);
 
   // ========================================
+  // SAFE DATA
+  // ========================================
+
+  const safeSection = isObject(section)
+    ? section
+    : {};
+
+  const safeContent = isObject(content)
+    ? content
+    : {};
+
+  const safeBusiness = isObject(business)
+    ? business
+    : {};
+
+  const safeDesignConfig = isObject(designConfig)
+    ? designConfig
+    : {};
+
+  // ========================================
+  // SECTION STYLE
+  // ========================================
+
+  const sectionStyle = getSectionStyle(
+    safeSection
+  );
+
+  const headerStyle = getHeaderStyle(
+    sectionStyle
+  );
+
+  // ========================================
   // VARIANT
   // ========================================
 
   const variant = resolveVariant(
-    section.variantId ||
-    section.presetId
+    safeSection.variantId ||
+    safeSection.presetId
   );
 
   // ========================================
   // DISPLAY SETTINGS
   // ========================================
 
-  const showLogo = content.showLogo !== false;
+  const showLogo =
+    safeContent.showLogo !== false;
 
   const showBusinessName =
-    content.showBusinessName !== false;
+    safeContent.showBusinessName !== false;
 
   const showTagline =
-    content.showTagline !== false;
+    safeContent.showTagline !== false;
 
   const showButton =
-    content.showButton !== false;
+    safeContent.showButton !== false;
 
   // ========================================
   // BRAND CONTENT
@@ -370,21 +737,21 @@ export default function HeaderSection({
    */
   const businessName = showBusinessName
     ? firstText(
-        content.businessName,
-        content.logoText
+        safeContent.businessName,
+        safeContent.logoText
       )
     : '';
 
   const tagline = showTagline
-    ? firstText(content.tagline)
+    ? firstText(safeContent.tagline)
     : '';
 
   const logo = showLogo
-    ? getBrandLogo(content)
+    ? getBrandLogo(safeContent)
     : '';
 
   const logoAlt = firstText(
-    content.logoAlt,
+    safeContent.logoAlt,
     businessName
   );
 
@@ -401,21 +768,22 @@ export default function HeaderSection({
   // ========================================
 
   const navigation = getNavigation(
-    content,
-    designConfig
+    safeContent,
+    safeDesignConfig
   );
 
   const navigationLabel = firstText(
-    content.navigationLabel,
+    safeContent.navigationLabel,
     'Navigasi utama'
   );
 
   // ID navigasi dibedakan berdasarkan instance Header.
   const safeInstanceId = String(
-    section.instanceId || 'main'
+    safeSection.instanceId || 'main'
   ).replace(/[^a-zA-Z0-9_-]/g, '-');
 
-  const navigationId = `header-navigation-${safeInstanceId}`;
+  const navigationId =
+    `header-navigation-${safeInstanceId}`;
 
   // ========================================
   // WHATSAPP
@@ -431,19 +799,19 @@ export default function HeaderSection({
    * Jika belum diatur pada Header, gunakan kontak bisnis.
    */
   const hasCustomWhatsApp = hasOwn(
-    content,
+    safeContent,
     'whatsappNumber'
   );
 
   const whatsappNumber = hasCustomWhatsApp
-    ? firstText(content.whatsappNumber)
+    ? firstText(safeContent.whatsappNumber)
     : firstText(
-        business.whatsapp_number,
-        business.whatsappNumber
+        safeBusiness.whatsapp_number,
+        safeBusiness.whatsappNumber
       );
 
   const whatsappMessage = firstText(
-    content.whatsappMessage
+    safeContent.whatsappMessage
   );
 
   const whatsappUrl = whatsappNumber
@@ -459,14 +827,14 @@ export default function HeaderSection({
 
   const buttonText = showButton
     ? firstText(
-        content.buttonText,
-        content.ctaText
+        safeContent.buttonText,
+        safeContent.ctaText
       )
     : '';
 
   const customButtonUrl = safeLinkUrl(
-    content.buttonUrl ||
-    content.ctaUrl
+    safeContent.buttonUrl ||
+    safeContent.ctaUrl
   );
 
   const buttonUrl =
@@ -516,9 +884,10 @@ export default function HeaderSection({
   return (
     <header
       className={`${styles.header} ${variantClass}`}
+      style={headerStyle}
       data-header-variant={variant}
       data-header-instance={
-        section.instanceId || undefined
+        safeSection.instanceId || undefined
       }
     >
       <div className={styles.container}>
@@ -528,9 +897,13 @@ export default function HeaderSection({
           <a
             href="#top"
             className={styles.brand}
+            style={getBrandStyle(sectionStyle)}
             aria-label={
               businessName ||
-              firstText(content.homeLabel, 'Beranda')
+              firstText(
+                safeContent.homeLabel,
+                'Beranda'
+              )
             }
             onClick={closeMenu}
           >
@@ -545,11 +918,23 @@ export default function HeaderSection({
             {showBrandText ? (
               <span className={styles.brandText}>
                 {businessName ? (
-                  <strong>{businessName}</strong>
+                  <strong
+                    style={getBusinessNameStyle(
+                      sectionStyle
+                    )}
+                  >
+                    {businessName}
+                  </strong>
                 ) : null}
 
                 {tagline ? (
-                  <small>{tagline}</small>
+                  <small
+                    style={getTaglineStyle(
+                      sectionStyle
+                    )}
+                  >
+                    {tagline}
+                  </small>
                 ) : null}
               </span>
             ) : null}
@@ -566,6 +951,7 @@ export default function HeaderSection({
           ]
             .filter(Boolean)
             .join(' ')}
+          style={getNavigationStyle(sectionStyle)}
           aria-label={navigationLabel}
           onKeyDown={handleNavigationKeyDown}
         >
@@ -574,6 +960,9 @@ export default function HeaderSection({
               key={item.id}
               href={item.href}
               className={styles.navLink}
+              style={getNavigationLinkStyle(
+                sectionStyle
+              )}
               target={
                 item.external
                   ? '_blank'
@@ -606,12 +995,14 @@ export default function HeaderSection({
                   : undefined
               }
               className={styles.mobileCta}
+              style={getCtaStyle(sectionStyle)}
               onClick={closeMenu}
             >
               {buttonText}
 
               <ArrowUpRight
                 size={16}
+                style={getCtaIconStyle(sectionStyle)}
                 aria-hidden="true"
               />
             </a>
@@ -634,11 +1025,13 @@ export default function HeaderSection({
                 : undefined
             }
             className={styles.desktopCta}
+            style={getCtaStyle(sectionStyle)}
           >
             {buttonText}
 
             <ArrowUpRight
               size={16}
+              style={getCtaIconStyle(sectionStyle)}
               aria-hidden="true"
             />
           </a>
@@ -650,14 +1043,15 @@ export default function HeaderSection({
           <button
             type="button"
             className={styles.menuButton}
+            style={getMenuButtonStyle(sectionStyle)}
             aria-label={
               menuOpen
                 ? firstText(
-                    content.closeMenuLabel,
+                    safeContent.closeMenuLabel,
                     'Tutup navigasi'
                   )
                 : firstText(
-                    content.openMenuLabel,
+                    safeContent.openMenuLabel,
                     'Buka navigasi'
                   )
             }

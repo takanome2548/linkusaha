@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -27,6 +26,356 @@ function hasOwn(object, key) {
   return Object.prototype.hasOwnProperty.call(
     object,
     key
+  );
+}
+
+/**
+ * Mengambil konfigurasi style khusus section.
+ *
+ * Sumber:
+ * section.style
+ *
+ * Konfigurasi berasal dari:
+ * designConfig.sections[].style
+ */
+function getSectionStyle(section) {
+  if (!isObject(section?.style)) {
+    return {};
+  }
+
+  return section.style;
+}
+
+/**
+ * Memeriksa apakah properti style sudah dikustomisasi.
+ *
+ * Properti kosong tetap menggunakan CSS preset.
+ */
+function hasStyleValue(styleConfig, key) {
+  return (
+    isObject(styleConfig) &&
+    hasOwn(styleConfig, key) &&
+    styleConfig[key] !== '' &&
+    styleConfig[key] !== null &&
+    styleConfig[key] !== undefined
+  );
+}
+
+/**
+ * Membuat inline style hanya untuk properti
+ * yang benar-benar dikustomisasi.
+ */
+function createOptionalStyle(
+  styleConfig,
+  mappings
+) {
+  const result = {};
+
+  Object.entries(mappings).forEach(
+    ([configKey, styleValue]) => {
+      if (!hasStyleValue(styleConfig, configKey)) {
+        return;
+      }
+
+      result[styleValue.property] =
+        styleValue.value;
+    }
+  );
+
+  return result;
+}
+
+// ==========================================
+// SECTION STYLE HELPERS
+// ==========================================
+
+/**
+ * Style utama section.
+ */
+function getSectionRootStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      background: {
+        property: 'backgroundColor',
+        value: 'var(--section-background)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style heading section.
+ */
+function getHeadingStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      textAlign: {
+        property: 'textAlign',
+        value: 'var(--section-text-align)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style eyebrow.
+ */
+function getEyebrowStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      accent: {
+        property: 'color',
+        value: 'var(--section-accent-color)',
+      },
+
+      eyebrowSize: {
+        property: 'fontSize',
+        value: 'var(--section-eyebrow-size)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style judul section.
+ */
+function getTitleStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      titleSize: {
+        property: 'fontSize',
+        value: 'var(--section-title-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style deskripsi section.
+ */
+function getDescriptionStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style item galeri.
+ */
+function getGalleryItemStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style bingkai gambar.
+ */
+function getImageWrapStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+    }
+  );
+}
+
+/**
+ * Style gambar.
+ */
+function getImageStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+    }
+  );
+}
+
+/**
+ * Style caption gambar.
+ */
+function getCaptionStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style empty state.
+ */
+function getEmptyStateStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+    }
   );
 }
 
@@ -198,6 +547,18 @@ export default function GallerySection({
     : {};
 
   // ========================================
+  // SECTION STYLE
+  // ========================================
+
+  const sectionStyle = getSectionStyle(
+    safeSection
+  );
+
+  const sectionRootStyle = getSectionRootStyle(
+    sectionStyle
+  );
+
+  // ========================================
   // VARIANT
   // ========================================
 
@@ -314,6 +675,7 @@ export default function GallerySection({
   return (
     <section
       className={sectionClassName}
+      style={sectionRootStyle}
       data-gallery-variant={variant}
       data-section-instance={
         safeSection.instanceId || undefined
@@ -324,21 +686,33 @@ export default function GallerySection({
         {/* SECTION HEADING */}
 
         {showHeading ? (
-          <div className={styles.heading}>
+          <div
+            className={styles.heading}
+            style={getHeadingStyle(sectionStyle)}
+          >
             {eyebrow ? (
-              <span className={styles.eyebrow}>
+              <span
+                className={styles.eyebrow}
+                style={getEyebrowStyle(sectionStyle)}
+              >
                 {eyebrow}
               </span>
             ) : null}
 
             {title ? (
-              <h2 className={styles.title}>
+              <h2
+                className={styles.title}
+                style={getTitleStyle(sectionStyle)}
+              >
                 {title}
               </h2>
             ) : null}
 
             {description ? (
-              <p className={styles.description}>
+              <p
+                className={styles.description}
+                style={getDescriptionStyle(sectionStyle)}
+              >
                 {description}
               </p>
             ) : null}
@@ -355,14 +729,19 @@ export default function GallerySection({
             {images.map((item, index) => (
               <figure
                 className={styles.galleryItem}
+                style={getGalleryItemStyle(sectionStyle)}
                 key={item.id}
                 data-gallery-index={index}
               >
-                <div className={styles.imageWrap}>
+                <div
+                  className={styles.imageWrap}
+                  style={getImageWrapStyle(sectionStyle)}
+                >
                   <img
                     src={item.image}
                     alt={item.alt}
                     className={styles.image}
+                    style={getImageStyle(sectionStyle)}
                     loading="lazy"
                     decoding="async"
                     onError={(event) => {
@@ -380,7 +759,10 @@ export default function GallerySection({
                 </div>
 
                 {item.caption ? (
-                  <figcaption className={styles.caption}>
+                  <figcaption
+                    className={styles.caption}
+                    style={getCaptionStyle(sectionStyle)}
+                  >
                     {item.caption}
                   </figcaption>
                 ) : null}
@@ -396,6 +778,7 @@ export default function GallerySection({
            */
           <div
             className={styles.emptyState}
+            style={getEmptyStateStyle(sectionStyle)}
             data-gallery-empty="true"
             aria-hidden="true"
           />

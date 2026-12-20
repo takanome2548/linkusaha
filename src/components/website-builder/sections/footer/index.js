@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -12,6 +11,18 @@ import { readText } from '../../shared/website-helpers';
 
 import styles from './footer.module.css';
 
+// ==========================================
+// GENERAL HELPERS
+// ==========================================
+
+function isObject(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value)
+  );
+}
+
 function hasOwn(object, key) {
   return (
     object !== null &&
@@ -21,12 +32,499 @@ function hasOwn(object, key) {
 }
 
 /**
+ * Mengambil konfigurasi style khusus section.
+ *
+ * Sumber:
+ * section.style
+ *
+ * Konfigurasi berasal dari:
+ * designConfig.sections[].style
+ */
+function getSectionStyle(section) {
+  if (!isObject(section?.style)) {
+    return {};
+  }
+
+  return section.style;
+}
+
+/**
+ * Memeriksa apakah properti style sudah dikustomisasi.
+ *
+ * Properti kosong tetap menggunakan CSS preset.
+ */
+function hasStyleValue(styleConfig, key) {
+  return (
+    isObject(styleConfig) &&
+    hasOwn(styleConfig, key) &&
+    styleConfig[key] !== '' &&
+    styleConfig[key] !== null &&
+    styleConfig[key] !== undefined
+  );
+}
+
+/**
+ * Membuat inline style hanya untuk properti
+ * yang benar-benar dikustomisasi.
+ */
+function createOptionalStyle(
+  styleConfig,
+  mappings
+) {
+  const result = {};
+
+  Object.entries(mappings).forEach(
+    ([configKey, styleValue]) => {
+      if (!hasStyleValue(styleConfig, configKey)) {
+        return;
+      }
+
+      result[styleValue.property] =
+        styleValue.value;
+    }
+  );
+
+  return result;
+}
+
+// ==========================================
+// FOOTER STYLE HELPERS
+// ==========================================
+
+/**
+ * Style utama footer.
+ */
+function getFooterStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      background: {
+        property: 'backgroundColor',
+        value: 'var(--section-background)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      textAlign: {
+        property: 'textAlign',
+        value: 'var(--section-text-align)',
+      },
+    }
+  );
+}
+
+/**
+ * Style area brand.
+ */
+function getBrandStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style nama usaha.
+ */
+function getBusinessNameStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      titleSize: {
+        property: 'fontSize',
+        value: 'var(--section-title-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style deskripsi footer.
+ */
+function getDescriptionStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+// ==========================================
+// FOOTER COLUMN STYLE HELPERS
+// ==========================================
+
+/**
+ * Style setiap kolom footer.
+ */
+function getColumnStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style judul kolom.
+ */
+function getColumnTitleStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      subtitleSize: {
+        property: 'fontSize',
+        value: 'var(--section-subtitle-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style daftar tautan.
+ */
+function getLinkListStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style setiap tautan footer.
+ */
+function getFooterLinkStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+// ==========================================
+// SOCIAL STYLE HELPERS
+// ==========================================
+
+/**
+ * Style tautan media sosial.
+ */
+function getSocialLinkStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      accent: {
+        property: 'color',
+        value: 'var(--section-accent-color)',
+      },
+    }
+  );
+}
+
+/**
+ * Style ikon media sosial.
+ */
+function getSocialIconStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      accent: {
+        property: 'color',
+        value: 'var(--section-accent-color)',
+      },
+    }
+  );
+}
+
+// ==========================================
+// FOOTER BOTTOM STYLE HELPERS
+// ==========================================
+
+/**
+ * Style area copyright dan tombol kembali ke atas.
+ */
+function getBottomStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style teks copyright.
+ */
+function getCopyrightStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+    }
+  );
+}
+
+/**
+ * Style tombol kembali ke atas.
+ */
+function getBackToTopStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      buttonBackground: {
+        property: 'backgroundColor',
+        value: 'var(--section-button-background)',
+      },
+
+      buttonText: {
+        property: 'color',
+        value: 'var(--section-button-text)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style ikon tombol kembali ke atas.
+ */
+function getBackToTopIconStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      buttonText: {
+        property: 'color',
+        value: 'var(--section-button-text)',
+      },
+    }
+  );
+}
+
+// ==========================================
+// CONTENT HELPERS
+// ==========================================
+
+/**
  * Field utama diprioritaskan.
  * Alias hanya digunakan jika field utama belum tersedia.
  * Nilai kosong yang disengaja tidak diisi kembali dari alias.
  */
-function getConfiguredText(source, primaryKey, aliases = []) {
-  if (!source || typeof source !== 'object') return '';
+function getConfiguredText(
+  source,
+  primaryKey,
+  aliases = []
+) {
+  if (!source || typeof source !== 'object') {
+    return '';
+  }
 
   if (hasOwn(source, primaryKey)) {
     return readText(source[primaryKey]);
@@ -40,6 +538,10 @@ function getConfiguredText(source, primaryKey, aliases = []) {
 
   return '';
 }
+
+// ==========================================
+// VARIANT HELPERS
+// ==========================================
 
 /**
  * Pemetaan variant berdasarkan ID preset section catalog.
@@ -78,10 +580,16 @@ function resolveVariant(variantId) {
   return 'columns';
 }
 
+// ==========================================
+// URL HELPERS
+// ==========================================
+
 function safeUrl(value) {
   const url = readText(value).trim();
 
-  if (!url) return '';
+  if (!url) {
+    return '';
+  }
 
   // Mendukung tautan anchor seperti #top dan #products.
   if (url.startsWith('#')) {
@@ -118,6 +626,10 @@ function isExternalUrl(url) {
   return /^https?:\/\//i.test(String(url || ''));
 }
 
+// ==========================================
+// SOCIAL HELPERS
+// ==========================================
+
 function getSocialIcon(platform) {
   const normalized = String(platform || '').toLowerCase();
 
@@ -150,7 +662,7 @@ function getSocialLinks(content, business) {
   }
 
   return source
-    .filter((item) => item && typeof item === 'object')
+    .filter((item) => isObject(item))
     .map((item, index) => {
       const platform = getConfiguredText(
         item,
@@ -188,8 +700,14 @@ function getSocialLinks(content, business) {
     .filter(Boolean);
 }
 
+// ==========================================
+// FOOTER LINK HELPERS
+// ==========================================
+
 function getFooterLink(item, index = 0) {
-  if (!item || typeof item !== 'object') return null;
+  if (!isObject(item)) {
+    return null;
+  }
 
   const label = getConfiguredText(
     item,
@@ -203,23 +721,38 @@ function getFooterLink(item, index = 0) {
 
   const url = safeUrl(rawUrl);
 
-  if (!label || !url) return null;
+  if (!label || !url) {
+    return null;
+  }
 
   return {
-    id: item.id || item._id || `footer-link-${index + 1}`,
+    id:
+      item.id ||
+      item._id ||
+      `footer-link-${index + 1}`,
     label,
     url,
   };
 }
 
-function FooterLink({ item }) {
-  if (!item?.label || !item?.url) return null;
+// ==========================================
+// FOOTER LINK COMPONENT
+// ==========================================
+
+function FooterLink({
+  item,
+  sectionStyle = {},
+}) {
+  if (!item?.label || !item?.url) {
+    return null;
+  }
 
   const external = isExternalUrl(item.url);
 
   return (
     <a
       className={styles.footerLink}
+      style={getFooterLinkStyle(sectionStyle)}
       href={item.url}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
@@ -229,11 +762,17 @@ function FooterLink({ item }) {
   );
 }
 
+// ==========================================
+// FOOTER COLUMN HELPERS
+// ==========================================
+
 function normalizeColumns(source) {
-  if (!Array.isArray(source)) return [];
+  if (!Array.isArray(source)) {
+    return [];
+  }
 
   return source
-    .filter((column) => column && typeof column === 'object')
+    .filter((column) => isObject(column))
     .map((column, index) => {
       const title = getConfiguredText(
         column,
@@ -246,7 +785,9 @@ function normalizeColumns(source) {
         : [];
 
       const links = rawLinks
-        .map((item, linkIndex) => getFooterLink(item, linkIndex))
+        .map((item, linkIndex) => {
+          return getFooterLink(item, linkIndex);
+        })
         .filter(Boolean);
 
       return {
@@ -258,16 +799,29 @@ function normalizeColumns(source) {
         links,
       };
     })
-    .filter((column) => column.title || column.links.length > 0);
+    .filter((column) => {
+      return (
+        column.title ||
+        column.links.length > 0
+      );
+    });
 }
 
 function normalizeLinks(source) {
-  if (!Array.isArray(source)) return [];
+  if (!Array.isArray(source)) {
+    return [];
+  }
 
   return source
-    .map((item, index) => getFooterLink(item, index))
+    .map((item, index) => {
+      return getFooterLink(item, index);
+    })
     .filter(Boolean);
 }
+
+// ==========================================
+// FOOTER SECTION
+// ==========================================
 
 export default function FooterSection({
   content = {},
@@ -275,53 +829,129 @@ export default function FooterSection({
   variantId,
   section,
 }) {
-  const variant = resolveVariant(
-    variantId || section?.variantId
+  // ========================================
+  // SAFE DATA
+  // ========================================
+
+  const safeContent = isObject(content)
+    ? content
+    : {};
+
+  const safeBusiness = isObject(business)
+    ? business
+    : {};
+
+  const safeSection = isObject(section)
+    ? section
+    : {};
+
+  // ========================================
+  // SECTION STYLE
+  // ========================================
+
+  const sectionStyle = getSectionStyle(
+    safeSection
   );
 
-  const businessName = hasOwn(content, 'businessName')
-    ? readText(content.businessName)
-    : hasOwn(content, 'business_name')
-      ? readText(content.business_name)
+  const footerStyle = getFooterStyle(
+    sectionStyle
+  );
+
+  // ========================================
+  // VARIANT
+  // ========================================
+
+  const variant = resolveVariant(
+    variantId || safeSection.variantId
+  );
+
+  // ========================================
+  // BUSINESS BRAND
+  // ========================================
+
+  const businessName = hasOwn(
+    safeContent,
+    'businessName'
+  )
+    ? readText(safeContent.businessName)
+    : hasOwn(safeContent, 'business_name')
+      ? readText(safeContent.business_name)
       : readText(
-          business.name,
-          business.business_name
+          safeBusiness.name,
+          safeBusiness.business_name
         );
 
+  // ========================================
+  // DESCRIPTION
+  // ========================================
+
   const description = getConfiguredText(
-    content,
+    safeContent,
     'description',
-    ['businessDescription', 'business_description']
+    [
+      'businessDescription',
+      'business_description',
+    ]
   ) || (
-    !hasOwn(content, 'description') &&
-    !hasOwn(content, 'businessDescription') &&
-    !hasOwn(content, 'business_description')
-      ? readText(business.description)
+    !hasOwn(safeContent, 'description') &&
+    !hasOwn(safeContent, 'businessDescription') &&
+    !hasOwn(safeContent, 'business_description')
+      ? readText(safeBusiness.description)
       : ''
   );
 
-  const columns = normalizeColumns(content.columns);
-  const links = normalizeLinks(content.links);
+  // ========================================
+  // FOOTER COLUMNS AND LINKS
+  // ========================================
 
-  const validSocials = getSocialLinks(content, business);
+  const columns = normalizeColumns(
+    safeContent.columns
+  );
+
+  const links = normalizeLinks(
+    safeContent.links
+  );
+
+  // ========================================
+  // SOCIAL LINKS
+  // ========================================
+
+  const validSocials = getSocialLinks(
+    safeContent,
+    safeBusiness
+  );
+
+  // ========================================
+  // COPYRIGHT
+  // ========================================
 
   const copyright = getConfiguredText(
-    content,
+    safeContent,
     'copyright'
   );
 
   const copyrightPrefix = getConfiguredText(
-    content,
+    safeContent,
     'copyrightPrefix'
   );
 
-  const showYear = content.showYear === true;
+  const showYear =
+    safeContent.showYear === true;
+
   const year = new Date().getFullYear();
 
+  // ========================================
+  // BACK TO TOP
+  // ========================================
+
   const backToTopText = getConfiguredText(
-    content,
+    safeContent,
     'backToTopText'
   );
+
+  // ========================================
+  // CONTENT VISIBILITY
+  // ========================================
 
   const hasBrand = Boolean(
     businessName ||
@@ -338,7 +968,10 @@ export default function FooterSection({
     showYear
   );
 
-  const hasBottom = hasCopyright || Boolean(backToTopText);
+  const hasBottom = Boolean(
+    hasCopyright ||
+    backToTopText
+  );
 
   if (
     !hasBrand &&
@@ -349,6 +982,10 @@ export default function FooterSection({
     return null;
   }
 
+  // ========================================
+  // ROOT CLASS
+  // ========================================
+
   const footerClassName = [
     styles.footer,
     styles[variant],
@@ -356,29 +993,54 @@ export default function FooterSection({
     .filter(Boolean)
     .join(' ');
 
+  // ========================================
+  // RENDER
+  // ========================================
+
   return (
     <footer
       className={footerClassName}
+      style={footerStyle}
       data-footer-variant={variant}
+      data-section-instance={
+        safeSection.instanceId || undefined
+      }
     >
       <div className={styles.container}>
+        {/* FOOTER MAIN */}
+
         <div className={styles.main}>
+          {/* BRAND */}
+
           {hasBrand && (
-            <div className={styles.brand}>
+            <div
+              className={styles.brand}
+              style={getBrandStyle(sectionStyle)}
+            >
               {businessName && (
                 <a
                   href="#top"
                   className={styles.businessName}
+                  style={getBusinessNameStyle(
+                    sectionStyle
+                  )}
                 >
                   {businessName}
                 </a>
               )}
 
               {description && (
-                <p className={styles.description}>
+                <p
+                  className={styles.description}
+                  style={getDescriptionStyle(
+                    sectionStyle
+                  )}
+                >
                   {description}
                 </p>
               )}
+
+              {/* SOCIAL LINKS */}
 
               {validSocials.length > 0 && (
                 <div className={styles.socials}>
@@ -392,9 +1054,15 @@ export default function FooterSection({
                         aria-label={label || undefined}
                         title={label || undefined}
                         className={styles.socialLink}
+                        style={getSocialLinkStyle(
+                          sectionStyle
+                        )}
                       >
                         <Icon
                           size={18}
+                          style={getSocialIconStyle(
+                            sectionStyle
+                          )}
                           aria-hidden="true"
                         />
                       </a>
@@ -405,25 +1073,39 @@ export default function FooterSection({
             </div>
           )}
 
+          {/* FOOTER COLUMNS */}
+
           {hasColumns && (
             <div className={styles.columns}>
               {columns.map((column) => (
                 <div
                   className={styles.column}
+                  style={getColumnStyle(sectionStyle)}
                   key={column.id}
                 >
                   {column.title && (
-                    <h3 className={styles.columnTitle}>
+                    <h3
+                      className={styles.columnTitle}
+                      style={getColumnTitleStyle(
+                        sectionStyle
+                      )}
+                    >
                       {column.title}
                     </h3>
                   )}
 
                   {column.links.length > 0 && (
-                    <div className={styles.linkList}>
+                    <div
+                      className={styles.linkList}
+                      style={getLinkListStyle(
+                        sectionStyle
+                      )}
+                    >
                       {column.links.map((item) => (
                         <FooterLink
                           key={item.id}
                           item={item}
+                          sectionStyle={sectionStyle}
                         />
                       ))}
                     </div>
@@ -433,25 +1115,41 @@ export default function FooterSection({
             </div>
           )}
 
+          {/* SIMPLE FOOTER LINKS */}
+
           {!hasColumns && hasLinks && (
             <nav
               className={styles.simpleLinks}
+              style={getLinkListStyle(sectionStyle)}
               aria-label="Navigasi footer"
             >
               {links.map((item) => (
                 <FooterLink
                   key={item.id}
                   item={item}
+                  sectionStyle={sectionStyle}
                 />
               ))}
             </nav>
           )}
         </div>
 
+        {/* FOOTER BOTTOM */}
+
         {hasBottom && (
-          <div className={styles.bottom}>
+          <div
+            className={styles.bottom}
+            style={getBottomStyle(sectionStyle)}
+          >
+            {/* COPYRIGHT */}
+
             {hasCopyright && (
-              <p className={styles.copyright}>
+              <p
+                className={styles.copyright}
+                style={getCopyrightStyle(
+                  sectionStyle
+                )}
+              >
                 {copyrightPrefix}
                 {copyrightPrefix && showYear ? ' ' : ''}
                 {showYear ? year : ''}
@@ -462,15 +1160,23 @@ export default function FooterSection({
               </p>
             )}
 
+            {/* BACK TO TOP */}
+
             {backToTopText && (
               <a
                 href="#top"
                 className={styles.backToTop}
+                style={getBackToTopStyle(
+                  sectionStyle
+                )}
               >
                 <span>{backToTopText}</span>
 
                 <ArrowUp
                   size={15}
+                  style={getBackToTopIconStyle(
+                    sectionStyle
+                  )}
                   aria-hidden="true"
                 />
               </a>

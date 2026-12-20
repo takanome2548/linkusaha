@@ -141,6 +141,27 @@ const normalizeSectionType = (section) => {
 };
 
 /**
+ * Menormalisasi pengaturan desain section.
+ *
+ * style disimpan terpisah dari settings.
+ *
+ * style:
+ * - Warna section.
+ * - Tipografi.
+ * - Background.
+ * - Border.
+ * - Pengaturan visual lainnya.
+ *
+ * settings:
+ * - Pengaturan teknis/khusus section.
+ */
+const normalizeSectionStyle = (section) => {
+  return isPlainObject(section?.style)
+    ? clone(section.style)
+    : {};
+};
+
+/**
  * Mengubah section menjadi struktur instance V2.
  */
 const normalizeInstance = (section, index = 0) => {
@@ -193,6 +214,9 @@ const normalizeInstance = (section, index = 0) => {
     order: Number.isFinite(rawOrder)
       ? rawOrder
       : index,
+
+    // Pertahankan style per-section.
+    style: normalizeSectionStyle(section),
 
     settings,
   };
@@ -325,6 +349,9 @@ const getNextOrder = (sections = []) => {
  * Contoh:
  * addSection(config, 'hero')
  * addSection(config, 'gallery', 'gallery-grid')
+ * addSection(config, 'promo-banner', 'slider')
+ *
+ * Beberapa section dengan type yang sama tetap diperbolehkan.
  */
 export const addSection = (
   config,
@@ -373,6 +400,10 @@ export const addSection = (
 
     order: getNextOrder(sections),
 
+    style: isPlainObject(normalizedOptions.style)
+      ? clone(normalizedOptions.style)
+      : {},
+
     settings: isPlainObject(normalizedOptions.settings)
       ? clone(normalizedOptions.settings)
       : {},
@@ -389,7 +420,7 @@ export const addSection = (
  * Duplikasi section.
  *
  * Instance baru mendapatkan ID berbeda.
- * Variant, visibilitas, metadata, dan pengaturan desain disalin.
+ * Variant, visibilitas, metadata, style, dan settings disalin.
  *
  * newInstanceId bersifat opsional.
  *
@@ -435,6 +466,11 @@ export const duplicateSection = (
     instanceId: duplicateInstanceId,
 
     order: getNextOrder(sections),
+
+    // Pastikan style tidak berbagi referensi dengan sumber.
+    style: isPlainObject(source.style)
+      ? clone(source.style)
+      : {},
 
     settings: isPlainObject(source.settings)
       ? clone(source.settings)
@@ -487,7 +523,7 @@ export const removeSection = (config, instanceId) => {
 /**
  * Mengganti variasi desain section.
  *
- * Konten tidak disentuh.
+ * Konten dan style tidak disentuh.
  */
 export const changeSectionVariant = (
   config,
@@ -627,6 +663,8 @@ export const reorderSections = (
       ...section,
       order: reordered.length,
     });
+
+    used.add(section?.instanceId);
   });
 
   return {
@@ -641,6 +679,8 @@ export const reorderSections = (
  *
  * Pengaturan lama tetap dipertahankan.
  * Hanya properti yang dikirim yang diperbarui.
+ *
+ * settings digunakan untuk pengaturan teknis section.
  */
 export const updateSectionSettings = (
   config,
@@ -681,6 +721,115 @@ export const updateSectionSettings = (
             : {}),
           ...settingsToUpdate,
         },
+      };
+    }),
+  };
+};
+
+/**
+ * Memperbarui style visual section.
+ *
+ * Style disimpan pada:
+ * designConfig.sections[].style
+ *
+ * Pengaturan lama tetap dipertahankan.
+ * Hanya properti style yang dikirim yang diperbarui.
+ *
+ * Contoh:
+ *
+ * updateSectionStyle(config, instanceId, {
+ *   background: '#101116',
+ *   title: '#ffffff',
+ *   accent: '#ef263d',
+ * });
+ */
+export const updateSectionStyle = (
+  config,
+  instanceId,
+  style
+) => {
+  const sections = Array.isArray(config?.sections)
+    ? config.sections
+    : [];
+
+  if (
+    !sections.some(
+      (section) => section?.instanceId === instanceId
+    )
+  ) {
+    return config;
+  }
+
+  const styleToUpdate = isPlainObject(style)
+    ? clone(style)
+    : {};
+
+  return {
+    ...config,
+    version: DESIGN_CONFIG_VERSION,
+
+    sections: sections.map((section) => {
+      if (section?.instanceId !== instanceId) {
+        return section;
+      }
+
+      return {
+        ...section,
+
+        style: {
+          ...(isPlainObject(section.style)
+            ? section.style
+            : {}),
+          ...styleToUpdate,
+        },
+      };
+    }),
+  };
+};
+
+/**
+ * Menghapus properti style tertentu dari sebuah section.
+ *
+ * Digunakan ketika pengguna mengembalikan properti
+ * ke warna atau tipografi bawaan template.
+ */
+export const removeSectionStyleProperty = (
+  config,
+  instanceId,
+  property
+) => {
+  const sections = Array.isArray(config?.sections)
+    ? config.sections
+    : [];
+
+  if (
+    !sections.some(
+      (section) => section?.instanceId === instanceId
+    ) ||
+    typeof property !== 'string' ||
+    !property.trim()
+  ) {
+    return config;
+  }
+
+  return {
+    ...config,
+    version: DESIGN_CONFIG_VERSION,
+
+    sections: sections.map((section) => {
+      if (section?.instanceId !== instanceId) {
+        return section;
+      }
+
+      const currentStyle = isPlainObject(section.style)
+        ? { ...section.style }
+        : {};
+
+      delete currentStyle[property];
+
+      return {
+        ...section,
+        style: currentStyle,
       };
     }),
   };
@@ -753,6 +902,8 @@ export const updateThemeColors = (config, colors) => {
  * Setiap instance memperoleh ID unik.
  *
  * Theme colors dan pengaturan tema lama tetap dipertahankan.
+ * Style per-section dari konfigurasi lama juga dipertahankan
+ * jika tersedia.
  */
 export const migrateDesignConfigV1ToV2 = (legacyConfig) => {
   if (!isPlainObject(legacyConfig)) {
@@ -845,6 +996,7 @@ export const migrateDesignConfigV1ToV2 = (legacyConfig) => {
  * - visible
  * - required
  * - order
+ * - style
  * - settings
  */
 export const normalizeDesignConfig = (rawConfig) => {
@@ -915,6 +1067,7 @@ export const normalizeDesignConfig = (rawConfig) => {
  * - Header dan Footer tidak wajib selalu tersedia.
  * - Setiap jenis section tetap harus berasal dari katalog.
  * - Variant harus cocok dengan jenis section.
+ * - Style harus berupa plain object jika tersedia.
  *
  * Validasi ini memeriksa integritas konfigurasi,
  * bukan membatasi kebebasan pemilik mengatur section.
@@ -1017,6 +1170,15 @@ export const validateDesignConfig = (config) => {
     ) {
       errors.push(
         `Pengaturan section ${instanceId || section.type} tidak valid.`
+      );
+    }
+
+    if (
+      section.style !== undefined &&
+      !isPlainObject(section.style)
+    ) {
+      errors.push(
+        `Style section ${instanceId || section.type} tidak valid.`
       );
     }
 

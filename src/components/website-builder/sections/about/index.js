@@ -1,4 +1,3 @@
-
 'use client';
 
 import styles from './about.module.css';
@@ -28,6 +27,340 @@ function hasOwn(object, key) {
   );
 }
 
+/**
+ * Mengambil konfigurasi style section.
+ *
+ * Sumber:
+ * section.style
+ *
+ * Style ini diteruskan dari WebsiteRenderer berdasarkan
+ * designConfig.sections[].style.
+ */
+function getSectionStyle(section) {
+  if (!isObject(section?.style)) {
+    return {};
+  }
+
+  return section.style;
+}
+
+/**
+ * Memeriksa apakah suatu properti sudah dikustomisasi.
+ * Nilai kosong tetap mengikuti CSS preset.
+ */
+function hasStyleValue(styleConfig, key) {
+  return (
+    isObject(styleConfig) &&
+    hasOwn(styleConfig, key) &&
+    styleConfig[key] !== '' &&
+    styleConfig[key] !== null &&
+    styleConfig[key] !== undefined
+  );
+}
+
+/**
+ * Membuat inline style hanya untuk properti yang
+ * benar-benar dikustomisasi.
+ */
+function createOptionalStyle(
+  styleConfig,
+  mappings
+) {
+  const result = {};
+
+  Object.entries(mappings).forEach(
+    ([configKey, styleValue]) => {
+      if (hasStyleValue(styleConfig, configKey)) {
+        result[styleValue.property] =
+          styleValue.value;
+      }
+    }
+  );
+
+  return result;
+}
+
+// ==========================================
+// STYLE HELPERS
+// ==========================================
+
+/**
+ * Style utama section.
+ */
+function getSectionRootStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      background: {
+        property: 'backgroundColor',
+        value: 'var(--section-background)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style container konten.
+ */
+function getContentStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      textAlign: {
+        property: 'textAlign',
+        value: 'var(--section-text-align)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Warna dan tipografi eyebrow.
+ */
+function getEyebrowStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      accent: {
+        property: 'color',
+        value: 'var(--section-accent-color)',
+      },
+
+      eyebrowSize: {
+        property: 'fontSize',
+        value: 'var(--section-eyebrow-size)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Warna dan tipografi judul.
+ */
+function getTitleStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      titleSize: {
+        property: 'fontSize',
+        value: 'var(--section-title-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Warna dan tipografi deskripsi.
+ */
+function getDescriptionStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style caption gambar.
+ */
+function getCaptionStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+    }
+  );
+}
+
+/**
+ * Style judul highlight.
+ */
+function getHighlightTitleStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+    }
+  );
+}
+
+/**
+ * Style deskripsi highlight.
+ */
+function getHighlightDescriptionStyle(styleConfig) {
+  return getDescriptionStyle(styleConfig);
+}
+
+/**
+ * Style kartu highlight.
+ */
+function getHighlightCardStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+    }
+  );
+}
+
+/**
+ * Style gambar utama.
+ */
+function getImageStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+    }
+  );
+}
+
 // ==========================================
 // VARIANT HELPERS
 // ==========================================
@@ -37,7 +370,7 @@ function hasOwn(object, key) {
  *
  * text-image     -> Teks kiri, gambar kanan.
  * centered-story -> Konten terpusat, gambar di bawah.
- * split-story    -> Gambar kiri, teks kanan.
+ * split-story    -> Gambar kiri, teks di kanan.
  */
 function resolveVariant(variantId = '') {
   const id = String(variantId)
@@ -164,6 +497,18 @@ export default function AboutSection({
     : {};
 
   // ========================================
+  // SECTION STYLE
+  // ========================================
+
+  const sectionStyle = getSectionStyle(
+    safeSection
+  );
+
+  const rootStyle = getSectionRootStyle(
+    sectionStyle
+  );
+
+  // ========================================
   // VARIANT
   // ========================================
 
@@ -248,11 +593,15 @@ export default function AboutSection({
         src={image}
         alt={imageAlt}
         className={styles.image}
+        style={getImageStyle(sectionStyle)}
         loading="lazy"
       />
 
       {caption ? (
-        <span className={styles.caption}>
+        <span
+          className={styles.caption}
+          style={getCaptionStyle(sectionStyle)}
+        >
           {caption}
         </span>
       ) : null}
@@ -264,21 +613,33 @@ export default function AboutSection({
   // ========================================
 
   const contentElement = (
-    <div className={styles.content}>
+    <div
+      className={styles.content}
+      style={getContentStyle(sectionStyle)}
+    >
       {eyebrow ? (
-        <span className={styles.eyebrow}>
+        <span
+          className={styles.eyebrow}
+          style={getEyebrowStyle(sectionStyle)}
+        >
           {eyebrow}
         </span>
       ) : null}
 
       {title ? (
-        <h2 className={styles.title}>
+        <h2
+          className={styles.title}
+          style={getTitleStyle(sectionStyle)}
+        >
           {title}
         </h2>
       ) : null}
 
       {description ? (
-        <p className={styles.description}>
+        <p
+          className={styles.description}
+          style={getDescriptionStyle(sectionStyle)}
+        >
           {description}
         </p>
       ) : null}
@@ -289,13 +650,26 @@ export default function AboutSection({
             <div
               className={styles.highlight}
               key={item.id}
+              style={getHighlightCardStyle(sectionStyle)}
             >
               {item.title ? (
-                <strong>{item.title}</strong>
+                <strong
+                  style={getHighlightTitleStyle(
+                    sectionStyle
+                  )}
+                >
+                  {item.title}
+                </strong>
               ) : null}
 
               {item.description ? (
-                <span>{item.description}</span>
+                <span
+                  style={getHighlightDescriptionStyle(
+                    sectionStyle
+                  )}
+                >
+                  {item.description}
+                </span>
               ) : null}
             </div>
           ))}
@@ -341,6 +715,7 @@ export default function AboutSection({
       ]
         .filter(Boolean)
         .join(' ')}
+      style={rootStyle}
       data-about-variant={safeSection.variantId || variant}
     >
       <div className={styles.container}>

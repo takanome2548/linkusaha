@@ -1,11 +1,22 @@
+/* ========================================
+   LOCATION SECTION — BASE
+======================================== */
 
 .section {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   padding: clamp(52px, 7vw, 88px) 24px;
   overflow: hidden;
-  background: var(--website-background, #fff);
-  color: var(--website-text, #17211d);
+  background: var(
+    --section-background,
+    var(--website-background, #fff)
+  );
+  color: var(
+    --section-text-color,
+    var(--website-text, #17211d)
+  );
+  font-family: var(--section-font-family, inherit);
 }
 
 .container {
@@ -21,36 +32,58 @@
 
 .content {
   min-width: 0;
+  font-family: var(--section-font-family, inherit);
 }
+
+/* ========================================
+   SECTION HEADING
+======================================== */
 
 .eyebrow {
   display: inline-block;
   max-width: 100%;
   margin-bottom: 12px;
-  color: var(--website-primary, #16845b);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.5;
+  color: var(
+    --section-accent-color,
+    var(--website-primary, #16845b)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-eyebrow-size, 13px);
+  font-weight: var(--section-body-weight, 700);
+  letter-spacing: var(--section-letter-spacing, 0.08em);
+  line-height: var(--section-line-height, 1.5);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
 .title {
   margin: 0;
-  color: var(--website-text, #17211d);
-  font-size: clamp(27px, 4vw, 42px);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.035em;
+  color: var(
+    --section-title-color,
+    var(--website-text, #17211d)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(
+    --section-title-size,
+    clamp(27px, 4vw, 42px)
+  );
+  font-weight: var(--section-title-weight, 800);
+  line-height: var(--section-line-height, 1.2);
+  letter-spacing: var(--section-letter-spacing, -0.035em);
   overflow-wrap: anywhere;
 }
 
 .description {
   margin: 15px 0 0;
-  color: var(--website-muted, #68746d);
-  font-size: 15px;
-  line-height: 1.8;
+  color: var(
+    --section-text-color,
+    var(--website-muted, #68746d)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 15px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.8);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
@@ -65,6 +98,18 @@
   align-items: flex-start;
   gap: 13px;
   margin-top: 28px;
+  padding: 0;
+  border: 1px solid var(
+    --section-border-color,
+    transparent
+  );
+  border-radius: 12px;
+  background: var(--section-surface, transparent);
+  color: var(
+    --section-text-color,
+    var(--website-text)
+  );
+  font-family: var(--section-font-family, inherit);
 }
 
 .addressIcon {
@@ -73,30 +118,51 @@
   height: 42px;
   flex: 0 0 42px;
   place-items: center;
+  border: 1px solid var(
+    --section-border-color,
+    transparent
+  );
   border-radius: 12px;
-  background: var(--website-soft, #eaf5ef);
-  color: var(--website-primary, #16845b);
+  background: var(
+    --section-surface,
+    var(--website-soft, #eaf5ef)
+  );
+  color: var(
+    --section-accent-color,
+    var(--website-primary, #16845b)
+  );
 }
 
 .addressContent {
   min-width: 0;
+  font-family: var(--section-font-family, inherit);
 }
 
 .addressLabel {
   display: block;
   margin-bottom: 5px;
-  color: var(--website-muted, #68746d);
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.5;
+  color: var(
+    --section-muted-color,
+    var(--website-muted, #68746d)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 12px);
+  font-weight: var(--section-body-weight, 650);
+  line-height: var(--section-line-height, 1.5);
   overflow-wrap: anywhere;
 }
 
 .addressText {
   margin: 0;
-  color: var(--website-text, #17211d);
-  font-size: 14px;
-  line-height: 1.7;
+  color: var(
+    --section-text-color,
+    var(--website-text, #17211d)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 14px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.7);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
 }
 
@@ -114,13 +180,24 @@
   gap: 9px;
   margin-top: 24px;
   padding: 11px 18px;
-  border: 1px solid transparent;
+  border: 1px solid var(
+    --section-border-color,
+    transparent
+  );
   border-radius: 11px;
-  background: var(--website-primary, #16845b);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
+  background: var(
+    --section-button-background,
+    var(--website-primary, #16845b)
+  );
+  color: var(
+    --section-button-text,
+    #fff
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 14px);
+  font-weight: var(--section-body-weight, 700);
   line-height: 1.4;
+  letter-spacing: var(--section-letter-spacing, normal);
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -137,7 +214,10 @@
 }
 
 .mapButton:focus-visible {
-  outline: 3px solid var(--website-primary, #16845b);
+  outline: 3px solid var(
+    --section-accent-color,
+    var(--website-primary, #16845b)
+  );
   outline-offset: 4px;
 }
 
@@ -151,9 +231,15 @@
   min-width: 0;
   height: 390px;
   overflow: hidden;
-  border: 1px solid var(--website-border, #e7ece8);
+  border: 1px solid var(
+    --section-border-color,
+    var(--website-border, #e7ece8)
+  );
   border-radius: 20px;
-  background: var(--website-soft, #eaf5ef);
+  background: var(
+    --section-surface,
+    var(--website-soft, #eaf5ef)
+  );
   box-shadow: 0 12px 34px rgb(20 40 30 / 7%);
 }
 
@@ -161,7 +247,10 @@
   display: block;
   width: 100%;
   height: 100%;
-  border: 0;
+  border: 1px solid var(
+    --section-border-color,
+    transparent
+  );
 }
 
 /* ========================================
@@ -225,9 +314,19 @@
 .compact .content {
   width: 100%;
   padding: clamp(24px, 4vw, 36px);
-  border: 1px solid var(--website-border, #e7ece8);
+  border: 1px solid var(
+    --section-border-color,
+    var(--website-border, #e7ece8)
+  );
   border-radius: 20px;
-  background: var(--website-surface, #fff);
+  background: var(
+    --section-surface,
+    var(--website-surface, #fff)
+  );
+  color: var(
+    --section-text-color,
+    var(--website-text)
+  );
   box-shadow: 0 8px 28px rgb(20 40 30 / 5%);
 }
 
@@ -235,14 +334,30 @@
 .compact .address {
   margin-top: 22px;
   padding: 16px;
+  border: 1px solid var(
+    --section-border-color,
+    transparent
+  );
   border-radius: 14px;
-  background: var(--website-soft, #eaf5ef);
+  background: var(
+    --section-surface,
+    var(--website-soft, #eaf5ef)
+  );
 }
 
 .addressCard .addressIcon,
 .compact .addressIcon {
-  background: var(--website-surface, #fff);
+  background: var(
+    --section-background,
+    var(--website-surface, #fff)
+  );
 }
+
+/*
+ * Konten Address Card memiliki panel sendiri.
+ * Jika alamat tidak memiliki konfigurasi surface,
+ * gunakan fallback tema asli.
+ */
 
 .addressCard .mapWrapper,
 .compact .mapWrapper {
@@ -305,22 +420,34 @@
 
   .eyebrow {
     margin-bottom: 10px;
-    font-size: 12px;
+    font-size: var(--section-eyebrow-size, 12px);
   }
 
   .title {
-    font-size: clamp(25px, 7vw, 34px);
-    line-height: 1.22;
+    font-size: var(
+      --section-title-size,
+      clamp(25px, 7vw, 34px)
+    );
+    line-height: var(--section-line-height, 1.22);
   }
 
   .description {
     margin-top: 12px;
-    font-size: 14px;
-    line-height: 1.7;
+    font-size: var(--section-body-size, 14px);
+    line-height: var(--section-line-height, 1.7);
   }
 
   .address {
     margin-top: 22px;
+    gap: 11px;
+  }
+
+  .addressLabel {
+    font-size: var(--section-body-size, 12px);
+  }
+
+  .addressText {
+    font-size: var(--section-body-size, 14px);
   }
 
   .mapWrapper,
@@ -352,6 +479,11 @@
   .addressCard .address,
   .compact .address {
     padding: 14px;
+  }
+
+  .mapButton {
+    min-height: 44px;
+    font-size: var(--section-body-size, 13px);
   }
 }
 

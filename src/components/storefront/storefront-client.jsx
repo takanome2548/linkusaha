@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -120,6 +119,7 @@ export function StorefrontClient({
   business,
   products,
   productCategories = [],
+  businessBanners = [],
   cartEnabled,
   previewMode = false,
   designConfig = {},
@@ -890,6 +890,7 @@ export function StorefrontClient({
         contentConfig={contentConfig}
         products={liveProducts}
         productCategories={productCategories}
+        businessBanners={businessBanners}
         cartEnabled={Boolean(cartEnabled)}
         previewMode={previewMode}
         onAddToCart={add}

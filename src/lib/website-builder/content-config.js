@@ -40,6 +40,20 @@ function cleanString(value) {
   return typeof value === 'string' ? value : '';
 }
 
+/**
+ * Mengubah nilai statistik menjadi string.
+ *
+ * Nilai statistik boleh berupa angka atau teks agar
+ * format seperti 1.200+, 4.9/5, dan 24/7 didukung.
+ */
+function normalizeStatValue(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+
+  return cleanString(value);
+}
+
 function normalizeArray(value) {
   return Array.isArray(value) ? value : [];
 }
@@ -110,6 +124,285 @@ function normalizeItems(items, prefix = 'item') {
         fallbackId,
     };
   });
+}
+
+// ==========================================
+// NORMALIZE STATS ITEMS
+// ==========================================
+
+/**
+ * Normalisasi satu item statistik.
+ *
+ * Struktur item:
+ * {
+ *   id: string,
+ *   icon: string,
+ *   value: string,
+ *   label: string,
+ *   description: string
+ * }
+ *
+ * Nilai statistik disimpan sebagai string supaya
+ * pemilik usaha bebas menentukan format tampilannya.
+ */
+function normalizeStatItem(item, index = 0) {
+  const source = isObject(item) ? item : {};
+
+  const fallbackId = createLegacyItemId(
+    'stat',
+    index
+  );
+
+  return {
+    ...source,
+
+    id:
+      firstNonEmptyString(source.id, source._id) ||
+      fallbackId,
+
+    // Nama ikon Lucide, misalnya users, package, star.
+    icon: cleanString(
+      firstDefined(
+        source.icon,
+        source.iconName,
+        'users'
+      )
+    ),
+
+    // Angka dapat berupa teks atau angka asli.
+    value: normalizeStatValue(
+      firstDefined(
+        source.value,
+        source.number,
+        source.stat,
+        ''
+      )
+    ),
+
+    // Label utama statistik.
+    label: cleanString(
+      firstDefined(
+        source.label,
+        source.title,
+        source.name,
+        ''
+      )
+    ),
+
+    // Keterangan tambahan bersifat opsional.
+    description: cleanString(
+      firstDefined(
+        source.description,
+        source.caption,
+        ''
+      )
+    ),
+  };
+}
+
+function normalizeStatsItems(items) {
+  return normalizeArray(items).map(
+    normalizeStatItem
+  );
+}
+
+// ==========================================
+// NORMALIZE FEATURES / SERVICES ITEMS
+// ==========================================
+
+/**
+ * Normalisasi satu item fitur atau layanan.
+ *
+ * Struktur item:
+ * {
+ *   id: string,
+ *   icon: string,
+ *   title: string,
+ *   description: string,
+ *   badge: string
+ * }
+ *
+ * Contoh:
+ * {
+ *   id: 'feature-1',
+ *   icon: 'shield-check',
+ *   title: 'Pembayaran Aman',
+ *   description: 'Transaksi mudah dan aman.',
+ *   badge: 'Keunggulan'
+ * }
+ *
+ * Field title menjadi judul utama item.
+ * Description dan badge bersifat opsional.
+ */
+function normalizeFeatureItem(item, index = 0) {
+  const source = isObject(item) ? item : {};
+
+  const fallbackId = createLegacyItemId(
+    'feature',
+    index
+  );
+
+  return {
+    ...source,
+
+    id:
+      firstNonEmptyString(source.id, source._id) ||
+      fallbackId,
+
+    // Nama ikon Lucide.
+    icon: cleanString(
+      firstDefined(
+        source.icon,
+        source.iconName,
+        'sparkles'
+      )
+    ),
+
+    // Judul utama fitur atau layanan.
+    title: cleanString(
+      firstDefined(
+        source.title,
+        source.name,
+        source.label,
+        ''
+      )
+    ),
+
+    // Deskripsi fitur atau layanan.
+    description: cleanString(
+      firstDefined(
+        source.description,
+        source.subtitle,
+        source.text,
+        ''
+      )
+    ),
+
+    // Badge opsional, misalnya:
+    // Populer, Gratis, Premium, atau Unggulan.
+    badge: cleanString(
+      firstDefined(
+        source.badge,
+        source.tag,
+        ''
+      )
+    ),
+  };
+}
+
+function normalizeFeatureItems(items) {
+  return normalizeArray(items).map(
+    normalizeFeatureItem
+  );
+}
+
+// ==========================================
+// NORMALIZE FAQ ITEMS
+// ==========================================
+
+/**
+ * Normalisasi satu item FAQ.
+ *
+ * Struktur item:
+ * {
+ *   id: string,
+ *   question: string,
+ *   answer: string
+ * }
+ *
+ * Alias lama yang didukung:
+ * - question: title, name
+ * - answer: description, content
+ *
+ * Item yang belum lengkap tetap dipertahankan.
+ * Ini memungkinkan pemilik usaha menyimpan pertanyaan
+ * terlebih dahulu dan melengkapi jawabannya kemudian.
+ */
+function normalizeFaqItem(item, index = 0) {
+  const source = isObject(item) ? item : {};
+
+  const fallbackId = createLegacyItemId(
+    'faq',
+    index
+  );
+
+  return {
+    ...source,
+
+    id:
+      firstNonEmptyString(source.id, source._id) ||
+      fallbackId,
+
+    // Pertanyaan yang ditampilkan.
+    question: cleanString(
+      firstDefined(
+        source.question,
+        source.title,
+        source.name,
+        ''
+      )
+    ),
+
+    // Jawaban untuk pertanyaan.
+    answer: cleanString(
+      firstDefined(
+        source.answer,
+        source.description,
+        source.content,
+        ''
+      )
+    ),
+  };
+}
+
+function normalizeFaqItems(items) {
+  return normalizeArray(items).map(
+    normalizeFaqItem
+  );
+}
+
+// ==========================================
+// NORMALIZE PROMO BANNER REFERENCES
+// ==========================================
+
+/**
+ * Menormalisasi referensi banner yang dipilih pemilik usaha.
+ *
+ * Format utama:
+ * bannerIds: ['uuid-1', 'uuid-2']
+ *
+ * Format object juga didukung untuk kompatibilitas:
+ * bannerIds: [
+ *   { id: 'uuid-1' },
+ *   { bannerId: 'uuid-2' }
+ * ]
+ *
+ * ID duplikat dihapus tanpa mengubah urutan pilihan.
+ *
+ * Fungsi ini hanya mengelola referensi banner.
+ * Data gambar, URL, status, dan jadwal tetap berasal
+ * dari tabel business_banners.
+ */
+function normalizeBannerIds(items) {
+  const normalized = normalizeArray(items)
+    .map((item) => {
+      if (typeof item === 'string') {
+        return item.trim();
+      }
+
+      if (isObject(item)) {
+        return firstNonEmptyString(
+          item.bannerId,
+          item.banner_id,
+          item.id
+        );
+      }
+
+      return '';
+    })
+    .filter(Boolean);
+
+  return [...new Set(normalized)];
 }
 
 // ==========================================
@@ -324,6 +617,34 @@ export const DEFAULT_SECTION_CONTENT = {
     textAlignment: 'left',
   },
 
+  // ========================================
+  // PROMO BANNER
+  // ========================================
+
+  'promo-banner': {
+    // Konten heading section.
+    eyebrow: 'Penawaran',
+    title: 'Promo Spesial',
+    description: '',
+
+    // Referensi banner dari Galeri Banner bisnis.
+    // Urutan array menjadi urutan pilihan banner.
+    bannerIds: [],
+
+    // Pengaturan teks yang ditampilkan pada banner.
+    // Judul banner utama berasal dari business_banners.title.
+    showBannerTitle: true,
+
+    // Tombol opsional pada tampilan Promo Slide.
+    buttonText: 'Lihat Promo',
+    showButton: false,
+
+    // Heading section dapat diaktifkan pemilik.
+    // Secara default disembunyikan agar banner dapat
+    // tampil langsung tanpa judul tambahan.
+    showSectionHeading: false,
+  },
+
   about: {
     eyebrow: 'Tentang Kami',
 
@@ -383,6 +704,44 @@ export const DEFAULT_SECTION_CONTENT = {
     showCaptions: true,
   },
 
+  // ========================================
+  // STATS
+  // ========================================
+
+  stats: {
+    eyebrow: 'Statistik',
+    title: 'Pencapaian Usaha',
+    description: '',
+
+    // Tidak membuat angka statistik otomatis.
+    // Pemilik usaha harus mengisi data yang benar.
+    items: [],
+
+    showSectionHeading: true,
+    showDescriptions: true,
+    showIcons: true,
+  },
+
+  // ========================================
+  // FEATURES / SERVICES
+  // ========================================
+
+  features: {
+    eyebrow: 'Keunggulan Kami',
+    title: 'Mengapa Memilih Kami?',
+    description: '',
+
+    // Item fitur dan layanan diisi oleh pemilik usaha.
+    // Tidak membuat klaim keunggulan secara otomatis.
+    items: [],
+
+    showSectionHeading: true,
+    showIcons: true,
+    showDescriptions: true,
+    showBadges: true,
+    showNumbers: true,
+  },
+
   testimonials: {
     eyebrow: 'Testimoni',
     title: 'Apa Kata Pelanggan',
@@ -391,6 +750,24 @@ export const DEFAULT_SECTION_CONTENT = {
     items: [],
 
     showRating: true,
+  },
+
+  // ========================================
+  // FAQ
+  // ========================================
+
+  faq: {
+    eyebrow: 'Pertanyaan Umum',
+    title: 'Pertanyaan yang Sering Diajukan',
+    description: '',
+
+    // Pertanyaan dan jawaban diisi oleh pemilik usaha.
+    // Tidak membuat informasi atau jawaban otomatis.
+    items: [],
+
+    showSectionHeading: true,
+    showQuestionIcons: true,
+    showSectionIcon: true,
   },
 
   location: {
@@ -534,6 +911,61 @@ function normalizeSectionContent(rawContent, type) {
   }
 
   // ----------------------------------------
+  // PROMO BANNER
+  // ----------------------------------------
+
+  if (type === 'promo-banner') {
+    /*
+     * Referensi banner disimpan per instanceId.
+     *
+     * Array ini tidak menyimpan salinan file gambar.
+     * Data gambar dan URL selalu diambil dari
+     * business_banners berdasarkan ID.
+     */
+
+    result.bannerIds = normalizeBannerIds(
+      firstDefined(
+        raw.bannerIds,
+        defaults.bannerIds
+      )
+    );
+
+    // Heading section.
+    result.eyebrow = cleanString(
+      result.eyebrow
+    );
+
+    result.title = cleanString(
+      result.title
+    );
+
+    result.description = cleanString(
+      result.description
+    );
+
+    // Teks tombol untuk Promo Slide.
+    result.buttonText = cleanString(
+      result.buttonText
+    );
+
+    // Pastikan pengaturan visibility berupa boolean.
+    result.showSectionHeading =
+      typeof result.showSectionHeading === 'boolean'
+        ? result.showSectionHeading
+        : false;
+
+    result.showBannerTitle =
+      typeof result.showBannerTitle === 'boolean'
+        ? result.showBannerTitle
+        : true;
+
+    result.showButton =
+      typeof result.showButton === 'boolean'
+        ? result.showButton
+        : false;
+  }
+
+  // ----------------------------------------
   // GALLERY
   // ----------------------------------------
 
@@ -547,6 +979,110 @@ function normalizeSectionContent(rawContent, type) {
   }
 
   // ----------------------------------------
+  // STATS
+  // ----------------------------------------
+
+  if (type === 'stats') {
+    /*
+     * Statistik disimpan per instance section.
+     *
+     * Nilai statistik berasal dari input pemilik usaha.
+     * Sistem tidak membuat angka atau klaim secara otomatis.
+     */
+    result.items = normalizeStatsItems(
+      firstDefined(
+        raw.items,
+        defaults.items
+      )
+    );
+
+    result.eyebrow = cleanString(
+      result.eyebrow
+    );
+
+    result.title = cleanString(
+      result.title
+    );
+
+    result.description = cleanString(
+      result.description
+    );
+
+    result.showSectionHeading =
+      typeof result.showSectionHeading === 'boolean'
+        ? result.showSectionHeading
+        : true;
+
+    result.showDescriptions =
+      typeof result.showDescriptions === 'boolean'
+        ? result.showDescriptions
+        : true;
+
+    result.showIcons =
+      typeof result.showIcons === 'boolean'
+        ? result.showIcons
+        : true;
+  }
+
+  // ----------------------------------------
+  // FEATURES / SERVICES
+  // ----------------------------------------
+
+  if (type === 'features') {
+    /*
+     * Fitur dan layanan disimpan per instance section.
+     *
+     * Pemilik usaha mengisi judul, ikon, deskripsi,
+     * dan badge sesuai informasi usaha sebenarnya.
+     *
+     * Sistem tidak membuat klaim atau layanan otomatis.
+     */
+    result.items = normalizeFeatureItems(
+      firstDefined(
+        raw.items,
+        defaults.items
+      )
+    );
+
+    result.eyebrow = cleanString(
+      result.eyebrow
+    );
+
+    result.title = cleanString(
+      result.title
+    );
+
+    result.description = cleanString(
+      result.description
+    );
+
+    result.showSectionHeading =
+      typeof result.showSectionHeading === 'boolean'
+        ? result.showSectionHeading
+        : true;
+
+    result.showIcons =
+      typeof result.showIcons === 'boolean'
+        ? result.showIcons
+        : true;
+
+    result.showDescriptions =
+      typeof result.showDescriptions === 'boolean'
+        ? result.showDescriptions
+        : true;
+
+    result.showBadges =
+      typeof result.showBadges === 'boolean'
+        ? result.showBadges
+        : true;
+
+    result.showNumbers =
+      typeof result.showNumbers === 'boolean'
+        ? result.showNumbers
+        : true;
+  }
+
+  // ----------------------------------------
   // TESTIMONIALS
   // ----------------------------------------
 
@@ -557,6 +1093,55 @@ function normalizeSectionContent(rawContent, type) {
         defaults.items
       )
     );
+  }
+
+  // ----------------------------------------
+  // FAQ
+  // ----------------------------------------
+
+  if (type === 'faq') {
+    /*
+     * FAQ disimpan per instance section.
+     *
+     * Pertanyaan dan jawaban sepenuhnya berasal dari
+     * input pemilik usaha.
+     *
+     * Item yang belum lengkap tetap dipertahankan
+     * agar dapat dilanjutkan melalui editor.
+     */
+    result.items = normalizeFaqItems(
+      firstDefined(
+        raw.items,
+        defaults.items
+      )
+    );
+
+    result.eyebrow = cleanString(
+      result.eyebrow
+    );
+
+    result.title = cleanString(
+      result.title
+    );
+
+    result.description = cleanString(
+      result.description
+    );
+
+    result.showSectionHeading =
+      typeof result.showSectionHeading === 'boolean'
+        ? result.showSectionHeading
+        : true;
+
+    result.showQuestionIcons =
+      typeof result.showQuestionIcons === 'boolean'
+        ? result.showQuestionIcons
+        : true;
+
+    result.showSectionIcon =
+      typeof result.showSectionIcon === 'boolean'
+        ? result.showSectionIcon
+        : true;
   }
 
   // ----------------------------------------
@@ -1158,6 +1743,11 @@ export function addSectionContent(
     ? source.sections
     : {};
 
+  // Jangan menimpa konten instance yang sudah ada.
+  if (hasOwn(sourceSections, instanceId)) {
+    return contentConfig;
+  }
+
   return {
     ...source,
 
@@ -1183,6 +1773,13 @@ export function addSectionContent(
  *
  * Konten asal tidak dimutasi.
  * Konten instance lain tidak ditimpa.
+ *
+ * Untuk promo-banner, referensi bannerIds ikut disalin.
+ * Salinan section tetap memiliki objek konten independen,
+ * meskipun menggunakan materi banner yang sama.
+ *
+ * Untuk Stats, Features, dan FAQ, item juga disalin
+ * sebagai salinan independen pada instance baru.
  */
 export function duplicateSectionContent(
   contentConfig,
@@ -1524,6 +2121,387 @@ export function validateContentConfig(
       errors.push(
         `Konten untuk section ${type} (${instanceId}) belum tersedia.`
       );
+
+      continue;
+    }
+
+    const sectionContent =
+      contentConfig.sections[instanceId];
+
+    // ======================================
+    // VALIDATE PROMO BANNER CONTENT
+    // ======================================
+
+    if (type === 'promo-banner') {
+      if (
+        sectionContent.bannerIds !== undefined &&
+        !Array.isArray(sectionContent.bannerIds)
+      ) {
+        errors.push(
+          `Daftar banner pada section ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        Array.isArray(sectionContent.bannerIds) &&
+        sectionContent.bannerIds.some(
+          (id) =>
+            typeof id !== 'string' ||
+            !id.trim()
+        )
+      ) {
+        errors.push(
+          `Referensi banner pada section ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showSectionHeading !== undefined &&
+        typeof sectionContent.showSectionHeading !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan heading Promo Banner ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showBannerTitle !== undefined &&
+        typeof sectionContent.showBannerTitle !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan judul banner ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showButton !== undefined &&
+        typeof sectionContent.showButton !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan tombol Promo Banner ${instanceId} tidak valid.`
+        );
+      }
+    }
+
+    // ======================================
+    // VALIDATE STATS CONTENT
+    // ======================================
+
+    if (type === 'stats') {
+      if (
+        sectionContent.items !== undefined &&
+        !Array.isArray(sectionContent.items)
+      ) {
+        errors.push(
+          `Daftar statistik pada section ${instanceId} tidak valid.`
+        );
+      }
+
+      if (Array.isArray(sectionContent.items)) {
+        const itemIds = new Set();
+
+        sectionContent.items.forEach((item, index) => {
+          if (!isObject(item)) {
+            errors.push(
+              `Item statistik ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+
+            return;
+          }
+
+          if (
+            typeof item.id !== 'string' ||
+            !item.id.trim()
+          ) {
+            errors.push(
+              `ID item statistik ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          } else if (itemIds.has(item.id)) {
+            errors.push(
+              `ID item statistik ${item.id} pada section ${instanceId} duplikat.`
+            );
+          } else {
+            itemIds.add(item.id);
+          }
+
+          if (
+            item.icon !== undefined &&
+            typeof item.icon !== 'string'
+          ) {
+            errors.push(
+              `Ikon statistik ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          }
+
+          if (
+            item.value !== undefined &&
+            typeof item.value !== 'string'
+          ) {
+            errors.push(
+              `Nilai statistik ke-${index + 1} pada section ${instanceId} harus berupa teks.`
+            );
+          }
+
+          if (
+            item.label !== undefined &&
+            typeof item.label !== 'string'
+          ) {
+            errors.push(
+              `Label statistik ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          }
+
+          if (
+            item.description !== undefined &&
+            typeof item.description !== 'string'
+          ) {
+            errors.push(
+              `Deskripsi statistik ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          }
+        });
+      }
+
+      if (
+        sectionContent.showSectionHeading !== undefined &&
+        typeof sectionContent.showSectionHeading !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan heading Stats ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showDescriptions !== undefined &&
+        typeof sectionContent.showDescriptions !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan deskripsi Stats ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showIcons !== undefined &&
+        typeof sectionContent.showIcons !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan ikon Stats ${instanceId} tidak valid.`
+        );
+      }
+    }
+
+    // ======================================
+    // VALIDATE FEATURES / SERVICES CONTENT
+    // ======================================
+
+    if (type === 'features') {
+      if (
+        sectionContent.items !== undefined &&
+        !Array.isArray(sectionContent.items)
+      ) {
+        errors.push(
+          `Daftar fitur atau layanan pada section ${instanceId} tidak valid.`
+        );
+      }
+
+      if (Array.isArray(sectionContent.items)) {
+        const itemIds = new Set();
+
+        sectionContent.items.forEach((item, index) => {
+          if (!isObject(item)) {
+            errors.push(
+              `Item fitur atau layanan ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+
+            return;
+          }
+
+          if (
+            typeof item.id !== 'string' ||
+            !item.id.trim()
+          ) {
+            errors.push(
+              `ID item fitur atau layanan ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          } else if (itemIds.has(item.id)) {
+            errors.push(
+              `ID item fitur atau layanan ${item.id} pada section ${instanceId} duplikat.`
+            );
+          } else {
+            itemIds.add(item.id);
+          }
+
+          if (
+            item.icon !== undefined &&
+            typeof item.icon !== 'string'
+          ) {
+            errors.push(
+              `Ikon fitur atau layanan ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          }
+
+          if (
+            item.title !== undefined &&
+            typeof item.title !== 'string'
+          ) {
+            errors.push(
+              `Judul fitur atau layanan ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          }
+
+          if (
+            item.description !== undefined &&
+            typeof item.description !== 'string'
+          ) {
+            errors.push(
+              `Deskripsi fitur atau layanan ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          }
+
+          if (
+            item.badge !== undefined &&
+            typeof item.badge !== 'string'
+          ) {
+            errors.push(
+              `Badge fitur atau layanan ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          }
+        });
+      }
+
+      if (
+        sectionContent.showSectionHeading !== undefined &&
+        typeof sectionContent.showSectionHeading !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan heading Features ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showIcons !== undefined &&
+        typeof sectionContent.showIcons !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan ikon Features ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showDescriptions !== undefined &&
+        typeof sectionContent.showDescriptions !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan deskripsi Features ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showBadges !== undefined &&
+        typeof sectionContent.showBadges !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan badge Features ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showNumbers !== undefined &&
+        typeof sectionContent.showNumbers !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan nomor Features ${instanceId} tidak valid.`
+        );
+      }
+    }
+
+    // ======================================
+    // VALIDATE FAQ CONTENT
+    // ======================================
+
+    if (type === 'faq') {
+      if (
+        sectionContent.items !== undefined &&
+        !Array.isArray(sectionContent.items)
+      ) {
+        errors.push(
+          `Daftar pertanyaan FAQ pada section ${instanceId} tidak valid.`
+        );
+      }
+
+      if (Array.isArray(sectionContent.items)) {
+        const itemIds = new Set();
+
+        sectionContent.items.forEach((item, index) => {
+          if (!isObject(item)) {
+            errors.push(
+              `Item FAQ ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+
+            return;
+          }
+
+          if (
+            typeof item.id !== 'string' ||
+            !item.id.trim()
+          ) {
+            errors.push(
+              `ID item FAQ ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          } else if (itemIds.has(item.id)) {
+            errors.push(
+              `ID item FAQ ${item.id} pada section ${instanceId} duplikat.`
+            );
+          } else {
+            itemIds.add(item.id);
+          }
+
+          if (
+            item.question !== undefined &&
+            typeof item.question !== 'string'
+          ) {
+            errors.push(
+              `Pertanyaan FAQ ke-${index + 1} pada section ${instanceId} harus berupa teks.`
+            );
+          }
+
+          if (
+            item.answer !== undefined &&
+            typeof item.answer !== 'string'
+          ) {
+            errors.push(
+              `Jawaban FAQ ke-${index + 1} pada section ${instanceId} harus berupa teks.`
+            );
+          }
+        });
+      }
+
+      if (
+        sectionContent.showSectionHeading !== undefined &&
+        typeof sectionContent.showSectionHeading !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan heading FAQ ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showQuestionIcons !== undefined &&
+        typeof sectionContent.showQuestionIcons !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan ikon pertanyaan FAQ ${instanceId} tidak valid.`
+        );
+      }
+
+      if (
+        sectionContent.showSectionIcon !== undefined &&
+        typeof sectionContent.showSectionIcon !== 'boolean'
+      ) {
+        errors.push(
+          `Pengaturan ikon heading FAQ ${instanceId} tidak valid.`
+        );
+      }
     }
   }
 

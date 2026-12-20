@@ -1,12 +1,22 @@
-
 .footer {
   width: 100%;
   min-width: 0;
   padding: 58px 24px 22px;
   overflow: hidden;
-  background: var(--website-footer-background, #14251d);
-  color: var(--website-footer-text, #fff);
+  background: var(
+    --section-background,
+    var(--website-footer-background, #14251d)
+  );
+  color: var(
+    --section-text-color,
+    var(--website-footer-text, #fff)
+  );
+  font-family: var(--section-font-family, inherit);
 }
+
+/* ========================================
+   CONTAINER
+======================================== */
 
 .container {
   width: 100%;
@@ -34,16 +44,21 @@
 .businessName {
   display: inline-block;
   max-width: 100%;
-  color: inherit;
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.3;
+  color: var(
+    --section-title-color,
+    var(--section-text-color, inherit)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-title-size, 22px);
+  font-weight: var(--section-title-weight, 800);
+  line-height: var(--section-line-height, 1.3);
+  letter-spacing: var(--section-letter-spacing, normal);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .businessName:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--section-accent-color, currentColor);
   outline-offset: 5px;
   border-radius: 3px;
 }
@@ -51,9 +66,15 @@
 .description {
   max-width: 390px;
   margin: 14px 0 0;
-  color: var(--website-footer-muted, rgb(255 255 255 / 68%));
-  font-size: 14px;
-  line-height: 1.8;
+  color: var(
+    --section-muted-color,
+    var(--website-footer-muted, rgb(255 255 255 / 68%))
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 14px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.8);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
@@ -75,10 +96,13 @@
   height: 40px;
   flex: 0 0 40px;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 17%);
+  border: 1px solid var(
+    --section-border-color,
+    rgb(255 255 255 / 17%)
+  );
   border-radius: 11px;
-  background: transparent;
-  color: inherit;
+  background: var(--section-surface, transparent);
+  color: var(--section-text-color, inherit);
   text-decoration: none;
   transition:
     background 0.2s ease,
@@ -88,12 +112,18 @@
 
 .socialLink:hover {
   transform: translateY(-2px);
-  border-color: rgb(255 255 255 / 32%);
-  background: rgb(255 255 255 / 12%);
+  border-color: var(
+    --section-accent-color,
+    rgb(255 255 255 / 32%)
+  );
+  background: var(
+    --section-surface,
+    rgb(255 255 255 / 12%)
+  );
 }
 
 .socialLink:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--section-accent-color, currentColor);
   outline-offset: 3px;
 }
 
@@ -115,10 +145,15 @@
 
 .columnTitle {
   margin: 0 0 17px;
-  color: inherit;
-  font-size: 14px;
-  font-weight: 750;
-  line-height: 1.5;
+  color: var(
+    --section-title-color,
+    var(--section-text-color, inherit)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-subtitle-size, 14px);
+  font-weight: var(--section-title-weight, 750);
+  line-height: var(--section-line-height, 1.5);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
 }
 
@@ -133,9 +168,15 @@
 .footerLink {
   display: inline-block;
   max-width: 100%;
-  color: var(--website-footer-muted, rgb(255 255 255 / 68%));
-  font-size: 13px;
-  line-height: 1.6;
+  color: var(
+    --section-muted-color,
+    var(--website-footer-muted, rgb(255 255 255 / 68%))
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 13px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.6);
+  letter-spacing: var(--section-letter-spacing, normal);
   text-decoration: none;
   overflow-wrap: anywhere;
   transition:
@@ -144,11 +185,14 @@
 }
 
 .footerLink:hover {
-  color: var(--website-footer-text, #fff);
+  color: var(
+    --section-title-color,
+    var(--section-text-color, var(--website-footer-text, #fff))
+  );
 }
 
 .footerLink:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--section-accent-color, currentColor);
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -177,15 +221,24 @@
   justify-content: space-between;
   gap: 20px;
   padding-top: 20px;
-  border-top: 1px solid rgb(255 255 255 / 13%);
+  border-top: 1px solid var(
+    --section-border-color,
+    rgb(255 255 255 / 13%)
+  );
 }
 
 .copyright {
   min-width: 0;
   margin: 0;
-  color: var(--website-footer-muted, rgb(255 255 255 / 62%));
-  font-size: 12px;
-  line-height: 1.7;
+  color: var(
+    --section-muted-color,
+    var(--website-footer-muted, rgb(255 255 255 / 62%))
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 12px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.7);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
 }
 
@@ -196,9 +249,12 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: inherit;
-  font-size: 12px;
-  line-height: 1.5;
+  color: var(--section-text-color, inherit);
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 12px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.5);
+  letter-spacing: var(--section-letter-spacing, normal);
   text-decoration: none;
   transition:
     opacity 0.2s ease,
@@ -211,7 +267,7 @@
 }
 
 .backToTop:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--section-accent-color, currentColor);
   outline-offset: 4px;
   border-radius: 3px;
 }
@@ -304,7 +360,7 @@
 
 .minimal .columnTitle {
   margin-bottom: 11px;
-  font-size: 13px;
+  font-size: var(--section-subtitle-size, 13px);
 }
 
 .minimal .linkList {
@@ -316,7 +372,7 @@
 }
 
 .minimal .footerLink {
-  font-size: 12px;
+  font-size: var(--section-body-size, 12px);
 }
 
 .minimal .bottom {
@@ -404,12 +460,12 @@
   }
 
   .businessName {
-    font-size: 20px;
+    font-size: var(--section-title-size, 20px);
   }
 
   .description {
-    font-size: 13px;
-    line-height: 1.75;
+    font-size: var(--section-body-size, 13px);
+    line-height: var(--section-line-height, 1.75);
   }
 
   .columns,
@@ -435,7 +491,7 @@
   }
 
   .copyright {
-    font-size: 11px;
+    font-size: var(--section-body-size, 11px);
   }
 
   .backToTop {

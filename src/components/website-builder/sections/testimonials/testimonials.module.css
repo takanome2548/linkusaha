@@ -1,11 +1,22 @@
+/* ========================================
+   TESTIMONIALS SECTION — BASE
+======================================== */
 
 .section {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   padding: clamp(52px, 7vw, 88px) 24px;
   overflow: hidden;
-  background: var(--website-background, #fff);
-  color: var(--website-text, #17211d);
+  background: var(
+    --section-background,
+    var(--website-background, #fff)
+  );
+  color: var(
+    --section-text-color,
+    var(--website-text, #17211d)
+  );
+  font-family: var(--section-font-family, inherit);
 }
 
 .container {
@@ -15,42 +26,64 @@
   margin: 0 auto;
 }
 
+/* ========================================
+   SECTION HEADER
+======================================== */
+
 .sectionHeader {
   width: 100%;
   max-width: 680px;
   margin: 0 auto 38px;
   text-align: center;
+  font-family: var(--section-font-family, inherit);
 }
 
 .eyebrow {
   display: inline-block;
   max-width: 100%;
   margin-bottom: 12px;
-  color: var(--website-primary, #16845b);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.5;
+  color: var(
+    --section-accent-color,
+    var(--website-primary, #16845b)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-eyebrow-size, 13px);
+  font-weight: var(--section-body-weight, 700);
+  letter-spacing: var(--section-letter-spacing, 0.08em);
+  line-height: var(--section-line-height, 1.5);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
 .title {
   margin: 0;
-  color: var(--website-text, #17211d);
-  font-size: clamp(27px, 4vw, 42px);
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  color: var(
+    --section-title-color,
+    var(--website-text, #17211d)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(
+    --section-title-size,
+    clamp(27px, 4vw, 42px)
+  );
+  line-height: var(--section-line-height, 1.2);
+  font-weight: var(--section-title-weight, 800);
+  letter-spacing: var(--section-letter-spacing, -0.035em);
   overflow-wrap: anywhere;
 }
 
 .description {
   max-width: 620px;
   margin: 14px auto 0;
-  color: var(--website-muted, #68746d);
-  font-size: 16px;
-  line-height: 1.75;
+  color: var(
+    --section-text-color,
+    var(--website-muted, #68746d)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 16px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.75);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
 }
 
@@ -61,6 +94,8 @@
 .emptyState {
   width: 100%;
   min-height: 1px;
+  background: var(--section-surface, transparent);
+  border: 1px solid var(--section-border-color, transparent);
 }
 
 /* ========================================
@@ -76,14 +111,29 @@
   align-items: stretch;
 }
 
+/* ========================================
+   TESTIMONIAL CARD
+======================================== */
+
 .card {
   display: flex;
   min-width: 0;
   flex-direction: column;
   padding: 25px;
-  border: 1px solid var(--website-border, #e7ece8);
+  border: 1px solid var(
+    --section-border-color,
+    var(--website-border, #e7ece8)
+  );
   border-radius: 18px;
-  background: var(--website-surface, #fff);
+  background: var(
+    --section-surface,
+    var(--website-surface, #fff)
+  );
+  color: var(
+    --section-text-color,
+    var(--website-text, #17211d)
+  );
+  font-family: var(--section-font-family, inherit);
   box-shadow: 0 8px 28px rgb(20 40 30 / 4%);
 }
 
@@ -95,29 +145,57 @@
   margin-bottom: 18px;
 }
 
+/* ========================================
+   QUOTE ICON
+======================================== */
+
 .quoteIcon {
   flex: 0 0 auto;
-  color: var(--website-primary, #16845b);
+  color: var(
+    --section-accent-color,
+    var(--website-primary, #16845b)
+  );
   opacity: 0.75;
 }
+
+/* ========================================
+   STAR RATING
+======================================== */
 
 .rating {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 3px;
-  color: #e5a52b;
+  color: var(
+    --section-accent-color,
+    #e5a52b
+  );
 }
+
+/* ========================================
+   TESTIMONIAL MESSAGE
+======================================== */
 
 .message {
   flex: 1;
   margin: 0 0 25px;
-  color: var(--website-text, #17211d);
-  font-size: 15px;
-  line-height: 1.8;
+  color: var(
+    --section-text-color,
+    var(--website-text, #17211d)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 15px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.8);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+/* ========================================
+   TESTIMONIAL AUTHOR
+======================================== */
 
 .author {
   display: flex;
@@ -126,6 +204,10 @@
   min-width: 0;
   margin-top: auto;
 }
+
+/* ========================================
+   AUTHOR AVATAR
+======================================== */
 
 .avatar,
 .avatarFallback {
@@ -139,7 +221,11 @@
 .avatar {
   display: block;
   object-fit: cover;
-  background: var(--website-soft, #eaf5ef);
+  background: var(
+    --section-surface,
+    var(--website-soft, #eaf5ef)
+  );
+  border: 1px solid var(--section-border-color, transparent);
 }
 
 /*
@@ -147,6 +233,7 @@
  * Jika foto gagal dimuat, JSX mengubah display foto menjadi none,
  * sehingga fallback kembali ditampilkan.
  */
+
 .author > .avatar + .avatarFallback {
   display: none;
 }
@@ -155,14 +242,34 @@
   display: grid;
 }
 
+/* ========================================
+   AVATAR FALLBACK
+======================================== */
+
 .avatarFallback {
   display: grid;
   place-items: center;
-  background: var(--website-soft, #eaf5ef);
-  color: var(--website-primary, #16845b);
-  font-size: 17px;
-  font-weight: 800;
+  background: var(
+    --section-surface,
+    var(--website-soft, #eaf5ef)
+  );
+  border: 1px solid var(
+    --section-border-color,
+    transparent
+  );
+  color: var(
+    --section-muted-color,
+    var(--website-primary, #16845b)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-subtitle-size, 17px);
+  font-weight: var(--section-title-weight, 800);
+  line-height: var(--section-line-height, 1);
 }
+
+/* ========================================
+   AUTHOR INFORMATION
+======================================== */
 
 .authorInfo {
   display: flex;
@@ -172,17 +279,28 @@
 }
 
 .authorName {
-  color: var(--website-text, #17211d);
-  font-size: 14px;
-  font-weight: 750;
-  line-height: 1.4;
+  color: var(
+    --section-title-color,
+    var(--website-text, #17211d)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-subtitle-size, 14px);
+  font-weight: var(--section-title-weight, 750);
+  line-height: var(--section-line-height, 1.4);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
 }
 
 .authorRole {
-  color: var(--website-muted, #68746d);
-  font-size: 12px;
-  line-height: 1.5;
+  color: var(
+    --section-muted-color,
+    var(--website-muted, #68746d)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 12px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.5);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
 }
 
@@ -197,12 +315,18 @@
 
 .featuredCard:first-child {
   padding: 32px;
-  border-color: transparent;
-  background: var(--website-soft, #eaf5ef);
+  border-color: var(
+    --section-border-color,
+    transparent
+  );
+  background: var(
+    --section-surface,
+    var(--website-soft, #eaf5ef)
+  );
 }
 
 .featuredCard:first-child .message {
-  font-size: 17px;
+  font-size: var(--section-body-size, 17px);
 }
 
 /* ========================================
@@ -220,8 +344,8 @@
   scroll-padding-inline: 2px;
   scrollbar-width: thin;
   scrollbar-color:
-    var(--website-primary, #16845b)
-    var(--website-soft, #eaf5ef);
+    var(--section-accent-color, var(--website-primary, #16845b))
+    var(--section-surface, var(--website-soft, #eaf5ef));
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -232,12 +356,18 @@
 
 .horizontal .list::-webkit-scrollbar-track {
   border-radius: 999px;
-  background: var(--website-soft, #eaf5ef);
+  background: var(
+    --section-surface,
+    var(--website-soft, #eaf5ef)
+  );
 }
 
 .horizontal .list::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: var(--website-primary, #16845b);
+  background: var(
+    --section-accent-color,
+    var(--website-primary, #16845b)
+  );
 }
 
 .horizontal .card {
@@ -260,9 +390,15 @@
 .quote .quoteCard {
   align-items: center;
   padding: clamp(28px, 5vw, 48px);
-  border-color: var(--website-border, #e7ece8);
+  border-color: var(
+    --section-border-color,
+    var(--website-border, #e7ece8)
+  );
   border-radius: 22px;
-  background: var(--website-surface, #fff);
+  background: var(
+    --section-surface,
+    var(--website-surface, #fff)
+  );
   box-shadow: 0 12px 36px rgb(20 40 30 / 5%);
   text-align: center;
 }
@@ -282,9 +418,12 @@
 .quote .quoteCard .message {
   flex: initial;
   margin: 0 0 28px;
-  font-size: clamp(17px, 2.2vw, 21px);
-  font-weight: 500;
-  line-height: 1.85;
+  font-size: var(
+    --section-body-size,
+    clamp(17px, 2.2vw, 21px)
+  );
+  font-weight: var(--section-body-weight, 500);
+  line-height: var(--section-line-height, 1.85);
 }
 
 .quote .quoteCard .author {
@@ -335,18 +474,21 @@
 
   .eyebrow {
     margin-bottom: 10px;
-    font-size: 12px;
+    font-size: var(--section-eyebrow-size, 12px);
   }
 
   .title {
-    font-size: clamp(25px, 7vw, 34px);
-    line-height: 1.22;
+    font-size: var(
+      --section-title-size,
+      clamp(25px, 7vw, 34px)
+    );
+    line-height: var(--section-line-height, 1.22);
   }
 
   .description {
     margin-top: 12px;
-    font-size: 14px;
-    line-height: 1.7;
+    font-size: var(--section-body-size, 14px);
+    line-height: var(--section-line-height, 1.7);
   }
 
   .list,
@@ -367,8 +509,8 @@
 
   .message {
     margin-bottom: 22px;
-    font-size: 14px;
-    line-height: 1.75;
+    font-size: var(--section-body-size, 14px);
+    line-height: var(--section-line-height, 1.75);
   }
 
   .featuredCard:first-child {
@@ -376,7 +518,7 @@
   }
 
   .featuredCard:first-child .message {
-    font-size: 15px;
+    font-size: var(--section-body-size, 15px);
   }
 
   .horizontal .list {
@@ -397,8 +539,8 @@
 
   .quote .quoteCard .message {
     margin-bottom: 23px;
-    font-size: 16px;
-    line-height: 1.8;
+    font-size: var(--section-body-size, 16px);
+    line-height: var(--section-line-height, 1.8);
   }
 
   .quote .quoteCard .author {

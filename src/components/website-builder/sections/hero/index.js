@@ -1,4 +1,3 @@
-
 'use client';
 
 import styles from './hero.module.css';
@@ -63,6 +62,61 @@ function firstText(...values) {
   return '';
 }
 
+/**
+ * Mengambil konfigurasi style section.
+ *
+ * Style disimpan pada:
+ * designConfig.sections[].style
+ *
+ * Renderer meneruskan konfigurasi tersebut melalui:
+ * section.style
+ */
+function getSectionStyle(section) {
+  if (!isObject(section?.style)) {
+    return {};
+  }
+
+  return section.style;
+}
+
+/**
+ * Memeriksa apakah pengguna mengatur properti tertentu.
+ *
+ * Jika properti belum diatur, jangan memberikan inline style
+ * agar tampilan CSS preset yang lama tetap digunakan.
+ */
+function hasStyleValue(styleConfig, key) {
+  return (
+    isObject(styleConfig) &&
+    hasOwn(styleConfig, key) &&
+    styleConfig[key] !== '' &&
+    styleConfig[key] !== null &&
+    styleConfig[key] !== undefined
+  );
+}
+
+/**
+ * Membuat inline style hanya untuk properti yang
+ * benar-benar sudah diatur pemilik usaha.
+ */
+function createOptionalStyle(
+  styleConfig,
+  mappings
+) {
+  const result = {};
+
+  Object.entries(mappings).forEach(
+    ([configKey, styleValue]) => {
+      if (hasStyleValue(styleConfig, configKey)) {
+        result[styleValue.property] =
+          styleValue.value;
+      }
+    }
+  );
+
+  return result;
+}
+
 // ==========================================
 // VARIANT HELPERS
 // ==========================================
@@ -118,7 +172,7 @@ function safeUrl(value) {
         'http:',
         'https:',
         'mailto:',
-        'tel:',
+        'tel',
       ].includes(parsed.protocol)
     ) {
       return parsed.href;
@@ -185,6 +239,346 @@ function resolveAlignment(value) {
 }
 
 // ==========================================
+// HERO STYLE HELPERS
+// ==========================================
+
+/**
+ * Style section Hero.
+ *
+ * Properti yang belum dikonfigurasi tidak diberikan
+ * secara inline sehingga CSS preset tetap berlaku.
+ */
+function getHeroRootStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      background: {
+        property: 'backgroundColor',
+        value: 'var(--section-background)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+/**
+ * Style container copy.
+ */
+function getHeroCopyStyle(
+  styleConfig,
+  alignment
+) {
+  const result = {
+    textAlign: hasStyleValue(
+      styleConfig,
+      'textAlign'
+    )
+      ? 'var(--section-text-align)'
+      : alignment,
+  };
+
+  if (hasStyleValue(styleConfig, 'fontFamily')) {
+    result.fontFamily =
+      'var(--section-font-family)';
+  }
+
+  return result;
+}
+
+/**
+ * Style eyebrow.
+ */
+function getEyebrowStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      accent: {
+        property: 'color',
+        value: 'var(--section-accent-color)',
+      },
+
+      eyebrowSize: {
+        property: 'fontSize',
+        value: 'var(--section-eyebrow-size)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style judul utama.
+ */
+function getTitleStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      titleSize: {
+        property: 'fontSize',
+        value: 'var(--section-title-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style subjudul.
+ */
+function getSubtitleStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      subtitleSize: {
+        property: 'fontSize',
+        value: 'var(--section-subtitle-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style deskripsi.
+ */
+function getDescriptionStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+/**
+ * Style caption.
+ */
+function getCaptionStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+    }
+  );
+}
+
+/**
+ * Style tombol utama dan kedua.
+ */
+function getPrimaryButtonStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      buttonBackground: {
+        property: 'backgroundColor',
+        value: 'var(--section-button-background)',
+      },
+
+      buttonText: {
+        property: 'color',
+        value: 'var(--section-button-text)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+function getSecondaryButtonStyle(styleConfig) {
+  const result = createOptionalStyle(
+    styleConfig,
+    {
+      accent: {
+        property: 'color',
+        value: 'var(--section-accent-color)',
+      },
+
+      bodySize: {
+        property: 'fontSize',
+        value: 'var(--section-body-size)',
+      },
+
+      bodyWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-body-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+    }
+  );
+
+  return result;
+}
+
+/**
+ * Style bingkai gambar.
+ */
+function getImageFrameStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+    }
+  );
+}
+
+// ==========================================
 // BUTTON URL
 // ==========================================
 
@@ -241,6 +635,7 @@ function getButtonUrl(content, business) {
 function HeroButtons({
   content,
   business,
+  sectionStyle,
 }) {
   const showPrimaryButton =
     content.showPrimaryButton !== false;
@@ -324,6 +719,7 @@ function HeroButtons({
               : undefined
           }
           className={styles.primaryButton}
+          style={getPrimaryButtonStyle(sectionStyle)}
         >
           {primaryText}
 
@@ -347,6 +743,7 @@ function HeroButtons({
               : undefined
           }
           className={styles.secondaryButton}
+          style={getSecondaryButtonStyle(sectionStyle)}
         >
           {secondaryText}
         </a>
@@ -363,6 +760,7 @@ function HeroCopy({
   content,
   business,
   variant,
+  sectionStyle = {},
 }) {
   /**
    * Konten Hero menjadi sumber utama.
@@ -411,27 +809,43 @@ function HeroCopy({
     <div
       className={copyClassName}
       data-text-alignment={alignment}
+      style={getHeroCopyStyle(
+        sectionStyle,
+        alignment
+      )}
     >
       {eyebrow ? (
-        <span className={styles.eyebrow}>
+        <span
+          className={styles.eyebrow}
+          style={getEyebrowStyle(sectionStyle)}
+        >
           {eyebrow}
         </span>
       ) : null}
 
       {title ? (
-        <h1 className={styles.title}>
+        <h1
+          className={styles.title}
+          style={getTitleStyle(sectionStyle)}
+        >
           {title}
         </h1>
       ) : null}
 
       {subtitle ? (
-        <h2 className={styles.subtitle}>
+        <h2
+          className={styles.subtitle}
+          style={getSubtitleStyle(sectionStyle)}
+        >
           {subtitle}
         </h2>
       ) : null}
 
       {description ? (
-        <p className={styles.description}>
+        <p
+          className={styles.description}
+          style={getDescriptionStyle(sectionStyle)}
+        >
           {description}
         </p>
       ) : null}
@@ -439,10 +853,14 @@ function HeroCopy({
       <HeroButtons
         content={content}
         business={business}
+        sectionStyle={sectionStyle}
       />
 
       {caption ? (
-        <span className={styles.caption}>
+        <span
+          className={styles.caption}
+          style={getCaptionStyle(sectionStyle)}
+        >
           {caption}
         </span>
       ) : null}
@@ -458,7 +876,12 @@ function HeroImage({
   src,
   alt,
   className = '',
+  sectionStyle = {},
 }) {
+  const frameStyle = getImageFrameStyle(
+    sectionStyle
+  );
+
   if (!src) {
     return (
       <div
@@ -469,6 +892,7 @@ function HeroImage({
         ]
           .filter(Boolean)
           .join(' ')}
+        style={frameStyle}
         aria-hidden="true"
         data-image-empty="true"
       />
@@ -483,6 +907,7 @@ function HeroImage({
       ]
         .filter(Boolean)
         .join(' ')}
+      style={frameStyle}
       data-image-empty="false"
     >
       <img
@@ -518,6 +943,18 @@ export default function HeroSection({
     : {};
 
   // ========================================
+  // SECTION STYLE
+  // ========================================
+
+  const sectionStyle = getSectionStyle(
+    safeSection
+  );
+
+  const heroRootStyle = getHeroRootStyle(
+    sectionStyle
+  );
+
+  // ========================================
   // VARIANT
   // ========================================
 
@@ -551,6 +988,7 @@ export default function HeroSection({
       content={safeContent}
       business={safeBusiness}
       variant={variant}
+      sectionStyle={sectionStyle}
     />
   );
 
@@ -567,12 +1005,14 @@ export default function HeroSection({
       return (
         <section
           className={`${styles.hero} ${styles.fullImage}`}
+          style={heroRootStyle}
           data-hero-variant={variant}
         >
           <HeroImage
             src={image}
             alt={imageAlt}
             className={styles.fullBackground}
+            sectionStyle={sectionStyle}
           />
 
           <div
@@ -594,6 +1034,7 @@ export default function HeroSection({
       return (
         <section
           className={`${styles.hero} ${styles.centered}`}
+          style={heroRootStyle}
           data-hero-variant={variant}
         >
           <div className={styles.container}>
@@ -603,6 +1044,7 @@ export default function HeroSection({
               src={image}
               alt={imageAlt}
               className={styles.centeredImage}
+              sectionStyle={sectionStyle}
             />
           </div>
         </section>
@@ -616,6 +1058,7 @@ export default function HeroSection({
       return (
         <section
           className={`${styles.hero} ${styles.splitEditorial}`}
+          style={heroRootStyle}
           data-hero-variant={variant}
         >
           <div className={styles.editorialContainer}>
@@ -632,6 +1075,7 @@ export default function HeroSection({
               src={image}
               alt={imageAlt}
               className={styles.editorialImage}
+              sectionStyle={sectionStyle}
             />
           </div>
         </section>
@@ -645,6 +1089,7 @@ export default function HeroSection({
       return (
         <section
           className={`${styles.hero} ${styles.minimalCentered}`}
+          style={heroRootStyle}
           data-hero-variant={variant}
         >
           <div className={styles.minimalContainer}>
@@ -654,6 +1099,7 @@ export default function HeroSection({
               src={image}
               alt={imageAlt}
               className={styles.minimalImage}
+              sectionStyle={sectionStyle}
             />
           </div>
         </section>
@@ -667,6 +1113,7 @@ export default function HeroSection({
       return (
         <section
           className={`${styles.hero} ${styles.productFocus}`}
+          style={heroRootStyle}
           data-hero-variant={variant}
         >
           <div className={styles.productContainer}>
@@ -674,6 +1121,7 @@ export default function HeroSection({
               src={image}
               alt={imageAlt}
               className={styles.productImage}
+              sectionStyle={sectionStyle}
             />
 
             <div className={styles.productCopy}>
@@ -691,6 +1139,7 @@ export default function HeroSection({
       return (
         <section
           className={`${styles.hero} ${styles.shapeImage}`}
+          style={heroRootStyle}
           data-hero-variant={variant}
         >
           <div className={styles.container}>
@@ -706,6 +1155,7 @@ export default function HeroSection({
                 src={image}
                 alt={imageAlt}
                 className={styles.shapeImageFrame}
+                sectionStyle={sectionStyle}
               />
             </div>
           </div>
@@ -720,6 +1170,7 @@ export default function HeroSection({
       return (
         <section
           className={`${styles.hero} ${styles.layeredImage}`}
+          style={heroRootStyle}
           data-hero-variant={variant}
         >
           <div className={styles.layeredContainer}>
@@ -740,6 +1191,7 @@ export default function HeroSection({
                 src={image}
                 alt={imageAlt}
                 className={styles.layerMain}
+                sectionStyle={sectionStyle}
               />
 
               <div
@@ -759,6 +1211,7 @@ export default function HeroSection({
       return (
         <section
           className={`${styles.hero} ${styles.gamingBanner}`}
+          style={heroRootStyle}
           data-hero-variant={variant}
         >
           <div
@@ -786,6 +1239,7 @@ export default function HeroSection({
                 src={image}
                 alt={imageAlt}
                 className={styles.gamingImage}
+                sectionStyle={sectionStyle}
               />
 
               <span
@@ -806,6 +1260,7 @@ export default function HeroSection({
       return (
         <section
           className={`${styles.hero} ${styles.splitImage}`}
+          style={heroRootStyle}
           data-hero-variant={variant}
         >
           <div className={styles.container}>
@@ -815,6 +1270,7 @@ export default function HeroSection({
               src={image}
               alt={imageAlt}
               className={styles.splitImageFrame}
+              sectionStyle={sectionStyle}
             />
           </div>
         </section>

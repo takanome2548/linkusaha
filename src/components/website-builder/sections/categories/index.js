@@ -31,15 +31,225 @@ function hasOwn(object, key) {
 }
 
 // ==========================================
+// SECTION STYLE HELPERS
+// ==========================================
+
+function getSectionStyle(section) {
+  if (!isObject(section?.style)) {
+    return {};
+  }
+
+  return section.style;
+}
+
+function hasStyleValue(styleConfig, key) {
+  return (
+    isObject(styleConfig) &&
+    hasOwn(styleConfig, key) &&
+    styleConfig[key] !== '' &&
+    styleConfig[key] !== null &&
+    styleConfig[key] !== undefined
+  );
+}
+
+function createOptionalStyle(
+  styleConfig,
+  mappings
+) {
+  const result = {};
+
+  Object.entries(mappings).forEach(
+    ([configKey, styleValue]) => {
+      if (!hasStyleValue(styleConfig, configKey)) {
+        return;
+      }
+
+      result[styleValue.property] =
+        styleValue.value;
+    }
+  );
+
+  return result;
+}
+
+function getSectionRootStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      background: {
+        property: 'backgroundColor',
+        value: 'var(--section-background)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+function getHeadingStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      textAlign: {
+        property: 'textAlign',
+        value: 'var(--section-text-align)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+function getTitleStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      titleSize: {
+        property: 'fontSize',
+        value: 'var(--section-title-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+function getCategoryCardStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+
+      text: {
+        property: 'color',
+        value: 'var(--section-text-color)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+    }
+  );
+}
+
+function getCategoryImageWrapStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      border: {
+        property: 'borderColor',
+        value: 'var(--section-border-color)',
+      },
+    }
+  );
+}
+
+function getCategoryImagePlaceholderStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      surface: {
+        property: 'backgroundColor',
+        value: 'var(--section-surface)',
+      },
+
+      muted: {
+        property: 'color',
+        value: 'var(--section-muted-color)',
+      },
+    }
+  );
+}
+
+function getCategoryNameStyle(styleConfig) {
+  return createOptionalStyle(
+    styleConfig,
+    {
+      title: {
+        property: 'color',
+        value: 'var(--section-title-color)',
+      },
+
+      subtitleSize: {
+        property: 'fontSize',
+        value: 'var(--section-subtitle-size)',
+      },
+
+      titleWeight: {
+        property: 'fontWeight',
+        value: 'var(--section-title-weight)',
+      },
+
+      fontFamily: {
+        property: 'fontFamily',
+        value: 'var(--section-font-family)',
+      },
+
+      lineHeight: {
+        property: 'lineHeight',
+        value: 'var(--section-line-height)',
+      },
+
+      letterSpacing: {
+        property: 'letterSpacing',
+        value: 'var(--section-letter-spacing)',
+      },
+    }
+  );
+}
+
+// ==========================================
 // CONTENT HELPERS
 // ==========================================
 
-/**
- * Field utama menjadi sumber prioritas.
- *
- * Jika field utama sudah tersedia tetapi kosong,
- * alias lama tidak digunakan kembali.
- */
 function getContentText(
   content,
   primaryKey,
@@ -63,7 +273,7 @@ function getContentText(
 // ==========================================
 
 /**
- * Pemetaan eksplisit mengikuti section-catalog.js.
+ * Pemetaan variant tetap mengikuti section-catalog.js.
  *
  * category-pills -> Pills
  * category-cards -> Cards
@@ -89,32 +299,124 @@ function resolveVariant(variantId = '') {
 }
 
 // ==========================================
-// CATEGORY IMAGE HELPERS
+// CARD SIZE HELPERS
 // ==========================================
 
-function getCategoryImage(category) {
-  const imageValue =
-    getImage(category) ||
-    category.image_url ||
-    category.image_path ||
-    category.image ||
-    '';
+const VALID_CARD_SIZES = [
+  'small',
+  'medium',
+  'large',
+  'extra-large',
+];
 
-  if (!imageValue) {
-    return '';
-  }
+/**
+ * Ukuran kartu disimpan pada settings setiap instance
+ * Categories, bukan pada variant atau konfigurasi global.
+ *
+ * Default: medium.
+ */
+function resolveCardSize(section) {
+  const settings = isObject(section?.settings)
+    ? section.settings
+    : {};
 
-  return getStorageImageUrl(imageValue) || '';
+  const configuredSize =
+    settings.cardSize ??
+    settings.card_size;
+
+  const normalizedSize = String(
+    configuredSize ?? 'medium'
+  )
+    .toLowerCase()
+    .trim();
+
+  return VALID_CARD_SIZES.includes(normalizedSize)
+    ? normalizedSize
+    : 'medium';
+}
+
+function getCardSizeClass(cardSize) {
+  const classNames = {
+    small: styles.cardSizeSmall,
+    medium: styles.cardSizeMedium,
+    large: styles.cardSizeLarge,
+    'extra-large': styles.cardSizeExtraLarge,
+  };
+
+  return classNames[cardSize] || styles.cardSizeMedium;
 }
 
 // ==========================================
-// CATEGORY NORMALIZATION
+// CATEGORY HELPERS
 // ==========================================
 
-function normalizeCategories(
-  productCategories,
-  showDescription
-) {
+function getCategoryId(category) {
+  return String(
+    category?.id ??
+    category?.category_id ??
+    ''
+  );
+}
+
+function getCategoryName(category) {
+  return readText(
+    category?.name,
+    category?.title
+  );
+}
+
+function getProductCategoryId(product) {
+  return String(
+    product?.category_id ??
+    product?.categoryId ??
+    product?.product_category_id ??
+    ''
+  );
+}
+
+/**
+ * Mengambil ID kategori yang dipilih untuk instance section.
+ *
+ * Sumber utama:
+ * section.settings.categoryId
+ *
+ * Alias disediakan untuk kompatibilitas.
+ *
+ * Content Config juga didukung sebagai fallback agar
+ * konfigurasi lama tidak langsung kehilangan pilihannya.
+ */
+function getSelectedCategoryId(section, content) {
+  const settings = isObject(section?.settings)
+    ? section.settings
+    : {};
+
+  const candidates = [
+    settings.categoryId,
+    settings.category_id,
+    settings.productCategoryId,
+    settings.product_category_id,
+    settings.selectedCategoryId,
+    content?.categoryId,
+    content?.category_id,
+  ];
+
+  for (const candidate of candidates) {
+    if (
+      candidate !== null &&
+      candidate !== undefined &&
+      String(candidate).trim() !== ''
+    ) {
+      return String(candidate);
+    }
+  }
+
+  return '';
+}
+
+/**
+ * Kategori yang tidak aktif tidak ditampilkan.
+ */
+function normalizeCategories(productCategories) {
   if (!Array.isArray(productCategories)) {
     return [];
   }
@@ -126,52 +428,75 @@ function normalizeCategories(
         category.is_active !== false
       );
     })
-    .map((category, index) => {
-      const name = readText(
-        category.name,
-        category.title
-      );
-
-      const id = String(
-        category.id ??
-        category.category_id ??
-        category.slug ??
-        `category-${index + 1}`
-      );
-
-      const description = showDescription
-        ? readText(category.description)
-        : '';
-
-      const image = getCategoryImage(category);
-
-      const alt = readText(
-        category.image_alt,
-        category.imageAlt,
-        name
-      );
-
+    .map((category) => {
       return {
-        id,
-        name,
-        description,
-        image,
-        alt,
+        source: category,
+        id: getCategoryId(category),
+        name: getCategoryName(category),
       };
     })
     .filter((category) => {
-      return category.name;
+      return (
+        category.id &&
+        category.name
+      );
     });
 }
 
+/**
+ * Hanya produk aktif yang ditampilkan.
+ *
+ * Relasi kategori menggunakan ID:
+ * product.category_id === category.id
+ *
+ * Produk yang tidak tersedia tetap dapat ditampilkan,
+ * mengikuti perilaku section Products.
+ */
+function normalizeProducts(products) {
+  if (!Array.isArray(products)) {
+    return [];
+  }
+
+  return products.filter((product) => {
+    return (
+      isObject(product) &&
+      product.is_active !== false
+    );
+  });
+}
+
+/**
+ * Mengambil gambar produk dengan helper yang sama
+ * seperti yang digunakan oleh ProductsSection.
+ */
+function getProductImage(product) {
+  return getStorageImageUrl(
+    getImage(product)
+  ) || '';
+}
+
 // ==========================================
-// CATEGORY CARD
+// CATEGORY PRODUCT CARD
 // ==========================================
 
-function CategoryCard({
-  category,
+function CategoryProductCard({
+  product,
   variant,
+  sectionStyle,
 }) {
+  const image = getProductImage(product);
+
+  const name = readText(
+    product.name,
+    product.title
+  );
+
+  const imageAlt = readText(
+    product.image_alt,
+    product.imageAlt,
+    name
+  );
+
   const cardClassName = [
     styles.categoryCard,
     variant === 'pills'
@@ -187,36 +512,68 @@ function CategoryCard({
   return (
     <article
       className={cardClassName}
-      data-category-id={category.id}
+      style={getCategoryCardStyle(sectionStyle)}
+      data-product-id={
+        product.id ||
+        product._id ||
+        undefined
+      }
     >
-      {/* CATEGORY IMAGE */}
+      {/* PRODUCT IMAGE */}
 
-      <div className={styles.imageWrap}>
-        {category.image ? (
+      <div
+        className={styles.imageWrap}
+        style={getCategoryImageWrapStyle(sectionStyle)}
+      >
+        {image ? (
           <img
-            src={category.image}
-            alt={category.alt}
+            src={image}
+            alt={imageAlt}
             className={styles.image}
             loading="lazy"
           />
         ) : (
           <div
             className={styles.imagePlaceholder}
+            style={getCategoryImagePlaceholderStyle(
+              sectionStyle
+            )}
             aria-hidden="true"
           />
         )}
       </div>
 
-      {/* CATEGORY CONTENT */}
+      {/* PRODUCT NAME */}
 
       <div className={styles.cardContent}>
-        <h3>{category.name}</h3>
-
-        {category.description ? (
-          <p>{category.description}</p>
-        ) : null}
+        <h3
+          style={getCategoryNameStyle(sectionStyle)}
+        >
+          {name}
+        </h3>
       </div>
     </article>
+  );
+}
+
+// ==========================================
+// EMPTY PREVIEW STATE
+// ==========================================
+
+function EmptyCategoryPreview({
+  message,
+  sectionStyle,
+}) {
+  return (
+    <div
+      className={styles.cardContent}
+      style={getCategoryCardStyle(sectionStyle)}
+      role="status"
+    >
+      <p>
+        {message}
+      </p>
+    </div>
   );
 }
 
@@ -227,7 +584,11 @@ function CategoryCard({
 export default function CategoriesSection({
   section = {},
   content = {},
+
+  products = [],
   productCategories = [],
+
+  previewMode = false,
 }) {
   // ========================================
   // SAFE CONTENT
@@ -242,6 +603,18 @@ export default function CategoriesSection({
     : {};
 
   // ========================================
+  // SECTION STYLE
+  // ========================================
+
+  const sectionStyle = getSectionStyle(
+    safeSection
+  );
+
+  const sectionRootStyle = getSectionRootStyle(
+    sectionStyle
+  );
+
+  // ========================================
   // VARIANT
   // ========================================
 
@@ -251,69 +624,103 @@ export default function CategoriesSection({
   );
 
   // ========================================
+  // CARD SIZE
+  // ========================================
+
+  const cardSize = resolveCardSize(
+    safeSection
+  );
+
+  const cardSizeClassName = getCardSizeClass(
+    cardSize
+  );
+
+  // ========================================
+  // SELECTED CATEGORY
+  // ========================================
+
+  const selectedCategoryId = getSelectedCategoryId(
+    safeSection,
+    safeContent
+  );
+
+  // ========================================
+  // ACTIVE CATEGORY DATA
+  // ========================================
+
+  const categories = useMemo(() => {
+    return normalizeCategories(productCategories);
+  }, [productCategories]);
+
+  const selectedCategory = useMemo(() => {
+    if (!selectedCategoryId) {
+      return null;
+    }
+
+    return (
+      categories.find((category) => {
+        return category.id === selectedCategoryId;
+      }) || null
+    );
+  }, [
+    categories,
+    selectedCategoryId,
+  ]);
+
+  // ========================================
+  // ACTIVE PRODUCTS
+  // ========================================
+
+  const activeProducts = useMemo(() => {
+    return normalizeProducts(products);
+  }, [products]);
+
+  // ========================================
+  // FILTER PRODUCTS BY CATEGORY
+  // ========================================
+
+  /**
+   * Satu instance Categories hanya menampilkan
+   * produk dari satu kategori yang dipilih.
+   *
+   * Tidak ada filter "Semua Kategori".
+   * Tidak ada pencocokan berdasarkan nama kategori.
+   */
+  const filteredProducts = useMemo(() => {
+    if (!selectedCategoryId) {
+      return [];
+    }
+
+    return activeProducts.filter((product) => {
+      return (
+        getProductCategoryId(product) ===
+        selectedCategoryId
+      );
+    });
+  }, [
+    activeProducts,
+    selectedCategoryId,
+  ]);
+
+  // ========================================
   // SECTION HEADING
   // ========================================
 
-  const title = getContentText(
+  /**
+   * Judul section secara default mengikuti nama kategori.
+   *
+   * Pemilik usaha tetap dapat mengganti judul melalui
+   * content.title jika memang ingin menggunakan label lain.
+   */
+  const configuredTitle = getContentText(
     safeContent,
     'title'
   );
 
-  const eyebrow = getContentText(
-    safeContent,
-    'eyebrow',
-    ['label']
-  );
-
-  const description = getContentText(
-    safeContent,
-    'description'
-  );
-
-  // ========================================
-  // DISPLAY SETTINGS
-  // ========================================
-
-  const showDescription =
-    safeContent.showDescription !== false;
-
-  // ========================================
-  // CATEGORY DATA
-  // ========================================
-
-  const categories = useMemo(() => {
-    return normalizeCategories(
-      productCategories,
-      showDescription
-    );
-  }, [
-    productCategories,
-    showDescription,
-  ]);
-
-  // ========================================
-  // EMPTY STATE
-  // ========================================
-
-  /**
-   * Kategori berasal dari data kategori produk.
-   *
-   * Jika tidak ada kategori aktif, section tidak perlu
-   * menampilkan judul atau container kosong.
-   */
-  if (!categories.length) {
-    return null;
-  }
-
-  // ========================================
-  // HEADING VISIBILITY
-  // ========================================
-
-  const showHeading = Boolean(
-    eyebrow ||
-    title ||
-    description
-  );
+  const title =
+    configuredTitle ||
+    selectedCategory?.name ||
+    '';
 
   // ========================================
   // ROOT CLASS
@@ -322,9 +729,63 @@ export default function CategoriesSection({
   const sectionClassName = [
     styles.section,
     styles[variant],
+    cardSizeClassName,
   ]
     .filter(Boolean)
     .join(' ');
+
+  // ========================================
+  // CATEGORY NOT SELECTED
+  // ========================================
+
+  if (!selectedCategory) {
+    /**
+     * Pada website publik, section tanpa kategori
+     * yang valid tidak ditampilkan.
+     *
+     * Pada preview editor, tampilkan petunjuk agar
+     * pemilik usaha tahu bahwa kategori harus dipilih.
+     */
+    if (!previewMode) {
+      return null;
+    }
+
+    return (
+      <section
+        className={sectionClassName}
+        style={sectionRootStyle}
+        data-category-variant={variant}
+        data-card-size={cardSize}
+        data-section-instance={
+          safeSection.instanceId || undefined
+        }
+        data-category-selected="false"
+        data-preview="true"
+      >
+        <div className={styles.container}>
+          <EmptyCategoryPreview
+            message="Pilih satu kategori produk pada pengaturan section ini."
+            sectionStyle={sectionStyle}
+          />
+        </div>
+      </section>
+    );
+  }
+
+  // ========================================
+  // EMPTY CATEGORY PRODUCTS
+  // ========================================
+
+  /**
+   * Jika kategori belum mempunyai produk aktif,
+   * section publik tidak perlu menampilkan container kosong.
+   */
+  if (
+    filteredProducts.length === 0 &&
+    !previewMode
+  ) {
+    return null;
+  }
 
   // ========================================
   // RENDER
@@ -333,50 +794,62 @@ export default function CategoriesSection({
   return (
     <section
       className={sectionClassName}
+      style={sectionRootStyle}
       data-category-variant={variant}
+      data-card-size={cardSize}
       data-section-instance={
         safeSection.instanceId || undefined
       }
+      data-category-id={selectedCategory.id}
+      data-category-selected="true"
+      data-product-count={filteredProducts.length}
+      data-preview={previewMode ? 'true' : 'false'}
     >
       <div className={styles.container}>
-        {/* SECTION HEADING */}
+        {/* CATEGORY HEADING */}
 
-        {showHeading ? (
-          <div className={styles.heading}>
-            {eyebrow ? (
-              <span className={styles.eyebrow}>
-                {eyebrow}
-              </span>
-            ) : null}
-
-            {title ? (
-              <h2 className={styles.title}>
-                {title}
-              </h2>
-            ) : null}
-
-            {description ? (
-              <p className={styles.description}>
-                {description}
-              </p>
-            ) : null}
+        {title ? (
+          <div
+            className={styles.heading}
+            style={getHeadingStyle(sectionStyle)}
+          >
+            <h2
+              className={styles.title}
+              style={getTitleStyle(sectionStyle)}
+            >
+              {title}
+            </h2>
           </div>
         ) : null}
 
-        {/* CATEGORY COLLECTION */}
+        {/* PRODUCTS IN SELECTED CATEGORY */}
 
-        <div
-          className={styles.categoryGrid}
-          data-category-count={categories.length}
-        >
-          {categories.map((category) => (
-            <CategoryCard
-              key={category.id}
-              category={category}
-              variant={variant}
-            />
-          ))}
-        </div>
+        {filteredProducts.length > 0 ? (
+          <div
+            className={styles.categoryGrid}
+            data-category-product-count={
+              filteredProducts.length
+            }
+          >
+            {filteredProducts.map((product, index) => (
+              <CategoryProductCard
+                key={
+                  product.id ||
+                  product._id ||
+                  `category-product-${index + 1}`
+                }
+                product={product}
+                variant={variant}
+                sectionStyle={sectionStyle}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyCategoryPreview
+            message="Belum ada produk aktif pada kategori ini."
+            sectionStyle={sectionStyle}
+          />
+        )}
       </div>
     </section>
   );

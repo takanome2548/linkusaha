@@ -14,6 +14,7 @@ import {
 
 const STORAGE_BUCKET = 'business-assets';
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const DRAFT_CONFIG_VERSION = 2;
 
 const MIME_EXT = {
   'image/jpeg': 'jpg',
@@ -24,6 +25,14 @@ const MIME_EXT = {
 // ==========================================
 // HELPERS
 // ==========================================
+
+function isPlainObject(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value)
+  );
+}
 
 function redirectWithError(path, message) {
   redirect(`${path}?error=${encodeURIComponent(message)}`);
@@ -55,6 +64,122 @@ function revalidateWebsite(business) {
   revalidatePath('/dashboard/testimoni');
   revalidatePath('/dashboard/website');
   revalidatePath(`/${business.slug}`);
+}
+
+// ==========================================
+// DESIGN SECTION HELPERS
+// ==========================================
+
+/**
+ * Mengambil jenis section dari struktur desain.
+ *
+ * Mendukung:
+ * - type
+ * - sectionType
+ * - id legacy
+ */
+function getDesignSectionType(section) {
+  if (!isPlainObject(section)) {
+    return '';
+  }
+
+  const candidates = [
+    section.type,
+    section.sectionType,
+    section.id,
+  ];
+
+  return candidates.find((value) => {
+    return (
+      value === 'gallery' ||
+      value === 'testimonials'
+    );
+  }) || '';
+}
+
+/**
+ * Mengambil identitas unik instance section.
+ *
+ * Mendukung:
+ * - instanceId
+ * - instance_id
+ * - sectionInstanceId
+ * - id legacy jika bukan nama jenis section.
+ */
+function getDesignSectionInstanceId(section) {
+  if (!isPlainObject(section)) {
+    return '';
+  }
+
+  const directIdentity =
+    section.instanceId ||
+    section.instance_id ||
+    section.sectionInstanceId;
+
+  if (
+    directIdentity !== undefined &&
+    directIdentity !== null &&
+    String(directIdentity).trim()
+  ) {
+    return String(directIdentity);
+  }
+
+  const legacyId = section.id;
+  const sectionType = getDesignSectionType(section);
+
+  if (
+    legacyId !== undefined &&
+    legacyId !== null &&
+    String(legacyId).trim() &&
+    String(legacyId) !== sectionType
+  ) {
+    return String(legacyId);
+  }
+
+  return '';
+}
+
+/**
+ * Mengambil instance section yang dikelola oleh halaman
+ * Galeri atau Testimoni.
+ *
+ * Jika terdapat beberapa section dengan jenis sama,
+ * instance pertama berdasarkan urutan desain digunakan.
+ */
+function getManagedSection(draft, sectionType) {
+  const designSections = Array.isArray(
+    draft?.design?.sections
+  )
+    ? draft.design.sections
+    : [];
+
+  const matchingSection = designSections.find(
+    (section) => {
+      return (
+        getDesignSectionType(section) === sectionType &&
+        getDesignSectionInstanceId(section)
+      );
+    }
+  );
+
+  if (!matchingSection) {
+    return null;
+  }
+
+  const instanceId =
+    getDesignSectionInstanceId(matchingSection);
+
+  const sectionContent =
+    draft.content?.sections?.[instanceId];
+
+  if (!isPlainObject(sectionContent)) {
+    return null;
+  }
+
+  return {
+    instanceId,
+    content: sectionContent,
+  };
 }
 
 // ==========================================
@@ -106,16 +231,46 @@ async function getWebsiteDraft(supabase, businessId) {
   const rawConfig = data.draft_config;
 
   if (
-    !rawConfig ||
-    typeof rawConfig !== 'object' ||
-    rawConfig.version !== 1
+    !isPlainObject(rawConfig) ||
+    Number(rawConfig.version) !== DRAFT_CONFIG_VERSION ||
+    !isPlainObject(rawConfig.design) ||
+    !Array.isArray(rawConfig.design.sections) ||
+    !isPlainObject(rawConfig.content)
   ) {
     throw new Error('Konfigurasi website tidak valid.');
   }
 
+  const revision = Number(data.draft_revision);
+
+  if (
+    !Number.isSafeInteger(revision) ||
+    revision < 0
+  ) {
+    throw new Error('Revision draft tidak valid.');
+  }
+
+  /**
+   * Normalisasi harus menerima designConfig.
+   *
+   * Dengan begitu, konten V2 dipetakan berdasarkan
+   * instanceId, bukan hanya berdasarkan nama type.
+   */
+  const content = normalizeContentConfig(
+    rawConfig.content,
+    rawConfig.design
+  );
+
+  if (
+    !isPlainObject(content) ||
+    !isPlainObject(content.sections)
+  ) {
+    throw new Error('Konten website tidak valid.');
+  }
+
   return {
-    content: normalizeContentConfig(rawConfig.content),
-    revision: Number(data.draft_revision),
+    design: rawConfig.design,
+    content,
+    revision,
   };
 }
 
@@ -212,7 +367,7 @@ async function saveSection(
   supabase,
   businessId,
   revision,
-  section,
+  sectionInstanceId,
   sectionData
 ) {
   const { data, error } = await supabase.rpc(
@@ -220,7 +375,7 @@ async function saveSection(
     {
       target_business_id: businessId,
       expected_revision: revision,
-      target_section: section,
+      target_section: sectionInstanceId,
       section_data: sectionData,
     }
   );
@@ -271,8 +426,23 @@ export async function saveGalleryItem(formData) {
     redirectWithError(route, error.message);
   }
 
-  const section = draft.content.sections.gallery;
-  const images = [...section.images];
+  const targetSection = getManagedSection(
+    draft,
+    'gallery'
+  );
+
+  if (!targetSection) {
+    redirectWithError(
+      route,
+      'Section galeri tidak ditemukan pada konfigurasi website.'
+    );
+  }
+
+  const section = targetSection.content;
+
+  const images = Array.isArray(section.images)
+    ? [...section.images]
+    : [];
 
   const existingIndex = itemId
     ? images.findIndex((item) => item.id === itemId)
@@ -329,7 +499,7 @@ export async function saveGalleryItem(formData) {
       supabase,
       business.id,
       draft.revision,
-      'gallery',
+      targetSection.instanceId,
       sectionData
     );
   } catch (error) {
@@ -387,9 +557,25 @@ export async function deleteGalleryItem(formData) {
     redirectWithError(route, error.message);
   }
 
-  const section = draft.content.sections.gallery;
+  const targetSection = getManagedSection(
+    draft,
+    'gallery'
+  );
 
-  const existingItem = section.images.find(
+  if (!targetSection) {
+    redirectWithError(
+      route,
+      'Section galeri tidak ditemukan pada konfigurasi website.'
+    );
+  }
+
+  const section = targetSection.content;
+
+  const images = Array.isArray(section.images)
+    ? section.images
+    : [];
+
+  const existingItem = images.find(
     (item) => item.id === itemId
   );
 
@@ -399,7 +585,7 @@ export async function deleteGalleryItem(formData) {
 
   const sectionData = {
     ...section,
-    images: section.images.filter(
+    images: images.filter(
       (item) => item.id !== itemId
     ),
   };
@@ -409,7 +595,7 @@ export async function deleteGalleryItem(formData) {
       supabase,
       business.id,
       draft.revision,
-      'gallery',
+      targetSection.instanceId,
       sectionData
     );
   } catch (error) {
@@ -480,8 +666,23 @@ export async function saveTestimonialItem(formData) {
     redirectWithError(route, error.message);
   }
 
-  const section = draft.content.sections.testimonials;
-  const items = [...section.items];
+  const targetSection = getManagedSection(
+    draft,
+    'testimonials'
+  );
+
+  if (!targetSection) {
+    redirectWithError(
+      route,
+      'Section testimoni tidak ditemukan pada konfigurasi website.'
+    );
+  }
+
+  const section = targetSection.content;
+
+  const items = Array.isArray(section.items)
+    ? [...section.items]
+    : [];
 
   const existingIndex = itemId
     ? items.findIndex((item) => item.id === itemId)
@@ -533,7 +734,7 @@ export async function saveTestimonialItem(formData) {
       supabase,
       business.id,
       draft.revision,
-      'testimonials',
+      targetSection.instanceId,
       sectionData
     );
   } catch (error) {
@@ -591,9 +792,25 @@ export async function deleteTestimonialItem(formData) {
     redirectWithError(route, error.message);
   }
 
-  const section = draft.content.sections.testimonials;
+  const targetSection = getManagedSection(
+    draft,
+    'testimonials'
+  );
 
-  const existingItem = section.items.find(
+  if (!targetSection) {
+    redirectWithError(
+      route,
+      'Section testimoni tidak ditemukan pada konfigurasi website.'
+    );
+  }
+
+  const section = targetSection.content;
+
+  const items = Array.isArray(section.items)
+    ? section.items
+    : [];
+
+  const existingItem = items.find(
     (item) => item.id === itemId
   );
 
@@ -603,7 +820,7 @@ export async function deleteTestimonialItem(formData) {
 
   const sectionData = {
     ...section,
-    items: section.items.filter(
+    items: items.filter(
       (item) => item.id !== itemId
     ),
   };
@@ -613,7 +830,7 @@ export async function deleteTestimonialItem(formData) {
       supabase,
       business.id,
       draft.revision,
-      'testimonials',
+      targetSection.instanceId,
       sectionData
     );
   } catch (error) {

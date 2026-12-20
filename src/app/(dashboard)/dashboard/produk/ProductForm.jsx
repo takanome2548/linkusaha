@@ -1,7 +1,7 @@
-
 'use client';
 
 import { useState } from 'react';
+import CategoryImageUpload from './CategoryImageUpload';
 
 const inputStyle = {
   width: '100%',
@@ -350,6 +350,7 @@ export default function ProductForm({
         </div>
 
         {/* KATEGORI UNIVERSAL */}
+
         <div className="field">
           <label
             htmlFor={`product-category-${product?.id || 'new'}`}
@@ -419,30 +420,19 @@ export default function ProductForm({
           />
         </div>
 
+        {/* FOTO PRODUK - DRAG AND DROP */}
+
         <div className="field">
           <label style={labelStyle}>
             Foto produk
           </label>
 
-          <input
-            style={{
-              ...inputStyle,
-              padding: '7px 9px',
-            }}
+          <CategoryImageUpload
+            id={`product-image-${product?.id || 'new'}`}
             name="image"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
+            existingImageUrl={product?.image_path || null}
+            helperText="JPG, PNG atau WebP. Maksimal 5 MB. Pilih foto baru jika ingin mengganti foto yang sekarang."
           />
-
-          <small
-            className="muted"
-            style={helperStyle}
-          >
-            JPG, PNG atau WebP. Maksimal 5 MB.
-            {product?.image_path
-              ? ' Foto lama tetap digunakan jika tidak memilih foto baru.'
-              : ''}
-          </small>
         </div>
       </div>
 

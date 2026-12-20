@@ -1,4 +1,3 @@
-
 import { redirect } from 'next/navigation';
 import { Pencil, Trash2, Flame } from 'lucide-react';
 
@@ -14,6 +13,7 @@ import {
 import { formatRupiah } from '@/lib/utils/format';
 
 import ProductForm from './ProductForm';
+import CategoryImageUpload from './CategoryImageUpload';
 
 export const metadata = {
   title: 'Produk',
@@ -197,15 +197,12 @@ export default async function ProductsPage({ searchParams }) {
   // ==========================================
 
   /**
-   * Kategori sekarang merupakan fitur universal.
+   * Kategori merupakan fitur universal.
    *
-   * Tidak lagi memeriksa:
+   * Tidak membatasi kategori berdasarkan:
    * - templateId
    * - Gaming Store
    * - jenis produk
-   *
-   * Semua kategori milik bisnis diambil dari tabel
-   * product_categories.
    */
   const {
     data: categoryData,
@@ -382,9 +379,14 @@ export default async function ProductsPage({ searchParams }) {
     (category) => category.is_active
   ).length;
 
+  // ==========================================
+  // RENDER
+  // ==========================================
+
   return (
     <div style={{ display: 'grid', gap: 18 }}>
       {/* HEADER */}
+
       <div
         className="dash-top"
         style={{
@@ -424,6 +426,7 @@ export default async function ProductsPage({ searchParams }) {
       </div>
 
       {/* NOTIFIKASI */}
+
       {params?.error && (
         <div
           className="notice error"
@@ -439,24 +442,6 @@ export default async function ProductsPage({ searchParams }) {
           style={{ fontSize: 12 }}
         >
           {params.message}
-        </div>
-      )}
-
-      {params?.category_error && (
-        <div
-          className="notice error"
-          style={{ fontSize: 12 }}
-        >
-          {params.category_error}
-        </div>
-      )}
-
-      {params?.category_message && (
-        <div
-          className="notice success"
-          style={{ fontSize: 12 }}
-        >
-          {params.category_message}
         </div>
       )}
 
@@ -480,6 +465,7 @@ export default async function ProductsPage({ searchParams }) {
         />
 
         {/* FORM TAMBAH KATEGORI */}
+
         <details
           style={{
             border: '1px solid var(--line)',
@@ -591,6 +577,22 @@ export default async function ProductsPage({ searchParams }) {
                 </div>
               </div>
 
+              {/* UPLOAD FOTO KATEGORI BARU */}
+
+              <div className="field">
+                <label
+                  style={compactLabel}
+                >
+                  Foto kategori
+                </label>
+
+                <CategoryImageUpload
+                  id="new-category-image"
+                  name="image"
+                  helperText="JPG, PNG atau WebP. Maksimal 5 MB. Foto akan ditampilkan pada daftar kategori."
+                />
+              </div>
+
               <div className="field">
                 <label
                   htmlFor="new-category-description"
@@ -643,6 +645,7 @@ export default async function ProductsPage({ searchParams }) {
         </details>
 
         {/* DAFTAR KATEGORI */}
+
         <div style={{ display: 'grid', gap: 9 }}>
           <div
             style={{
@@ -674,214 +677,250 @@ export default async function ProductsPage({ searchParams }) {
               Belum ada kategori. Tambahkan kategori pertama untuk mengelompokkan produk usahamu.
             </div>
           ) : (
-            categories.map((category) => (
-              <details
-                key={category.id}
-                style={{
-                  border: '1px solid var(--line)',
-                  borderRadius: 9,
-                  overflow: 'hidden',
-                  background: '#fff',
-                }}
-              >
-                <summary
+            categories.map((category) => {
+              const categoryImage = imageUrl(
+                category.image_path
+              );
+
+              return (
+                <details
+                  key={category.id}
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '11px 12px',
-                    cursor: 'pointer',
-                    listStyle: 'none',
+                    border: '1px solid var(--line)',
+                    borderRadius: 9,
+                    overflow: 'hidden',
+                    background: '#fff',
                   }}
                 >
-                  <div
+                  <summary
                     style={{
-                      width: 32,
-                      height: 32,
-                      display: 'grid',
-                      placeItems: 'center',
-                      borderRadius: 8,
-                      background: '#f0f7f2',
-                      color: '#388255',
-                      fontSize: 13,
-                      flexShrink: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '11px 12px',
+                      cursor: 'pointer',
+                      listStyle: 'none',
                     }}
                   >
-                    ▦
-                  </div>
-
-                  <div
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                    }}
-                  >
-                    <strong style={{ fontSize: 12 }}>
-                      {category.name}
-                    </strong>
+                    {/* THUMBNAIL KATEGORI */}
 
                     <div
+                      style={{
+                        width: 48,
+                        height: 48,
+                        display: 'grid',
+                        placeItems: 'center',
+                        borderRadius: 9,
+                        overflow: 'hidden',
+                        flexShrink: 0,
+                        background: '#f0f7f2',
+                        color: '#388255',
+                        fontSize: 18,
+                        border: '1px solid #edf0ed',
+                      }}
+                    >
+                      {categoryImage ? (
+                        <img
+                          src={categoryImage}
+                          alt={category.name}
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                          }}
+                        />
+                      ) : (
+                        '▦'
+                      )}
+                    </div>
+
+                    <div
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                      }}
+                    >
+                      <strong style={{ fontSize: 12 }}>
+                        {category.name}
+                      </strong>
+
+                      <div
+                        className="muted"
+                        style={{
+                          fontSize: 11,
+                          marginTop: 3,
+                        }}
+                      >
+                        {categoryCounts[category.id] || 0} produk
+                        {' · '}
+                        Urutan {category.sort_order ?? 0}
+                      </div>
+                    </div>
+
+                    <Status active={category.is_active}>
+                      {category.is_active
+                        ? 'Aktif'
+                        : 'Nonaktif'}
+                    </Status>
+
+                    <span
                       className="muted"
                       style={{
                         fontSize: 11,
-                        marginTop: 3,
+                        marginLeft: 3,
                       }}
                     >
-                      {categoryCounts[category.id] || 0} produk
-                      {' · '}
-                      Urutan {category.sort_order ?? 0}
-                    </div>
-                  </div>
+                      Edit⌄
+                    </span>
+                  </summary>
 
-                  <Status active={category.is_active}>
-                    {category.is_active
-                      ? 'Aktif'
-                      : 'Nonaktif'}
-                  </Status>
-
-                  <span
-                    className="muted"
+                  <div
                     style={{
-                      fontSize: 11,
-                      marginLeft: 3,
+                      borderTop: '1px solid var(--line)',
+                      padding: 13,
+                      background: '#fcfdfc',
                     }}
                   >
-                    Edit⌄
-                  </span>
-                </summary>
-
-                <div
-                  style={{
-                    borderTop: '1px solid var(--line)',
-                    padding: 13,
-                    background: '#fcfdfc',
-                  }}
-                >
-                  <form
-                    action={saveCategory}
-                    style={{
-                      display: 'grid',
-                      gap: 11,
-                    }}
-                  >
-                    <input
-                      type="hidden"
-                      name="id"
-                      value={category.id}
-                    />
-
-                    <div className="grid-auto">
-                      <div className="field">
-                        <label style={compactLabel}>
-                          Nama kategori
-                        </label>
-
-                        <input
-                          name="name"
-                          defaultValue={category.name}
-                          required
-                          maxLength={80}
-                          style={compactInput}
-                        />
-                      </div>
-
-                      <div className="field">
-                        <label style={compactLabel}>
-                          Urutan tampil
-                        </label>
-
-                        <input
-                          name="sort_order"
-                          type="number"
-                          min="0"
-                          defaultValue={
-                            category.sort_order ?? 0
-                          }
-                          style={compactInput}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="field">
-                      <label style={compactLabel}>
-                        Deskripsi
-                      </label>
-
-                      <textarea
-                        name="description"
-                        maxLength={500}
-                        rows={2}
-                        defaultValue={
-                          category.description || ''
-                        }
-                        style={{
-                          ...compactInput,
-                          minHeight: 60,
-                          resize: 'vertical',
-                        }}
-                      />
-                    </div>
-
-                    <label
+                    <form
+                      action={saveCategory}
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 7,
-                        fontSize: 12,
+                        display: 'grid',
+                        gap: 11,
                       }}
                     >
                       <input
-                        type="checkbox"
-                        name="is_active"
-                        defaultChecked={category.is_active}
+                        type="hidden"
+                        name="id"
+                        value={category.id}
                       />
-                      Kategori aktif
-                    </label>
 
-                    <div>
-                      <button
-                        className="btn"
-                        type="submit"
-                        style={compactButton}
+                      <div className="grid-auto">
+                        <div className="field">
+                          <label style={compactLabel}>
+                            Nama kategori
+                          </label>
+
+                          <input
+                            name="name"
+                            defaultValue={category.name}
+                            required
+                            maxLength={80}
+                            style={compactInput}
+                          />
+                        </div>
+
+                        <div className="field">
+                          <label style={compactLabel}>
+                            Urutan tampil
+                          </label>
+
+                          <input
+                            name="sort_order"
+                            type="number"
+                            min="0"
+                            defaultValue={
+                              category.sort_order ?? 0
+                            }
+                            style={compactInput}
+                          />
+                        </div>
+                      </div>
+
+                      {/* GANTI FOTO KATEGORI */}
+
+                      <div className="field">
+                        <label style={compactLabel}>
+                          Foto kategori
+                        </label>
+
+                        <CategoryImageUpload
+                          id={`category-image-${category.id}`}
+                          name="image"
+                          existingImageUrl={categoryImage}
+                          helperText="JPG, PNG atau WebP. Maksimal 5 MB. Pilih foto baru jika ingin mengganti foto yang sekarang."
+                        />
+                      </div>
+
+                      <div className="field">
+                        <label style={compactLabel}>
+                          Deskripsi
+                        </label>
+
+                        <textarea
+                          name="description"
+                          maxLength={500}
+                          rows={2}
+                          defaultValue={
+                            category.description || ''
+                          }
+                          style={{
+                            ...compactInput,
+                            minHeight: 60,
+                            resize: 'vertical',
+                          }}
+                        />
+                      </div>
+
+                      <label
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 7,
+                          fontSize: 12,
+                        }}
                       >
-                        Simpan perubahan
-                      </button>
-                    </div>
-                  </form>
+                        <input
+                          type="checkbox"
+                          name="is_active"
+                          defaultChecked={category.is_active}
+                        />
+                        Kategori aktif
+                      </label>
 
-                  <form
-                    action={deleteCategory}
-                    style={{
-                      marginTop: 10,
-                      paddingTop: 10,
-                      borderTop: '1px solid var(--line)',
-                    }}
-                  >
-                    <input
-                      type="hidden"
-                      name="id"
-                      value={category.id}
-                    />
+                      <div>
+                        <button
+                          className="btn"
+                          type="submit"
+                          style={compactButton}
+                        >
+                          Simpan perubahan
+                        </button>
+                      </div>
+                    </form>
 
-                    <button
-                      className="btn outline"
-                      type="submit"
+                    <form
+                      action={deleteCategory}
                       style={{
-                        ...compactButton,
-                        color: '#a5322b',
+                        marginTop: 10,
+                        paddingTop: 10,
+                        borderTop: '1px solid var(--line)',
                       }}
                     >
-                      Hapus kategori
-                    </button>
-                  </form>
-                </div>
-              </details>
-            ))
+                      <input
+                        type="hidden"
+                        name="id"
+                        value={category.id}
+                      />
+
+                      <button
+                        className="btn outline"
+                        type="submit"
+                        style={{
+                          ...compactButton,
+                          color: '#a5322b',
+                        }}
+                      >
+                        Hapus kategori
+                      </button>
+                    </form>
+                  </div>
+                </details>
+              );
+            })
           )}
         </div>
       </section>
-
-      {/* ==========================================
+            {/* ==========================================
           TAMBAH PRODUK
       ========================================== */}
 
@@ -1002,9 +1041,9 @@ export default async function ProductsPage({ searchParams }) {
                     background: '#fff',
                   }}
                 >
-
                   <details>
                     {/* RINGKASAN PRODUK */}
+
                     <summary
                       style={{
                         position: 'relative',
@@ -1019,6 +1058,7 @@ export default async function ProductsPage({ searchParams }) {
                       }}
                     >
                       {/* FOTO PRODUK */}
+
                       <div
                         style={{
                           width: 54,
@@ -1050,6 +1090,7 @@ export default async function ProductsPage({ searchParams }) {
                       </div>
 
                       {/* INFORMASI PRODUK */}
+
                       <div
                         style={{
                           flex: 1,
@@ -1157,6 +1198,7 @@ export default async function ProductsPage({ searchParams }) {
                       </div>
 
                       {/* STATUS */}
+
                       <div
                         style={{
                           display: 'grid',
@@ -1179,6 +1221,7 @@ export default async function ProductsPage({ searchParams }) {
                       </div>
 
                       {/* IKON EDIT */}
+
                       <span
                         title="Edit produk"
                         style={{
@@ -1200,6 +1243,7 @@ export default async function ProductsPage({ searchParams }) {
                     </summary>
 
                     {/* FORM EDIT */}
+
                     <div
                       style={{
                         borderTop: '1px solid var(--line)',
@@ -1306,6 +1350,7 @@ export default async function ProductsPage({ searchParams }) {
                   </details>
 
                   {/* IKON HAPUS */}
+
                   <form
                     action={deleteProduct}
                     style={{

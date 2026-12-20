@@ -1,4 +1,3 @@
-
 /* ==========================================
    ABOUT BASE
    ========================================== */
@@ -7,7 +6,15 @@
   box-sizing: border-box;
   width: 100%;
   padding: 88px 0;
-  background: var(--website-background, #fff);
+  background: var(
+    --section-background,
+    var(--website-background, #fff)
+  );
+  color: var(
+    --section-text-color,
+    var(--website-text, #222)
+  );
+  font-family: var(--section-font-family, inherit);
 }
 
 .container {
@@ -24,35 +31,58 @@
 
 .content {
   min-width: 0;
+  font-family: var(--section-font-family, inherit);
+  text-align: var(--section-text-align, inherit);
 }
+
+/* ==========================================
+   ABOUT HEADING
+   ========================================== */
 
 .eyebrow {
   display: inline-flex;
   max-width: 100%;
   margin-bottom: 16px;
-  color: var(--website-primary);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .08em;
+  color: var(
+    --section-accent-color,
+    var(--website-primary)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-eyebrow-size, 12px);
+  font-weight: var(--section-body-weight, 800);
+  letter-spacing: var(--section-letter-spacing, .08em);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
 .title {
   margin: 0;
-  color: var(--website-text);
-  font-size: clamp(30px, 3.5vw, 44px);
-  font-weight: 800;
-  line-height: 1.16;
-  letter-spacing: -.035em;
+  color: var(
+    --section-title-color,
+    var(--website-text)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(
+    --section-title-size,
+    clamp(30px, 3.5vw, 44px)
+  );
+  font-weight: var(--section-title-weight, 800);
+  line-height: var(--section-line-height, 1.16);
+  letter-spacing: var(--section-letter-spacing, -.035em);
   overflow-wrap: anywhere;
 }
 
 .description {
   margin: 20px 0 0;
-  color: var(--website-muted);
-  font-size: 15px;
-  line-height: 1.9;
+  color: var(
+    --section-text-color,
+    var(--website-muted)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 15px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.9);
+  letter-spacing: var(--section-letter-spacing, normal);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -65,8 +95,15 @@
   position: relative;
   min-width: 0;
   overflow: hidden;
+  border: 1px solid var(
+    --section-border-color,
+    transparent
+  );
   border-radius: 24px;
-  background: var(--website-soft);
+  background: var(
+    --section-surface,
+    var(--website-soft)
+  );
 }
 
 .image {
@@ -79,12 +116,21 @@
 .caption {
   display: block;
   padding: 12px 16px;
-  color: var(--website-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  color: var(
+    --section-muted-color,
+    var(--website-muted)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 12px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.5);
+  letter-spacing: var(--section-letter-spacing, normal);
   white-space: pre-line;
   overflow-wrap: anywhere;
-  background: var(--website-surface);
+  background: var(
+    --section-surface,
+    var(--website-surface)
+  );
 }
 
 /* ==========================================
@@ -103,22 +149,41 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding-left: 16px;
-  border-left: 3px solid var(--website-primary);
+  padding: 10px 12px 10px 16px;
+  border-left: 3px solid var(
+    --section-accent-color,
+    var(--website-primary)
+  );
+  border-radius: 0 10px 10px 0;
+  background: var(--section-surface, transparent);
 }
 
 .highlight strong {
-  color: var(--website-text);
-  font-size: 15px;
-  font-weight: 750;
-  line-height: 1.4;
+  color: var(
+    --section-title-color,
+    var(--website-text)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(
+    --section-subtitle-size,
+    15px
+  );
+  font-weight: var(--section-title-weight, 750);
+  line-height: var(--section-line-height, 1.4);
+  letter-spacing: var(--section-letter-spacing, normal);
   overflow-wrap: anywhere;
 }
 
 .highlight span {
-  color: var(--website-muted);
-  font-size: 13px;
-  line-height: 1.7;
+  color: var(
+    --section-text-color,
+    var(--website-muted)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 13px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: var(--section-line-height, 1.7);
+  letter-spacing: var(--section-letter-spacing, normal);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -129,7 +194,10 @@
    ========================================== */
 
 .textImage {
-  background: var(--website-background);
+  background: var(
+    --section-background,
+    var(--website-background)
+  );
 }
 
 .textImage .container {
@@ -157,7 +225,10 @@
    ========================================== */
 
 .centered {
-  background: var(--website-soft);
+  background: var(
+    --section-background,
+    var(--website-soft)
+  );
 }
 
 .centered .container {
@@ -180,7 +251,10 @@
 .centered .title {
   max-width: 760px;
   margin-inline: auto;
-  font-size: clamp(32px, 4vw, 48px);
+  font-size: var(
+    --section-title-size,
+    clamp(32px, 4vw, 48px)
+  );
 }
 
 .centered .description {
@@ -210,7 +284,10 @@
    ========================================== */
 
 .imageText {
-  background: var(--website-background);
+  background: var(
+    --section-background,
+    var(--website-background)
+  );
 }
 
 .imageText .container {
@@ -239,7 +316,10 @@
 
 .imageText .eyebrow {
   padding-bottom: 9px;
-  border-bottom: 2px solid var(--website-primary);
+  border-bottom: 2px solid var(
+    --section-accent-color,
+    var(--website-primary)
+  );
 }
 
 /* ==========================================
@@ -291,6 +371,17 @@
 
   .container {
     gap: 36px;
+  }
+
+  .title {
+    font-size: var(
+      --section-title-size,
+      clamp(30px, 3.5vw, 44px)
+    );
+  }
+
+  .description {
+    font-size: var(--section-body-size, 15px);
   }
 
   .image {
@@ -353,14 +444,17 @@
   }
 
   .title {
-    font-size: clamp(28px, 7vw, 36px);
-    line-height: 1.2;
+    font-size: var(
+      --section-title-size,
+      clamp(28px, 7vw, 36px)
+    );
+    line-height: var(--section-line-height, 1.2);
   }
 
   .description {
     margin-top: 15px;
-    font-size: 14px;
-    line-height: 1.8;
+    font-size: var(--section-body-size, 14px);
+    line-height: var(--section-line-height, 1.8);
   }
 
   .image,
@@ -381,6 +475,7 @@
 
   .caption {
     padding: 11px 13px;
+    font-size: var(--section-body-size, 12px);
   }
 
   .highlights {
@@ -398,7 +493,10 @@
   }
 
   .centered .title {
-    font-size: clamp(29px, 7.5vw, 38px);
+    font-size: var(
+      --section-title-size,
+      clamp(29px, 7.5vw, 38px)
+    );
   }
 
   .centered .highlights {
@@ -424,12 +522,12 @@
   }
 
   .title {
-    font-size: 28px;
+    font-size: var(--section-title-size, 28px);
   }
 
   .description {
-    font-size: 13px;
-    line-height: 1.75;
+    font-size: var(--section-body-size, 13px);
+    line-height: var(--section-line-height, 1.75);
   }
 
   .visual,
@@ -438,11 +536,11 @@
   }
 
   .highlight strong {
-    font-size: 14px;
+    font-size: var(--section-subtitle-size, 14px);
   }
 
   .highlight span {
-    font-size: 12px;
+    font-size: var(--section-body-size, 12px);
   }
 }
 

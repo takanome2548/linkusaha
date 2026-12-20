@@ -35,16 +35,6 @@ async function ownedBusiness(supabase, userId) {
   return data;
 }
 
-async function isGamingStore(supabase, businessId) {
-  const { data } = await supabase
-    .from('business_website_configs')
-    .select('draft_config')
-    .eq('business_id', businessId)
-    .maybeSingle();
-
-  return data?.draft_config?.design?.templateId === 'gaming-01';
-}
-
 async function getAuthenticatedBusiness() {
   const supabase = await createClient();
 
@@ -63,7 +53,6 @@ async function getAuthenticatedBusiness() {
 
 function refreshProductPaths(business) {
   revalidatePath('/dashboard/produk');
-  revalidatePath('/dashboard/kategori-produk');
   revalidatePath(`/${business.slug}`);
 }
 
@@ -73,7 +62,7 @@ function productError(message) {
 
 function categoryError(message) {
   redirect(
-    `/dashboard/kategori-produk?error=${encodeURIComponent(message)}`
+    `/dashboard/produk?error=${encodeURIComponent(message)}`
   );
 }
 
@@ -371,7 +360,17 @@ export async function saveProduct(formData) {
     existingProduct = data;
   }
 
-  // Kategori produk tetap hanya berlaku untuk Gaming Store.
+  // ==========================================
+  // KATEGORI PRODUK UNIVERSAL
+  // ==========================================
+
+  /**
+   * Kategori dapat digunakan oleh seluruh template
+   * dan jenis usaha.
+   *
+   * Validasi kepemilikan tetap dilakukan agar produk
+   * hanya dapat menggunakan kategori milik bisnis sendiri.
+   */
   let categoryId = existingProduct?.category_id || null;
 
   if (formData.has('category_id')) {
@@ -379,23 +378,22 @@ export async function saveProduct(formData) {
       String(formData.get('category_id') || '').trim() || null;
 
     if (categoryId) {
-      const gamingStore = await isGamingStore(
-        supabase,
-        business.id
-      );
-
-      if (!gamingStore) {
-        productError(
-          'Kategori hanya dapat digunakan pada Gaming Store.'
-        );
-      }
-
-      const { data: category } = await supabase
+      const {
+        data: category,
+        error: categoryLookupError,
+      } = await supabase
         .from('product_categories')
         .select('id')
         .eq('id', categoryId)
         .eq('business_id', business.id)
         .maybeSingle();
+
+      if (categoryLookupError) {
+        productError(
+          'Gagal memeriksa kategori produk: ' +
+          categoryLookupError.message
+        );
+      }
 
       if (!category) {
         productError(
@@ -676,23 +674,13 @@ async function downloadCategoryImage({ imageUrl, source }) {
 }
 
 // ============================================
-// SIMPAN KATEGORI GAMING
+// SIMPAN KATEGORI PRODUK UNIVERSAL
 // ============================================
 
 export async function saveCategory(formData) {
   const { supabase, business } = await getAuthenticatedBusiness();
 
-  const gamingStore = await isGamingStore(
-    supabase,
-    business.id
-  );
-
-  if (!gamingStore) {
-    categoryError(
-      'Pengelolaan kategori hanya tersedia untuk Gaming Store.'
-    );
-  }
-
+  // Kategori dapat dikelola oleh seluruh template website.
   const id = String(formData.get('id') || '');
   const name = String(formData.get('name') || '').trim();
   const description = String(
@@ -722,12 +710,18 @@ export async function saveCategory(formData) {
   let existingCategory = null;
 
   if (id) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('product_categories')
       .select('id,image_path')
       .eq('id', id)
       .eq('business_id', business.id)
       .maybeSingle();
+
+    if (error) {
+      categoryError(
+        'Gagal memeriksa kategori: ' + error.message
+      );
+    }
 
     if (!data) {
       categoryError(
@@ -745,7 +739,10 @@ export async function saveCategory(formData) {
 
   const file = formData.get('image');
 
-  // Upload gambar manual.
+  // ==========================================
+  // UPLOAD GAMBAR MANUAL
+  // ==========================================
+
   if (
     file &&
     typeof file.arrayBuffer === 'function' &&
@@ -788,7 +785,10 @@ export async function saveCategory(formData) {
       image_source_url: null,
     };
   } else {
-    // Gambar otomatis.
+    // ========================================
+    // GAMBAR OTOMATIS
+    // ========================================
+
     const imageUrl = String(
       formData.get('image_url') || ''
     ).trim();
@@ -859,6 +859,10 @@ export async function saveCategory(formData) {
     }
   }
 
+  // ==========================================
+  // CATEGORY PAYLOAD
+  // ==========================================
+
   const payload = {
     business_id: business.id,
     name,
@@ -873,6 +877,10 @@ export async function saveCategory(formData) {
         }
       : {}),
   };
+
+  // ==========================================
+  // INSERT / UPDATE CATEGORY
+  // ==========================================
 
   const result = id
     ? await supabase
@@ -900,6 +908,10 @@ export async function saveCategory(formData) {
     );
   }
 
+  // ==========================================
+  // REMOVE OLD IMAGE
+  // ==========================================
+
   if (
     newImagePath &&
     oldImagePath &&
@@ -913,36 +925,34 @@ export async function saveCategory(formData) {
   refreshProductPaths(business);
 
   redirect(
-    '/dashboard/kategori-produk?message=Kategori berhasil disimpan.'
+    '/dashboard/produk?message=Kategori berhasil disimpan.'
   );
 }
 
 // ============================================
-// HAPUS KATEGORI GAMING
+// HAPUS KATEGORI PRODUK UNIVERSAL
 // ============================================
 
 export async function deleteCategory(formData) {
   const { supabase, business } = await getAuthenticatedBusiness();
 
-  const gamingStore = await isGamingStore(
-    supabase,
-    business.id
-  );
-
-  if (!gamingStore) {
-    categoryError(
-      'Pengelolaan kategori hanya tersedia untuk Gaming Store.'
-    );
-  }
-
+  // Penghapusan kategori berlaku untuk seluruh template.
   const id = String(formData.get('id') || '');
 
-  const { data: category } = await supabase
-    .from('product_categories')
-    .select('id,image_path')
-    .eq('id', id)
-    .eq('business_id', business.id)
-    .maybeSingle();
+  const { data: category, error: categoryLookupError } =
+    await supabase
+      .from('product_categories')
+      .select('id,image_path')
+      .eq('id', id)
+      .eq('business_id', business.id)
+      .maybeSingle();
+
+  if (categoryLookupError) {
+    categoryError(
+      'Gagal memeriksa kategori: ' +
+      categoryLookupError.message
+    );
+  }
 
   if (!category) {
     categoryError('Kategori tidak ditemukan.');
@@ -969,6 +979,6 @@ export async function deleteCategory(formData) {
   refreshProductPaths(business);
 
   redirect(
-    '/dashboard/kategori-produk?message=Kategori berhasil dihapus.'
+    '/dashboard/produk?message=Kategori berhasil dihapus.'
   );
 }

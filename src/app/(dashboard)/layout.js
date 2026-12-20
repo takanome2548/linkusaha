@@ -114,15 +114,11 @@ export default async function DashboardLayout({ children }) {
       label: 'Produk',
       icon: Package,
     },
-    ...(isGamingTemplate
-      ? [
-          {
-            href: '/dashboard/kategori-produk',
-            label: 'Kategori Produk',
-            icon: Gamepad2,
-          },
-        ]
-      : []),
+    {
+      href: '/dashboard/banner',
+      label: 'Banner',
+      icon: Gamepad2,
+    },
     {
       href: '/dashboard/galeri',
       label: 'Galeri',

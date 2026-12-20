@@ -254,45 +254,59 @@
   font-weight: 650;
 }
 
+/* ==========================================
+   GALLERY GRID
+========================================== */
+
 .galleryList {
-  border-top: 1px solid #edf0ed;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  min-width: 0;
+}
+
+.galleryCard {
+  position: relative;
+  min-width: 0;
 }
 
 .galleryItem {
   min-width: 0;
-  border-bottom: 1px solid #edf0ed;
-}
-
-.galleryItem:last-child {
-  border-bottom: 0;
+  margin: 0;
 }
 
 .gallerySummary {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  min-width: 0;
-  padding: 15px 2px;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 1px solid #e8ede9;
+  border-radius: 11px;
+  background: #f5f8f6;
   cursor: pointer;
   list-style: none;
+  outline: none;
 }
 
 .gallerySummary::-webkit-details-marker {
   display: none;
 }
 
+.gallerySummary:focus-visible {
+  outline: 3px solid rgba(22, 132, 91, 0.3);
+  outline-offset: 3px;
+}
+
 .thumbnail {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: 72px;
-  height: 72px;
   overflow: hidden;
-  border: 1px solid #edf0ed;
-  border-radius: 9px;
-  background: #f5f7f5;
+  background: #f2f6f3;
   color: #9ba69f;
-  font-size: 24px;
+  font-size: 30px;
 }
 
 .thumbnail img {
@@ -300,96 +314,98 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.3s ease;
 }
 
-.itemInfo {
+.gallerySummary:hover .thumbnail img {
+  transform: scale(1.045);
+}
+
+/* ==========================================
+   IMAGE ACTION ICONS
+========================================== */
+
+.editAction,
+.deleteButton {
+  position: absolute;
+  top: 10px;
   display: grid;
-  flex: 1;
-  gap: 5px;
-  min-width: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9px;
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.13);
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
-.itemInfo strong {
-  overflow: hidden;
-  color: #303c34;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.5;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.editAction {
+  right: 54px;
+  background: rgba(22, 132, 91, 0.92);
+  pointer-events: none;
 }
 
-.activeStatus,
-.hiddenStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.activeStatus {
-  color: #16845b;
-}
-
-.hiddenStatus {
-  color: #929b95;
-}
-
-.statusDot {
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.editLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  color: #16845b;
-  font-size: 11px;
-  font-weight: 650;
-}
-
-.chevron {
-  font-size: 16px;
-  transition: transform 0.2s;
-}
-
-.galleryItem[open] .chevron {
-  transform: rotate(180deg);
-}
-
-.editContent {
-  padding: 4px 0 20px 87px;
+.gallerySummary:hover .editAction {
+  background: #116e4b;
+  transform: translateY(-1px);
 }
 
 .deleteForm {
-  margin-top: 13px;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  margin: 0;
 }
 
 .deleteButton {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 13px;
-  border: 1px solid #f0d8d5;
-  border-radius: 7px;
-  background: #fffafa;
-  color: #b33c35;
+  position: static;
+  background: rgba(190, 55, 48, 0.93);
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 650;
   cursor: pointer;
 }
 
 .deleteButton:hover {
-  background: #fff0ee;
+  background: #a92f29;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(169, 47, 41, 0.24);
 }
+
+.deleteButton:active {
+  transform: translateY(0);
+}
+
+.editAction svg,
+.deleteButton svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   EDIT FORM
+========================================== */
+
+.editContent {
+  padding: 16px 0 5px;
+}
+
+.editForm {
+  padding: 16px;
+  border: 1px solid #e8ede9;
+  border-radius: 10px;
+  background: #fbfdfb;
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
 
 .empty {
   display: flex;
@@ -430,6 +446,10 @@
   line-height: 1.6;
 }
 
+/* ==========================================
+   NOTIFICATIONS
+========================================== */
+
 .errorNotice,
 .successNotice {
   padding: 11px 14px;
@@ -451,7 +471,10 @@
   color: #16845b;
 }
 
-/* Tablet */
+/* ==========================================
+   TABLET
+========================================== */
+
 @media (max-width: 900px) {
   .page {
     padding-top: 2px;
@@ -464,9 +487,17 @@
   .header {
     margin-bottom: 22px;
   }
+
+  .galleryList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+  }
 }
 
-/* Mobile */
+/* ==========================================
+   MOBILE
+========================================== */
+
 @media (max-width: 600px) {
   .page {
     padding: 0 0 24px;
@@ -561,38 +592,44 @@
     font-size: 10px;
   }
 
-  .gallerySummary {
+  .galleryList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 11px;
-    padding: 12px 0;
   }
 
-  .thumbnail {
-    width: 60px;
-    height: 60px;
+  .gallerySummary {
+    border-radius: 9px;
+  }
+
+  .editAction,
+  .deleteButton {
+    top: 8px;
+    width: 32px;
+    height: 32px;
     border-radius: 8px;
   }
 
-  .itemInfo strong {
-    font-size: 12px;
+  .editAction {
+    right: 47px;
   }
 
-  .activeStatus,
-  .hiddenStatus {
-    font-size: 10px;
+  .deleteForm {
+    top: 8px;
+    right: 8px;
   }
 
-  .editLabel {
-    gap: 2px;
-    font-size: 10px;
+  .editAction svg,
+  .deleteButton svg {
+    width: 15px;
+    height: 15px;
   }
 
   .editContent {
-    padding: 5px 0 17px;
+    padding-top: 12px;
   }
 
-  .deleteButton {
-    width: 100%;
-    min-height: 39px;
+  .editForm {
+    padding: 12px;
   }
 
   .empty {
@@ -600,7 +637,10 @@
   }
 }
 
-/* Small mobile */
+/* ==========================================
+   SMALL MOBILE
+========================================== */
+
 @media (max-width: 380px) {
   .header {
     gap: 8px;
@@ -618,12 +658,21 @@
     padding: 15px 12px;
   }
 
-  .thumbnail {
-    width: 52px;
-    height: 52px;
+  .galleryList {
+    gap: 9px;
   }
 
-  .gallerySummary {
-    gap: 9px;
+  .editAction,
+  .deleteButton {
+    width: 30px;
+    height: 30px;
+  }
+
+  .editAction {
+    right: 44px;
+  }
+
+  .deleteForm {
+    right: 8px;
   }
 }

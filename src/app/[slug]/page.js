@@ -1,4 +1,3 @@
-
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { StorefrontClient } from '@/components/storefront/storefront-client';
@@ -141,39 +140,17 @@ export default async function BusinessStorefront({ params }) {
   const contentConfig = publishedConfig.content;
 
   // ==========================================
-  // IDENTIFIKASI TEMPLATE
-  // ==========================================
-
-  const isGamingStore = designConfig?.templateId === 'gaming-01';
-
-  // ==========================================
-  // AMBIL KATEGORI PRODUK
-  // HANYA UNTUK GAMING STORE
-  // ==========================================
-
-  const categoriesQuery = isGamingStore
-    ? supabase
-        .from('product_categories')
-        .select(
-          'id, name, description, image_path, sort_order, is_active'
-        )
-        .eq('business_id', business.id)
-        .eq('is_active', true)
-        .order('sort_order')
-    : Promise.resolve({
-        data: [],
-        error: null,
-      });
-
-  // ==========================================
-  // AMBIL PRODUK, KATEGORI, DAN PENGATURAN
+  // AMBIL PRODUK, KATEGORI, PENGATURAN,
+  // DAN BANNER BISNIS
   // ==========================================
 
   const [
     { data: products, error: productsError },
     { data: categories, error: categoriesError },
     { data: settings },
+    { data: bannerData, error: bannerError },
   ] = await Promise.all([
+    // Produk aktif milik bisnis.
     supabase
       .from('products')
       .select('*')
@@ -182,13 +159,34 @@ export default async function BusinessStorefront({ params }) {
       .order('sort_order')
       .order('created_at'),
 
-    categoriesQuery,
+    // Semua kategori aktif milik bisnis.
+    // Tidak ada pemeriksaan template atau jenis usaha.
+    supabase
+      .from('product_categories')
+      .select(
+        'id, name, description, image_path, sort_order, is_active'
+      )
+      .eq('business_id', business.id)
+      .eq('is_active', true)
+      .order('sort_order')
+      .order('created_at'),
 
+    // Pengaturan keranjang belanja.
     supabase
       .from('business_settings')
       .select('cart_enabled')
       .eq('business_id', business.id)
       .maybeSingle(),
+
+    // Banner publik milik bisnis.
+    //
+    // RPC ini harus memverifikasi status publikasi dan
+    // langganan bisnis sebelum mengembalikan banner.
+    // Jangan menggantinya dengan SELECT langsung ke tabel
+    // business_banners menggunakan akses anonim.
+    supabase.rpc('get_published_business_banners', {
+      target_business_id: business.id,
+    }),
   ]);
 
   if (productsError) {
@@ -201,7 +199,19 @@ export default async function BusinessStorefront({ params }) {
     throw new Error('Gagal memuat kategori website.');
   }
 
+  // Kegagalan RPC banner tidak boleh membuat seluruh
+  // website bisnis gagal ditampilkan.
+  //
+  // Banner akan kosong sampai RPC tersedia dan berhasil.
+  if (bannerError) {
+    console.error('Gagal memuat banner bisnis:', bannerError);
+  }
+
   const productList = products || [];
+  const categoryList = categories || [];
+  const rawBusinessBanners = Array.isArray(bannerData)
+    ? bannerData
+    : [];
 
   // ==========================================
   // AMBIL DETAIL PRODUK DENOMINASI
@@ -359,10 +369,71 @@ export default async function BusinessStorefront({ params }) {
   // NORMALISASI KATEGORI
   // ==========================================
 
-  const safeCategories = (categories || []).map((category) => ({
+  const safeCategories = categoryList.map((category) => ({
     ...category,
+
     image_url: publicUrl(category.image_path),
   }));
+
+  // ==========================================
+  // FILTER DAN NORMALISASI BANNER BISNIS
+  // ==========================================
+
+  const now = Date.now();
+
+  const safeBusinessBanners = rawBusinessBanners
+    .filter((banner) => {
+      if (!banner || banner.is_active !== true) {
+        return false;
+      }
+
+      // Pemeriksaan jadwal tambahan di sisi server.
+      // RPC tetap wajib melakukan pemeriksaan yang sama.
+      if (banner.starts_at) {
+        const startsAt = new Date(banner.starts_at).getTime();
+
+        if (!Number.isFinite(startsAt) || now < startsAt) {
+          return false;
+        }
+      }
+
+      if (banner.ends_at) {
+        const endsAt = new Date(banner.ends_at).getTime();
+
+        if (!Number.isFinite(endsAt) || now >= endsAt) {
+          return false;
+        }
+      }
+
+      // Banner harus memiliki gambar desktop.
+      if (
+        typeof banner.image_path !== 'string' ||
+        !banner.image_path.trim()
+      ) {
+        return false;
+      }
+
+      return true;
+    })
+    .sort((a, b) => {
+      const sortDifference =
+        Number(a.sort_order || 0) - Number(b.sort_order || 0);
+
+      if (sortDifference !== 0) {
+        return sortDifference;
+      }
+
+      return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+    })
+    .map((banner) => ({
+      ...banner,
+
+      // URL desktop dibutuhkan komponen promo-banner.
+      image_url: publicUrl(banner.image_path),
+
+      // URL mobile bersifat opsional.
+      mobile_image_url: publicUrl(banner.mobile_image_path),
+    }));
 
   // ==========================================
   // STRUCTURED DATA: BUSINESS
@@ -482,6 +553,7 @@ export default async function BusinessStorefront({ params }) {
         business={safeBusiness}
         products={safeProducts}
         productCategories={safeCategories}
+        businessBanners={safeBusinessBanners}
         cartEnabled={Boolean(settings?.cart_enabled)}
         designConfig={designConfig}
         contentConfig={contentConfig}

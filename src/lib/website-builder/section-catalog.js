@@ -51,6 +51,50 @@ export const sectionCatalog = [
   },
 
   // ==========================================
+  // PROMO BANNER
+  // ==========================================
+  {
+    id: 'promo-banner',
+    name: 'Banner Promosi',
+    description: 'Menampilkan banner iklan, promo, dan kampanye usaha dari Galeri Banner.',
+    icon: 'images',
+    required: false,
+    defaultVisible: false,
+    presets: [
+      {
+        id: 'single',
+        name: 'Single Banner',
+        description: 'Satu banner promosi dengan ukuran dan posisi gambar yang dapat disesuaikan.',
+      },
+      {
+        id: 'slider',
+        name: 'Banner Slider',
+        description: 'Beberapa banner dalam slider dengan navigasi dan indikator.',
+      },
+      {
+        id: 'promo-slide',
+        name: 'Promo Slide',
+        description: 'Slide promosi dengan gambar, judul, deskripsi, badge, dan tombol CTA.',
+      },
+      {
+        id: 'coverflow',
+        name: 'Coverflow / Side Peek',
+        description: 'Banner utama di tengah dengan banner berikutnya terlihat di sisi.',
+      },
+      {
+        id: 'grid',
+        name: 'Banner Grid',
+        description: 'Beberapa banner promosi ditampilkan dalam susunan grid.',
+      },
+      {
+        id: 'strip',
+        name: 'Promo Strip',
+        description: 'Banner horizontal ringkas untuk pengumuman atau penawaran khusus.',
+      },
+    ],
+  },
+
+  // ==========================================
   // ABOUT
   // ==========================================
   {
@@ -78,15 +122,56 @@ export const sectionCatalog = [
     required: true,
     defaultVisible: true,
     presets: [
-      { id: 'grid-rounded', name: 'Rounded Grid', description: 'Kartu produk dengan sudut membulat.' },
-      { id: 'grid-standard', name: 'Standard Grid', description: 'Grid produk standar.' },
-      { id: 'editorial-grid', name: 'Editorial Grid', description: 'Tampilan produk bergaya editorial.' },
-      { id: 'minimal-grid', name: 'Minimal Grid', description: 'Kartu produk minimalis.' },
-      { id: 'simple-grid', name: 'Simple Grid', description: 'Grid sederhana dan rapi.' },
-      { id: 'compact-grid', name: 'Compact Grid', description: 'Menampilkan lebih banyak produk.' },
-      { id: 'colorful-grid', name: 'Colorful Grid', description: 'Kartu produk dengan aksen kreatif.' },
-      { id: 'masonry', name: 'Masonry', description: 'Susunan kartu dengan tinggi bervariasi.' },
-      { id: 'game-cards', name: 'Gaming Cards', description: 'Kartu game dan produk digital dengan aksen neon.' },
+      {
+        id: 'grid-rounded',
+        name: 'Rounded Grid',
+        description: 'Kartu produk dengan sudut membulat.',
+      },
+      {
+        id: 'grid-standard',
+        name: 'Standard Grid',
+        description: 'Grid produk standar.',
+      },
+      {
+        id: 'editorial-grid',
+        name: 'Editorial Grid',
+        description: 'Tampilan produk bergaya editorial.',
+      },
+      {
+        id: 'minimal-grid',
+        name: 'Minimal Grid',
+        description: 'Kartu produk minimalis.',
+      },
+      {
+        id: 'simple-grid',
+        name: 'Simple Grid',
+        description: 'Grid sederhana dan rapi.',
+      },
+      {
+        id: 'compact-grid',
+        name: 'Compact Grid',
+        description: 'Menampilkan lebih banyak produk.',
+      },
+      {
+        id: 'colorful-grid',
+        name: 'Colorful Grid',
+        description: 'Kartu produk dengan aksen kreatif.',
+      },
+      {
+        id: 'masonry',
+        name: 'Masonry',
+        description: 'Susunan kartu dengan tinggi bervariasi.',
+      },
+      {
+        id: 'game-cards',
+        name: 'Gaming Cards',
+        description: 'Kartu game dan produk digital dengan aksen neon.',
+      },
+      {
+        id: 'card-slider',
+        name: 'Card Slider',
+        description: 'Kartu produk berjajar horizontal yang dapat digeser dan di-scroll.',
+      },
     ],
   },
 
@@ -125,6 +210,64 @@ export const sectionCatalog = [
   },
 
   // ==========================================
+  // STATS
+  // ==========================================
+  {
+    id: 'stats',
+    name: 'Statistik',
+    description: 'Menampilkan angka pencapaian, statistik usaha, dan social proof.',
+    icon: 'activity',
+    required: false,
+    defaultVisible: false,
+    presets: [
+      {
+        id: 'stats-cards',
+        name: 'Stats Cards',
+        description: 'Statistik ditampilkan dalam kartu-kartu terpisah dengan angka yang menonjol.',
+      },
+      {
+        id: 'stats-horizontal',
+        name: 'Stats Horizontal',
+        description: 'Statistik berjajar horizontal untuk menampilkan beberapa pencapaian usaha.',
+      },
+      {
+        id: 'stats-compact',
+        name: 'Stats Compact',
+        description: 'Statistik ringkas dengan ikon, angka, dan label.',
+      },
+    ],
+  },
+
+  // ==========================================
+  // FEATURES / SERVICES
+  // ==========================================
+  {
+    id: 'features',
+    name: 'Fitur & Layanan',
+    description: 'Menampilkan keunggulan usaha, layanan, fasilitas, dan langkah pemesanan.',
+    icon: 'sparkles',
+    required: false,
+    defaultVisible: false,
+    presets: [
+      {
+        id: 'features-cards',
+        name: 'Features Cards',
+        description: 'Menampilkan keunggulan dan nilai tambah usaha dalam kartu dengan ikon.',
+      },
+      {
+        id: 'services-grid',
+        name: 'Services Grid',
+        description: 'Menampilkan daftar layanan atau jasa dalam susunan kartu.',
+      },
+      {
+        id: 'order-steps',
+        name: 'Order Steps',
+        description: 'Menampilkan tahapan pemesanan agar pelanggan mudah memahami cara membeli.',
+      },
+    ],
+  },
+
+  // ==========================================
   // TESTIMONIALS
   // ==========================================
   {
@@ -138,6 +281,35 @@ export const sectionCatalog = [
       { id: 'testimonial-cards', name: 'Testimonial Cards', description: 'Ulasan dalam bentuk kartu.' },
       { id: 'testimonial-slider', name: 'Testimonial Slider', description: 'Ulasan berbentuk slider.' },
       { id: 'testimonial-quote', name: 'Featured Quote', description: 'Satu kutipan unggulan.' },
+    ],
+  },
+
+  // ==========================================
+  // FAQ
+  // ==========================================
+  {
+    id: 'faq',
+    name: 'FAQ',
+    description: 'Menampilkan pertanyaan umum dan jawaban seputar produk, layanan, dan pemesanan.',
+    icon: 'circle-help',
+    required: false,
+    defaultVisible: false,
+    presets: [
+      {
+        id: 'faq-accordion',
+        name: 'FAQ Accordion',
+        description: 'Daftar pertanyaan yang dapat dibuka dan ditutup satu per satu.',
+      },
+      {
+        id: 'faq-cards',
+        name: 'FAQ Cards',
+        description: 'Pertanyaan dan jawaban ditampilkan dalam kartu terpisah.',
+      },
+      {
+        id: 'faq-two-column',
+        name: 'FAQ Two Column',
+        description: 'Daftar pertanyaan dan jawaban dalam dua kolom.',
+      },
     ],
   },
 
