@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
   ArrowLeft,
   ArrowRight,
+  Flame,
 } from 'lucide-react';
 
 import styles from './products.module.css';
@@ -53,6 +54,36 @@ const CARD_SIZE_CLASSES = {
   medium: styles.cardSizeMedium,
   large: styles.cardSizeLarge,
   'extra-large': styles.cardSizeExtraLarge,
+};
+
+/**
+ * Tampilan badge Produk Unggulan.
+ * Menggunakan inline style agar tidak bergantung
+ * pada deklarasi class CSS tambahan.
+ */
+const FEATURED_BADGE_STYLE = {
+  position: 'absolute',
+  top: 'clamp(6px, 1vw, 10px)',
+  right: 'clamp(6px, 1vw, 10px)',
+  zIndex: 4,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 5,
+  maxWidth: 'calc(100% - 20px)',
+  padding: '7px 10px',
+  border: '1px solid rgba(255, 255, 255, 0.28)',
+  borderRadius: 7,
+  background: 'linear-gradient(135deg, #ff7138 0%, #e11d48 100%)',
+  color: '#ffffff',
+  boxShadow: '0 3px 12px rgba(190, 24, 48, 0.3)',
+  fontSize: 'clamp(8px, 0.7vw, 9px)',
+  fontWeight: 900,
+  lineHeight: 1,
+  letterSpacing: '0.75px',
+  whiteSpace: 'nowrap',
+  textTransform: 'uppercase',
+  pointerEvents: 'none',
 };
 
 // ==========================================
@@ -829,6 +860,47 @@ function isDenominationProduct(product) {
   );
 }
 
+/**
+ * Membaca status Produk Unggulan.
+ *
+ * Sumber utama database:
+ * product.is_featured
+ *
+ * isFeatured tetap didukung sebagai alias
+ * untuk kompatibilitas data lama.
+ */
+function isFeaturedProduct(product) {
+  return (
+    product?.is_featured === true ||
+    product?.isFeatured === true
+  );
+}
+
+/**
+ * Mengurutkan produk unggulan di posisi pertama
+ * tanpa mengubah urutan asli antarproduk dalam
+ * kelompok unggulan maupun reguler.
+ *
+ * Fungsi ini hanya mengatur urutan tampilan.
+ * Data sort_order di database tidak diubah.
+ */
+function sortFeaturedProducts(products) {
+  return products
+    .map((product, originalIndex) => ({
+      product,
+      originalIndex,
+      featured: isFeaturedProduct(product),
+    }))
+    .sort((a, b) => {
+      if (a.featured !== b.featured) {
+        return a.featured ? -1 : 1;
+      }
+
+      return a.originalIndex - b.originalIndex;
+    })
+    .map((item) => item.product);
+}
+
 // ==========================================
 // PRODUCT CARD
 // ==========================================
@@ -859,6 +931,8 @@ function ProductCard({
   const price = getProductPrice(product);
 
   const available = isProductAvailable(product);
+
+  const featured = isFeaturedProduct(product);
 
   const imageAlt = readText(
     product.image_alt,
@@ -998,6 +1072,9 @@ function ProductCard({
       style={getProductCardStyle(sectionStyle)}
       data-product-id={product.id || undefined}
       data-product-card="true"
+      data-product-featured={
+        featured ? 'true' : 'false'
+      }
       data-product-available={
         available ? 'true' : 'false'
       }
@@ -1014,7 +1091,10 @@ function ProductCard({
 
       <div
         className={styles.imageWrap}
-        style={getProductImageWrapStyle(sectionStyle)}
+        style={{
+          ...getProductImageWrapStyle(sectionStyle),
+          position: 'relative',
+        }}
       >
         {image ? (
           <img
@@ -1035,6 +1115,27 @@ function ProductCard({
             />
           </div>
         )}
+
+        {/* FEATURED PRODUCT BADGE */}
+
+        {featured ? (
+          <span
+            style={FEATURED_BADGE_STYLE}
+            aria-label="Produk unggulan"
+            title="Produk unggulan"
+          >
+            <Flame
+              size={13}
+              fill="currentColor"
+              aria-hidden="true"
+              style={{
+                flex: '0 0 auto',
+              }}
+            />
+
+            <span>HOT PRODUCT</span>
+          </span>
+        ) : null}
 
         {showAvailability &&
         !available &&
@@ -1275,8 +1376,16 @@ export default function ProductsSection({
   // ACTIVE PRODUCTS
   // ========================================
 
+  /**
+   * Urutan tampilan:
+   * 1. Produk unggulan terlebih dahulu.
+   * 2. Produk reguler setelahnya.
+   *
+   * Urutan asli pada masing-masing kelompok
+   * tetap dipertahankan.
+   */
   const activeProducts = useMemo(() => {
-    return (
+    const filtered = (
       Array.isArray(products)
         ? products
         : []
@@ -1286,6 +1395,8 @@ export default function ProductsSection({
         product.is_active !== false
       );
     });
+
+    return sortFeaturedProducts(filtered);
   }, [products]);
 
   // ========================================
@@ -1340,6 +1451,12 @@ export default function ProductsSection({
   // FILTERED PRODUCTS
   // ========================================
 
+  /**
+   * activeProducts sudah diurutkan berdasarkan
+   * Produk Unggulan.
+   *
+   * Filter kategori mempertahankan urutan tersebut.
+   */
   const filteredProducts = useMemo(() => {
     if (activeSelectedCategory === 'all') {
       return activeProducts;

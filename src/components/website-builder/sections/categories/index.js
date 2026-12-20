@@ -3,6 +3,8 @@
 
 import { useMemo } from 'react';
 
+import { Flame } from 'lucide-react';
+
 import styles from './categories.module.css';
 
 import {
@@ -10,6 +12,35 @@ import {
   getImage,
   getStorageImageUrl,
 } from '@/components/website-builder/shared/website-helpers';
+
+// ==========================================
+// CONSTANTS
+// ==========================================
+
+const FEATURED_BADGE_STYLE = {
+  position: 'absolute',
+  top: 'clamp(6px, 1vw, 10px)',
+  right: 'clamp(6px, 1vw, 10px)',
+  zIndex: 4,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 5,
+  maxWidth: 'calc(100% - 20px)',
+  padding: '7px 10px',
+  border: '1px solid rgba(255, 255, 255, 0.28)',
+  borderRadius: 7,
+  background: 'linear-gradient(135deg, #ff7138 0%, #e11d48 100%)',
+  color: '#ffffff',
+  boxShadow: '0 3px 12px rgba(190, 24, 48, 0.3)',
+  fontSize: 'clamp(8px, 0.7vw, 9px)',
+  fontWeight: 900,
+  lineHeight: 1,
+  letterSpacing: '0.75px',
+  whiteSpace: 'nowrap',
+  textTransform: 'uppercase',
+  pointerEvents: 'none',
+};
 
 // ==========================================
 // GENERAL HELPERS
@@ -375,6 +406,22 @@ function getProductCategoryId(product) {
 }
 
 /**
+ * Membaca status Produk Unggulan.
+ *
+ * Kolom utama database:
+ * product.is_featured
+ *
+ * isFeatured tetap didukung sebagai alias
+ * untuk kompatibilitas data lama.
+ */
+function isFeaturedProduct(product) {
+  return (
+    product?.is_featured === true ||
+    product?.isFeatured === true
+  );
+}
+
+/**
  * Mengambil ID kategori yang dipilih untuk instance section.
  *
  * Sumber utama:
@@ -450,7 +497,7 @@ function normalizeCategories(productCategories) {
  * product.category_id === category.id
  *
  * Produk yang tidak tersedia tetap dapat ditampilkan,
- * mengikuti perilaku section Products.
+ * tetapi tidak dapat dipesan.
  */
 function normalizeProducts(products) {
   if (!Array.isArray(products)) {
@@ -463,6 +510,27 @@ function normalizeProducts(products) {
       product.is_active !== false
     );
   });
+}
+
+/**
+ * Menentukan apakah produk bisa dipesan.
+ *
+ * Mengikuti aturan yang digunakan ProductsSection.
+ */
+function isProductAvailable(product) {
+  return (
+    product?.is_active !== false &&
+    product?.is_available !== false &&
+    product?.isAvailable !== false
+  );
+}
+
+/**
+ * Produk denomination harus menggunakan callback
+ * onOrderDenomination, bukan onOrderProduct.
+ */
+function isDenominationProduct(product) {
+  return product?.product_type === 'denomination';
 }
 
 /**
@@ -483,6 +551,9 @@ function CategoryProductCard({
   product,
   variant,
   sectionStyle,
+  previewMode,
+  onOrderProduct,
+  onOrderDenomination,
 }) {
   const image = getProductImage(product);
 
@@ -497,6 +568,29 @@ function CategoryProductCard({
     name
   );
 
+  const featured = isFeaturedProduct(product);
+
+  const available = isProductAvailable(product);
+
+  const denominationProduct =
+    isDenominationProduct(product);
+
+  const hasOrderAction = denominationProduct
+    ? typeof onOrderDenomination === 'function'
+    : typeof onOrderProduct === 'function';
+
+  /**
+   * Kartu hanya interaktif ketika:
+   * - Bukan preview editor.
+   * - Produk tersedia.
+   * - Callback pemesanan tersedia.
+   */
+  const canOrder = Boolean(
+    !previewMode &&
+    available &&
+    hasOrderAction
+  );
+
   const cardClassName = [
     styles.categoryCard,
     variant === 'pills'
@@ -509,21 +603,117 @@ function CategoryProductCard({
     .filter(Boolean)
     .join(' ');
 
+  // ========================================
+  // ORDER HANDLER
+  // ========================================
+
+  /**
+   * Gunakan callback yang sama dengan ProductsSection.
+   *
+   * Regular product:
+   * onOrderProduct(product)
+   *
+   * Denomination product:
+   * onOrderDenomination(product)
+   */
+  const handleOrder = () => {
+    if (!canOrder) {
+      return;
+    }
+
+    if (denominationProduct) {
+      onOrderDenomination(product);
+      return;
+    }
+
+    onOrderProduct(product);
+  };
+
+  /**
+   * Menambahkan dukungan keyboard karena kartu
+   * menggunakan role button.
+   */
+  const handleKeyDown = (event) => {
+    if (!canOrder) {
+      return;
+    }
+
+    if (
+      event.key !== 'Enter' &&
+      event.key !== ' '
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    handleOrder();
+  };
+
+  // ========================================
+  // RENDER
+  // ========================================
+
   return (
     <article
       className={cardClassName}
-      style={getCategoryCardStyle(sectionStyle)}
+      style={{
+        ...getCategoryCardStyle(sectionStyle),
+        ...(canOrder
+          ? { cursor: 'pointer' }
+          : {}),
+      }}
       data-product-id={
         product.id ||
         product._id ||
         undefined
+      }
+      data-product-card="true"
+      data-product-featured={
+        featured ? 'true' : 'false'
+      }
+      data-product-available={
+        available ? 'true' : 'false'
+      }
+      data-product-type={
+        denominationProduct
+          ? 'denomination'
+          : 'regular'
+      }
+      data-product-action={
+        canOrder ? 'order' : 'disabled'
+      }
+      data-preview={
+        previewMode ? 'true' : 'false'
+      }
+      role={canOrder ? 'button' : undefined}
+      tabIndex={canOrder ? 0 : undefined}
+      aria-disabled={
+        canOrder ? undefined : 'true'
+      }
+      aria-label={
+        canOrder
+          ? `Pilih ${name} untuk memesan`
+          : undefined
+      }
+      onClick={
+        canOrder
+          ? handleOrder
+          : undefined
+      }
+      onKeyDown={
+        canOrder
+          ? handleKeyDown
+          : undefined
       }
     >
       {/* PRODUCT IMAGE */}
 
       <div
         className={styles.imageWrap}
-        style={getCategoryImageWrapStyle(sectionStyle)}
+        style={{
+          ...getCategoryImageWrapStyle(sectionStyle),
+          position: 'relative',
+        }}
       >
         {image ? (
           <img
@@ -541,6 +731,27 @@ function CategoryProductCard({
             aria-hidden="true"
           />
         )}
+
+        {/* FEATURED PRODUCT BADGE */}
+
+        {featured ? (
+          <span
+            style={FEATURED_BADGE_STYLE}
+            aria-label="Produk unggulan"
+            title="Produk unggulan"
+          >
+            <Flame
+              size={13}
+              fill="currentColor"
+              aria-hidden="true"
+              style={{
+                flex: '0 0 auto',
+              }}
+            />
+
+            <span>HOT PRODUCT</span>
+          </span>
+        ) : null}
       </div>
 
       {/* PRODUCT NAME */}
@@ -589,6 +800,10 @@ export default function CategoriesSection({
   productCategories = [],
 
   previewMode = false,
+
+  // Callback pemesanan yang sama dengan ProductsSection.
+  onOrderProduct,
+  onOrderDenomination,
 }) {
   // ========================================
   // SAFE CONTENT
@@ -685,6 +900,9 @@ export default function CategoriesSection({
    *
    * Tidak ada filter "Semua Kategori".
    * Tidak ada pencocokan berdasarkan nama kategori.
+   *
+   * Urutan produk tetap mengikuti urutan data
+   * yang diterima dari ProductsSection / renderer.
    */
   const filteredProducts = useMemo(() => {
     if (!selectedCategoryId) {
@@ -841,6 +1059,9 @@ export default function CategoriesSection({
                 product={product}
                 variant={variant}
                 sectionStyle={sectionStyle}
+                previewMode={previewMode}
+                onOrderProduct={onOrderProduct}
+                onOrderDenomination={onOrderDenomination}
               />
             ))}
           </div>
