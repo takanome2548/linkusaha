@@ -297,6 +297,163 @@ function normalizeFeatureItems(items) {
 }
 
 // ==========================================
+// NORMALIZE HERO OFFER ITEMS
+// ==========================================
+
+/**
+ * Normalisasi satu item penawaran pada Hero.
+ *
+ * Struktur item:
+ * {
+ *   id: string,
+ *   badge: string,
+ *   title: string,
+ *   description: string,
+ *   image: string,
+ *   imageAlt: string,
+ *   price: string,
+ *   originalPrice: string,
+ *   buttonText: string,
+ *   buttonUrl: string
+ * }
+ *
+ * Contoh:
+ * {
+ *   id: 'offer-1',
+ *   badge: 'PROMO',
+ *   title: 'Paket Spesial',
+ *   description: 'Penawaran khusus untuk pelanggan.',
+ *   image: '/uploads/paket-spesial.webp',
+ *   imageAlt: 'Gambar paket spesial',
+ *   price: '50000',
+ *   originalPrice: '75000',
+ *   buttonText: 'Lihat Penawaran',
+ *   buttonUrl: 'https://example.com/promo'
+ * }
+ *
+ * Harga disimpan sebagai string agar data tetap fleksibel.
+ * Format rupiah ditangani oleh komponen tampilan.
+ *
+ * Item tetap dipertahankan meskipun beberapa field kosong,
+ * sehingga pemilik bisa mengisinya secara bertahap.
+ */
+function normalizeHeroOffer(item, index = 0) {
+  const source = isObject(item) ? item : {};
+
+  const fallbackId = createLegacyItemId(
+    'hero-offer',
+    index
+  );
+
+  return {
+    ...source,
+
+    id:
+      firstNonEmptyString(source.id, source._id) ||
+      fallbackId,
+
+    // Label promo opsional, misalnya:
+    // PROMO, HOT, DISKON, atau TERBATAS.
+    badge: cleanString(
+      firstDefined(
+        source.badge,
+        source.tag,
+        source.label,
+        ''
+      )
+    ),
+
+    // Judul penawaran.
+    title: cleanString(
+      firstDefined(
+        source.title,
+        source.name,
+        source.heading,
+        ''
+      )
+    ),
+
+    // Deskripsi penawaran.
+    description: cleanString(
+      firstDefined(
+        source.description,
+        source.subtitle,
+        source.text,
+        ''
+      )
+    ),
+
+    // Gambar penawaran.
+    image: cleanString(
+      firstDefined(
+        source.image,
+        source.image_path,
+        source.image_url,
+        source.url,
+        ''
+      )
+    ),
+
+    // Teks alternatif gambar.
+    imageAlt: cleanString(
+      firstDefined(
+        source.imageAlt,
+        source.alt,
+        source.altText,
+        ''
+      )
+    ),
+
+    // Harga saat ini.
+    price: cleanString(
+      firstDefined(
+        source.price,
+        source.currentPrice,
+        source.current_price,
+        ''
+      )
+    ),
+
+    // Harga sebelum diskon.
+    originalPrice: cleanString(
+      firstDefined(
+        source.originalPrice,
+        source.original_price,
+        source.previousPrice,
+        source.previous_price,
+        ''
+      )
+    ),
+
+    // Label tombol CTA.
+    buttonText: cleanString(
+      firstDefined(
+        source.buttonText,
+        source.ctaText,
+        source.button_label,
+        ''
+      )
+    ),
+
+    // Tujuan tombol CTA.
+    buttonUrl: cleanString(
+      firstDefined(
+        source.buttonUrl,
+        source.ctaUrl,
+        source.button_url,
+        ''
+      )
+    ),
+  };
+}
+
+function normalizeHeroOffers(items) {
+  return normalizeArray(items).map(
+    normalizeHeroOffer
+  );
+}
+
+// ==========================================
 // NORMALIZE FAQ ITEMS
 // ==========================================
 
@@ -615,6 +772,10 @@ export const DEFAULT_SECTION_CONTENT = {
     showSecondaryButton: false,
 
     textAlignment: 'left',
+
+    // Kartu penawaran untuk variant offer-cards.
+    // Setiap Hero mempunyai daftar offers sendiri.
+    offers: [],
   },
 
   // ========================================
@@ -908,6 +1069,25 @@ function normalizeSectionContent(rawContent, type) {
     result.image = cleanString(result.image);
     result.imageAlt = cleanString(result.imageAlt);
     result.imageCaption = cleanString(result.imageCaption);
+
+    /*
+     * Penawaran disimpan per instance Hero.
+     *
+     * Setiap item mempunyai ID stabil agar:
+     * - Bisa diedit secara individual.
+     * - Bisa dihapus tanpa memengaruhi item lain.
+     * - Bisa diurutkan dari editor.
+     * - Bisa diduplikasi bersama instance Hero.
+     *
+     * Array kosong yang disimpan pemilik tetap kosong.
+     * Sistem tidak membuat kartu promosi otomatis.
+     */
+    result.offers = normalizeHeroOffers(
+      firstDefined(
+        raw.offers,
+        defaults.offers
+      )
+    );
   }
 
   // ----------------------------------------
@@ -1778,6 +1958,9 @@ export function addSectionContent(
  * Salinan section tetap memiliki objek konten independen,
  * meskipun menggunakan materi banner yang sama.
  *
+ * Untuk Hero, daftar offers ikut disalin sebagai
+ * item independen pada instance yang baru.
+ *
  * Untuk Stats, Features, dan FAQ, item juga disalin
  * sebagai salinan independen pada instance baru.
  */
@@ -2127,6 +2310,73 @@ export function validateContentConfig(
 
     const sectionContent =
       contentConfig.sections[instanceId];
+
+    // ======================================
+    // VALIDATE HERO CONTENT
+    // ======================================
+
+    if (type === 'hero') {
+      if (
+        sectionContent.offers !== undefined &&
+        !Array.isArray(sectionContent.offers)
+      ) {
+        errors.push(
+          `Daftar penawaran Hero pada section ${instanceId} tidak valid.`
+        );
+      }
+
+      if (Array.isArray(sectionContent.offers)) {
+        const offerIds = new Set();
+
+        sectionContent.offers.forEach((offer, index) => {
+          if (!isObject(offer)) {
+            errors.push(
+              `Item penawaran ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+
+            return;
+          }
+
+          if (
+            typeof offer.id !== 'string' ||
+            !offer.id.trim()
+          ) {
+            errors.push(
+              `ID penawaran ke-${index + 1} pada section ${instanceId} tidak valid.`
+            );
+          } else if (offerIds.has(offer.id)) {
+            errors.push(
+              `ID penawaran ${offer.id} pada section ${instanceId} duplikat.`
+            );
+          } else {
+            offerIds.add(offer.id);
+          }
+
+          const stringFields = [
+            'badge',
+            'title',
+            'description',
+            'image',
+            'imageAlt',
+            'price',
+            'originalPrice',
+            'buttonText',
+            'buttonUrl',
+          ];
+
+          for (const field of stringFields) {
+            if (
+              offer[field] !== undefined &&
+              typeof offer[field] !== 'string'
+            ) {
+              errors.push(
+                `Field ${field} pada penawaran ke-${index + 1} di section ${instanceId} harus berupa teks.`
+              );
+            }
+          }
+        });
+      }
+    }
 
     // ======================================
     // VALIDATE PROMO BANNER CONTENT

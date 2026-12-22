@@ -47,6 +47,36 @@ export const sectionCatalog = [
       { id: 'shape-image', name: 'Shape Image', description: 'Gambar dengan bentuk dekoratif.' },
       { id: 'layered-image', name: 'Layered Image', description: 'Komposisi gambar bertumpuk.' },
       { id: 'gaming-banner', name: 'Gaming Promo Banner', description: 'Banner promosi untuk game dan top-up digital.' },
+      {
+        id: 'gaming-store-hero',
+        name: 'Gaming Store Hero',
+        description: 'Hero bergaya toko game digital dengan tampilan gaming yang lebih modern.',
+      },
+            {
+        id: 'floating-stack',
+        name: 'Floating Stack',
+        description: 'Hero gaming dengan komposisi gambar dan kartu produk yang bertumpuk secara dinamis.',
+      },
+      {
+        id: 'product-grid',
+        name: 'Product Grid Hero',
+        description: 'Hero gaming dengan produk unggulan ditampilkan dalam susunan grid.',
+      },
+      {
+        id: 'product-carousel',
+        name: 'Product Carousel Hero',
+        description: 'Hero gaming dengan deretan produk unggulan yang dapat digeser secara horizontal.',
+      },
+      {
+        id: 'full-image-carousel',
+        name: 'Full Image Carousel',
+        description: 'Hero gaming dengan gambar promosi berukuran besar dalam format carousel.',
+      },
+      {
+        id: 'offer-cards',
+        name: 'Offer Cards',
+        description: 'Hero dengan beberapa kartu penawaran yang dapat menonjolkan promo dan produk unggulan.',
+      },
     ],
   },
 

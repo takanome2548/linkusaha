@@ -24,7 +24,9 @@
 .minimalContainer,
 .productContainer,
 .layeredContainer,
-.gamingContainer {
+.gamingContainer,
+.gamingStoreContainer,
+.offerCardsContainer {
   width: min(1200px, calc(100% - 48px));
   margin-inline: auto;
 }
@@ -139,8 +141,6 @@
    TEXT ALIGNMENT
    ========================================== */
 
-/* Left */
-
 .copy.align_left {
   text-align: left;
 }
@@ -154,8 +154,6 @@
 .copy.align_left .actions {
   justify-content: flex-start;
 }
-
-/* Center */
 
 .copy.align_center {
   text-align: center;
@@ -174,8 +172,6 @@
 .copy.align_center .actions {
   justify-content: center;
 }
-
-/* Right */
 
 .copy.align_right {
   text-align: right;
@@ -408,8 +404,6 @@
 .fullImage .secondaryButton {
   color: var(--section-accent-color, #17211d);
 }
-
-/* Alignment pada Full Image */
 
 .fullImage .copy.align_right {
   margin-left: auto;
@@ -981,20 +975,1105 @@
 }
 
 /* ==========================================
-   HEADER OVERLAY INTEGRATION
+   10 — GAMING STORE HERO
+   PRODUCT MARKETPLACE STYLE
    ========================================== */
 
 /*
- * Selector ini membaca data attribute pada wrapper renderer.
+ * Gaming Store Hero dibuat berbeda dari Gaming Banner.
  *
- * Overlay Header diposisikan absolute, sehingga tidak
- * mengambil ruang layout normal.
+ * Gaming Banner:
+ * - Dark background
+ * - Neon
+ * - Dekorasi cyber
  *
- * Hero berikutnya menyediakan ruang atas agar teks
- * tidak tertutup oleh Header.
+ * Gaming Store:
+ * - Background terang
+ * - Produk asli LinkUsaha
+ * - Kartu produk dengan shadow
+ * - Komposisi marketplace
  */
 
-/* Lapisan gelap lembut di belakang navigasi Header. */
+.gamingStoreHero {
+  min-height: 610px;
+  color: var(--section-text-color, #17211d);
+  background: var(
+    --section-background,
+    #f4f8f5
+  );
+  --gaming-store-neon: var(--section-accent-color, var(--website-primary, #16845b));
+  --gaming-store-purple: #956cff;
+  --gaming-store-card-background: var(--section-surface, #ffffff);
+  --gaming-store-card-border: var(--section-border-color, #e5ece7);
+}
+
+/* ------------------------------------------
+   BACKGROUND DECORATION
+   ------------------------------------------ */
+
+.gamingStoreGlow {
+  position: absolute;
+  z-index: -1;
+  top: -38%;
+  right: -10%;
+  width: 66%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(22 132 91 / 10%),
+    rgb(22 132 91 / 4%) 45%,
+    transparent 72%
+  );
+  filter: blur(15px);
+  pointer-events: none;
+}
+
+.gamingStoreGrid {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .035;
+  background-image:
+    linear-gradient(
+      rgb(23 33 29 / 30%) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgb(23 33 29 / 30%) 1px,
+      transparent 1px
+    );
+  background-size: 42px 42px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 20%,
+    #000 85%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* ------------------------------------------
+   MAIN LAYOUT
+   ------------------------------------------ */
+
+.gamingStoreContainer {
+  position: relative;
+  width: min(1200px, calc(100% - 48px));
+  min-height: 610px;
+  display: grid;
+  grid-template-columns:
+    minmax(0, .9fr)
+    minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(34px, 5vw, 72px);
+  margin-inline: auto;
+  padding-block: 78px;
+}
+
+.gamingStoreCopy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.gamingStoreHero .eyebrow {
+  color: var(
+    --section-accent-color,
+    var(--website-primary, #16845b)
+  );
+  background: var(
+    --section-surface,
+    rgb(22 132 91 / 8%)
+  );
+  border: 1px solid var(
+    --section-border-color,
+    rgb(22 132 91 / 16%)
+  );
+}
+
+.gamingStoreHero .title {
+  color: var(
+    --section-title-color,
+    #17211d
+  );
+  font-size: var(
+    --section-title-size,
+    clamp(38px, 4.8vw, 64px)
+  );
+  font-weight: var(--section-title-weight, 900);
+  line-height: var(--section-line-height, 1.04);
+  letter-spacing: var(--section-letter-spacing, -.05em);
+  text-shadow: none;
+}
+
+.gamingStoreHero .subtitle {
+  color: var(
+    --section-title-color,
+    var(--website-primary, #16845b)
+  );
+}
+
+.gamingStoreHero .description,
+.gamingStoreHero .caption {
+  color: var(
+    --section-text-color,
+    #65736b
+  );
+}
+
+.gamingStoreHero .primaryButton {
+  color: var(--section-button-text, #ffffff);
+  background: var(
+    --section-button-background,
+    var(--website-primary, #16845b)
+  );
+  box-shadow: 0 8px 22px rgb(22 132 91 / 16%);
+}
+
+.gamingStoreHero .secondaryButton {
+  color: var(
+    --section-accent-color,
+    #17211d
+  );
+  background: var(
+    --section-surface,
+    #ffffff
+  );
+  border-color: var(
+    --section-border-color,
+    #e3eae5
+  );
+}
+
+/* ------------------------------------------
+   VISUAL AREA
+   ------------------------------------------ */
+
+.gamingStoreVisual {
+  position: relative;
+  min-width: 0;
+  min-height: 450px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gamingStoreStage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 430px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================
+   10A — FLOATING PRODUCT STACK
+   ========================================== */
+
+.gamingStoreMode_floating-stack .gamingStoreVisual {
+  min-height: 470px;
+}
+
+.gamingStoreProductStack {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  height: 450px;
+  margin-inline: auto;
+  isolation: isolate;
+}
+
+/* Main product card */
+
+.gamingStoreProductCard {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(
+    --gaming-store-card-border,
+    #e5ece7
+  );
+  border-radius: 20px;
+  background: var(
+    --gaming-store-card-background,
+    #ffffff
+  );
+  color: var(--section-text-color, #17211d);
+  box-shadow:
+    0 12px 28px rgb(23 33 29 / 7%),
+    0 3px 8px rgb(23 33 29 / 4%);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.gamingStoreProductCardImage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(
+    --section-soft,
+    var(--website-soft, #edf5ef)
+  );
+}
+
+.gamingStoreProductCardImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gamingProductPlaceholder {
+  width: 100%;
+  height: 100%;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(
+      circle at 75% 25%,
+      rgb(22 132 91 / 12%),
+      transparent 40%
+    ),
+    linear-gradient(
+      135deg,
+      #eaf4ed,
+      #dce9df
+    );
+  color: var(--website-primary, #16845b);
+}
+
+.gamingStoreProductCardBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 16px 18px 18px;
+}
+
+.gamingProductName {
+  width: 100%;
+  margin: 0;
+  color: var(--section-title-color, #17211d);
+  font-family: var(--section-font-family, inherit);
+  font-size: clamp(14px, 1.4vw, 17px);
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.gamingProductDescription {
+  width: 100%;
+  margin: 0;
+  color: var(--section-text-color, #68756e);
+  font-family: var(--section-font-family, inherit);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.gamingProductPrice {
+  display: block;
+  margin-top: 3px;
+  color: var(
+    --section-accent-color,
+    var(--website-primary, #16845b)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: 15px;
+  font-weight: 850;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* Featured product badge */
+
+.gamingProductFeaturedBadge {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+  padding: 6px 9px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 7px;
+  background: linear-gradient(
+    135deg,
+    #ff7138,
+    #e11d48
+  );
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgb(190 24 48 / 20%);
+  font-size: 9px;
+  font-weight: 850;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Floating stack composition */
+
+.gamingStackMain {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(67%, 340px);
+  transform: translate(-50%, -50%) rotate(-2deg);
+  border-radius: 23px;
+  box-shadow:
+    0 28px 65px rgb(23 33 29 / 20%),
+    0 8px 20px rgb(23 33 29 / 9%);
+}
+
+.gamingStackMain .gamingStoreProductCardImage {
+  aspect-ratio: 1 / 1.03;
+}
+
+.gamingStackMain .gamingStoreProductCardBody {
+  padding: 17px 18px 19px;
+}
+
+.gamingStackMain .gamingProductName {
+  font-size: clamp(15px, 1.5vw, 19px);
+}
+
+.gamingStackCard {
+  position: absolute;
+  z-index: 3;
+  width: 47%;
+  max-width: 230px;
+  border-radius: 16px;
+  box-shadow:
+    0 18px 38px rgb(23 33 29 / 17%),
+    0 5px 12px rgb(23 33 29 / 7%);
+}
+
+.gamingStackCard .gamingStoreProductCardImage {
+  aspect-ratio: 16 / 10;
+}
+
+.gamingStackCard .gamingStoreProductCardBody {
+  padding: 10px 12px 12px;
+}
+
+.gamingStackCard .gamingProductName {
+  font-size: 12px;
+}
+
+.gamingStackCard .gamingProductPrice {
+  font-size: 12px;
+}
+
+.gamingStackCardOne {
+  top: 7%;
+  right: 0;
+  transform: rotate(6deg);
+}
+
+.gamingStackCardTwo {
+  bottom: 4%;
+  left: 0;
+  transform: rotate(-6deg);
+}
+
+/* Fallback when products are empty */
+
+.gamingStoreFallback {
+  width: 100%;
+  max-width: 540px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.gamingStoreFallbackImage {
+  width: 100%;
+  height: 390px;
+  border-radius: 24px;
+  box-shadow: 0 24px 55px rgb(23 33 29 / 12%);
+}
+
+.gamingStoreFallbackImage.imagePlaceholder {
+  min-height: 260px;
+}
+
+/* ==========================================
+   10B — PRODUCT GRID
+   ========================================== */
+
+.gamingStoreMode_product-grid .gamingStoreVisual {
+  min-height: 440px;
+}
+
+.gamingStoreMode_product-grid .gamingStoreStage {
+  min-height: auto;
+}
+
+.gamingStoreProductGrid {
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(10px, 1.6vw, 18px);
+  margin-inline: auto;
+}
+
+.gamingStoreProductGrid .gamingStoreProductCard {
+  height: 100%;
+  border-radius: 17px;
+  box-shadow:
+    0 10px 24px rgb(23 33 29 / 6%),
+    0 2px 7px rgb(23 33 29 / 3%);
+}
+
+.gamingStoreProductGrid .gamingStoreProductCardImage {
+  aspect-ratio: 1.25 / 1;
+}
+
+.gamingStoreProductGrid .gamingStoreProductCardBody {
+  gap: 5px;
+  padding: 12px 13px 14px;
+}
+
+.gamingStoreProductGrid .gamingProductName {
+  font-size: 13px;
+}
+
+.gamingStoreProductGrid .gamingProductPrice {
+  font-size: 13px;
+}
+
+/* ==========================================
+   10C — PRODUCT CAROUSEL
+   ========================================== */
+
+.gamingStoreMode_product-carousel .gamingStoreVisual {
+  min-height: 380px;
+}
+
+.gamingStoreMode_product-carousel .gamingStoreStage {
+  min-height: auto;
+}
+
+.gamingStoreCarousel {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 590px;
+  margin-inline: auto;
+}
+
+.gamingStoreCarouselTrack {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 12px 4px 24px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gamingStoreCarouselTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.gamingStoreCarouselTrack:focus-visible {
+  outline: 2px solid var(--website-primary, #16845b);
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+
+.gamingStoreCarouselItem {
+  flex: 0 0 clamp(190px, 43%, 250px);
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.gamingStoreCarouselItem .gamingStoreProductCard {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+}
+
+.gamingStoreCarouselItem .gamingStoreProductCardImage {
+  aspect-ratio: 1.15 / 1;
+}
+
+.gamingStoreCarouselItem .gamingStoreProductCardBody {
+  padding: 13px 14px 15px;
+}
+
+.gamingStoreCarouselItem .gamingProductName {
+  font-size: 14px;
+}
+
+.gamingStoreCarouselNav {
+  position: absolute;
+  z-index: 5;
+  top: 42%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(
+    --section-border-color,
+    #e1e9e3
+  );
+  border-radius: 50%;
+  background: var(--section-surface, #ffffff);
+  color: var(--section-title-color, #17211d);
+  box-shadow: 0 5px 18px rgb(23 33 29 / 12%);
+  cursor: pointer;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.gamingStoreCarouselNav:hover:not(:disabled) {
+  transform: scale(1.07);
+  box-shadow: 0 8px 22px rgb(23 33 29 / 16%);
+}
+
+.gamingStoreCarouselNav:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.gamingStoreCarouselPrevious {
+  left: -17px;
+}
+
+.gamingStoreCarouselNext {
+  right: -17px;
+}
+
+/* ==========================================
+   10D — FULL IMAGE CAROUSEL
+   ========================================== */
+
+/*
+ * Background:
+ * Foto yang diambil dari GallerySection.
+ *
+ * Foreground:
+ * Hero Image yang diunggah sendiri pada konten Hero.
+ *
+ * Kedua sumber gambar tetap independen.
+ */
+
+.fullImageCarousel {
+  min-height: clamp(540px, 57vw, 720px);
+  display: flex;
+  align-items: center;
+  background: var(--section-background, #101820);
+  color: var(--section-text-color, #ffffff);
+  --gaming-carousel-text: #ffffff;
+}
+
+.fullImageCarouselBackground {
+  position: absolute;
+  z-index: -3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 70% 30%,
+      #263b32,
+      #101820 68%
+    );
+}
+
+.fullImageCarouselBackgroundImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  animation: heroCarouselFade 600ms ease;
+}
+
+.fullImageCarouselOverlay {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(7 14 19 / 88%) 0%,
+      rgb(7 14 19 / 72%) 42%,
+      rgb(7 14 19 / 44%) 72%,
+      rgb(7 14 19 / 35%) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgb(7 14 19 / 45%),
+      transparent 65%
+    );
+  pointer-events: none;
+}
+
+.fullImageCarouselContent {
+  position: relative;
+  z-index: 1;
+  width: min(1200px, calc(100% - 48px));
+  min-height: inherit;
+  display: grid;
+  grid-template-columns:
+    minmax(0, .95fr)
+    minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 72px);
+  margin-inline: auto;
+  padding-block: 100px 110px;
+}
+
+.fullImageCarouselCopy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.fullImageCarousel .copy {
+  max-width: 620px;
+}
+
+.fullImageCarousel .eyebrow {
+  color: var(--section-accent-color, #ffffff);
+  background: rgb(255 255 255 / 13%);
+  border: 1px solid rgb(255 255 255 / 22%);
+  backdrop-filter: blur(8px);
+}
+
+.fullImageCarousel .title,
+.fullImageCarousel .subtitle {
+  color: var(--section-title-color, #ffffff);
+  text-shadow: 0 3px 22px rgb(0 0 0 / 22%);
+}
+
+.fullImageCarousel .description,
+.fullImageCarousel .caption {
+  color: var(
+    --section-text-color,
+    rgb(255 255 255 / 84%)
+  );
+}
+
+.fullImageCarousel .primaryButton {
+  box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+}
+
+.fullImageCarousel .secondaryButton {
+  color: #ffffff;
+  background: rgb(255 255 255 / 12%);
+  border-color: rgb(255 255 255 / 35%);
+  backdrop-filter: blur(8px);
+}
+
+.fullImageCarouselVisual {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.fullImageCarouselHeroImage {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 490px);
+  height: clamp(270px, 34vw, 440px);
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 26px;
+  background: rgb(255 255 255 / 10%);
+  box-shadow:
+    0 28px 85px rgb(0 0 0 / 38%),
+    0 8px 25px rgb(0 0 0 / 17%);
+  overflow: hidden;
+}
+
+.fullImageCarouselHeroImage .image {
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.fullImageCarouselHeroImage.imagePlaceholder {
+  min-height: 270px;
+  background:
+    linear-gradient(
+      135deg,
+      rgb(255 255 255 / 15%),
+      rgb(255 255 255 / 5%)
+    );
+}
+
+/* Navigation */
+
+.fullImageCarouselNavigation {
+  position: absolute;
+  z-index: 4;
+  inset: 50% 20px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.fullImageCarouselNav {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 28%);
+  color: #ffffff;
+  box-shadow: 0 5px 20px rgb(0 0 0 / 18%);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
+}
+
+.fullImageCarouselNav:hover:not(:disabled) {
+  background: rgb(255 255 255 / 22%);
+  transform: scale(1.07);
+}
+
+.fullImageCarouselNav:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+/* Pagination */
+
+.fullImageCarouselPagination {
+  position: absolute;
+  z-index: 5;
+  bottom: 26px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 13px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 25%);
+  backdrop-filter: blur(9px);
+  transform: translateX(-50%);
+}
+
+.fullImageCarouselDot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 52%);
+  cursor: pointer;
+  transition:
+    width 180ms ease,
+    background 180ms ease;
+}
+
+.fullImageCarouselDotActive {
+  width: 23px;
+  background: #ffffff;
+}
+
+/* Carousel fade animation */
+
+@keyframes heroCarouselFade {
+  from {
+    opacity: .55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ==========================================
+   11 — OFFER CARDS
+   ========================================== */
+
+.offerCards {
+  padding-block: 0;
+  background: var(
+    --section-background,
+    var(--website-background)
+  );
+}
+
+.offerCardsContainer {
+  padding-block: 82px;
+}
+
+.offerCardsIntro {
+  width: min(850px, 100%);
+  margin: 0 auto 42px;
+}
+
+.offerCardsIntro .copy {
+  width: 100%;
+}
+
+.offerCardsIntro .title,
+.offerCardsIntro .description {
+  max-width: 100%;
+}
+
+.offerCardsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 22px;
+}
+
+.offerCard {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(
+    --section-border-color,
+    var(--website-border)
+  );
+  border-radius: 20px;
+  background: var(
+    --section-surface,
+    var(--website-surface)
+  );
+  color: var(
+    --section-text-color,
+    var(--website-text)
+  );
+  box-shadow: 0 12px 35px rgb(0 0 0 / 5%);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.offerCard:hover {
+  transform: translateY(-5px);
+  border-color: var(
+    --section-accent-color,
+    var(--website-primary)
+  );
+  box-shadow: 0 18px 42px rgb(0 0 0 / 9%);
+}
+
+.offerCardImage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(
+    --section-surface,
+    var(--website-soft)
+  );
+}
+
+.offerCardImage img,
+.offerCardImage .image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 350ms ease;
+}
+
+.offerCard:hover .offerCardImage img,
+.offerCard:hover .offerCardImage .image {
+  transform: scale(1.045);
+}
+
+.offerCardContent {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+}
+
+.offerBadge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-bottom: 13px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(
+    --section-surface,
+    var(--website-soft)
+  );
+  color: var(
+    --section-accent-color,
+    var(--website-primary)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.offerTitle {
+  width: 100%;
+  margin: 0;
+  color: var(
+    --section-title-color,
+    var(--website-text)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: var(--section-title-weight, 800);
+  line-height: 1.3;
+  letter-spacing: var(--section-letter-spacing, -.025em);
+  overflow-wrap: anywhere;
+}
+
+.offerDescription {
+  width: 100%;
+  margin: 10px 0 0;
+  color: var(
+    --section-text-color,
+    var(--website-muted)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 14px);
+  font-weight: var(--section-body-weight, 400);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.offerPricing {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.offerPrice {
+  color: var(
+    --section-title-color,
+    var(--website-primary)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: 21px;
+  font-weight: 850;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.offerOriginalPrice {
+  color: var(
+    --section-muted-color,
+    var(--website-muted)
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: line-through;
+  overflow-wrap: anywhere;
+}
+
+.offerButton {
+  width: 100%;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(
+    --section-button-background,
+    var(--website-primary)
+  );
+  color: var(
+    --section-button-text,
+    #fff
+  );
+  font-family: var(--section-font-family, inherit);
+  font-size: var(--section-body-size, 14px);
+  font-weight: var(--section-body-weight, 750);
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    filter 160ms ease;
+}
+
+.offerPricing + .offerButton,
+.offerDescription + .offerButton,
+.offerTitle + .offerButton,
+.offerBadge + .offerButton {
+  margin-top: 20px;
+}
+
+.offerButton:hover {
+  filter: brightness(.96);
+  transform: translateY(-2px);
+}
+
+.offerButton:active {
+  transform: translateY(0);
+}
+
+/* ==========================================
+   HEADER OVERLAY INTEGRATION
+   ========================================== */
 
 :global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
 .hero::before {
@@ -1012,7 +2091,7 @@
   pointer-events: none;
 }
 
-/* Split, centered, dan shape image. */
+/* Split, centered, shape image. */
 
 :global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
 .container {
@@ -1047,18 +2126,33 @@
   padding-top: 158px;
 }
 
-/* Gaming. */
+/* Gaming Banner. */
 
 :global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
 .gamingContainer {
   padding-top: 158px;
 }
 
-/*
- * Full image dan minimal centered sudah memiliki
- * padding atas yang cukup besar untuk Header Overlay.
- * Keduanya tidak memerlukan tambahan padding khusus.
- */
+/* Gaming Store. */
+
+:global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
+.gamingStoreContainer {
+  padding-top: 158px;
+}
+
+/* Full Image Carousel. */
+
+:global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
+.fullImageCarouselContent {
+  padding-top: 158px;
+}
+
+/* Offer Cards. */
+
+:global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
+.offerCardsContainer {
+  padding-top: 158px;
+}
 
 /* ==========================================
    TABLET
@@ -1137,6 +2231,108 @@
   .gamingImage {
     height: 300px;
   }
+
+  /* Gaming Store */
+
+  .gamingStoreContainer {
+    min-height: 540px;
+    gap: 28px;
+    padding-block: 65px;
+  }
+
+  .gamingStoreVisual {
+    min-height: 390px;
+  }
+
+  .gamingStoreStage {
+    min-height: 360px;
+  }
+
+  .gamingStoreMode_floating-stack .gamingStoreVisual {
+    min-height: 410px;
+  }
+
+  .gamingStoreProductStack {
+    height: 390px;
+  }
+
+  .gamingStackMain {
+    width: 70%;
+  }
+
+  .gamingStackCard {
+    width: 49%;
+  }
+
+  .gamingStoreProductGrid {
+    gap: 12px;
+  }
+
+  .gamingStoreProductGrid .gamingStoreProductCardBody {
+    padding: 10px 11px 12px;
+  }
+
+  .gamingStoreCarousel {
+    max-width: 100%;
+  }
+
+  .gamingStoreCarouselTrack {
+    gap: 12px;
+  }
+
+  .gamingStoreCarouselItem {
+    flex-basis: 48%;
+  }
+
+  .gamingStoreCarouselPrevious {
+    left: -8px;
+  }
+
+  .gamingStoreCarouselNext {
+    right: -8px;
+  }
+
+  .gamingStoreCarouselNav {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Full Image Carousel */
+
+  .fullImageCarousel {
+    min-height: 580px;
+  }
+
+  .fullImageCarouselContent {
+    grid-template-columns:
+      minmax(0, .95fr)
+      minmax(0, 1.05fr);
+    gap: 24px;
+    padding-block: 85px 90px;
+  }
+
+  .fullImageCarouselHeroImage {
+    height: clamp(250px, 34vw, 340px);
+  }
+
+  .fullImageCarouselNavigation {
+    inset-inline: 12px;
+  }
+
+  /* Offer Cards */
+
+  .offerCardsContainer {
+    padding-block: 68px;
+  }
+
+  .offerCardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .offerCardContent {
+    padding: 19px;
+  }
 }
 
 /* ==========================================
@@ -1149,7 +2345,9 @@
   .minimalContainer,
   .productContainer,
   .layeredContainer,
-  .gamingContainer {
+  .gamingContainer,
+  .gamingStoreContainer,
+  .offerCardsContainer {
     width: calc(100% - 36px);
   }
 
@@ -1346,6 +2544,8 @@
     border-radius: 18px;
   }
 
+  /* Gaming Banner */
+
   .gamingBanner {
     min-height: auto;
   }
@@ -1386,7 +2586,330 @@
     height: 38px;
   }
 
-  /* Header Overlay: tambah ruang untuk navigasi mobile. */
+  /* ======================================
+     GAMING STORE MOBILE
+     ====================================== */
+
+  .gamingStoreHero {
+    min-height: auto;
+  }
+
+  .gamingStoreContainer {
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 26px;
+    padding-block: 55px 45px;
+  }
+
+  .gamingStoreHero .title {
+    font-size: var(
+      --section-title-size,
+      clamp(34px, 9vw, 45px)
+    );
+    line-height: 1.08;
+  }
+
+  .gamingStoreHero .description {
+    max-width: 100%;
+  }
+
+  .gamingStoreVisual {
+    width: 100%;
+    min-height: 330px;
+  }
+
+  .gamingStoreStage {
+    min-height: 320px;
+  }
+
+  /* Floating Stack Mobile */
+
+  .gamingStoreMode_floating-stack .gamingStoreVisual {
+    min-height: 350px;
+  }
+
+  .gamingStoreMode_floating-stack .gamingStoreStage {
+    min-height: 340px;
+  }
+
+  .gamingStoreProductStack {
+    width: 100%;
+    max-width: 460px;
+    height: 340px;
+  }
+
+  .gamingStackMain {
+    width: 65%;
+    max-width: 280px;
+    border-radius: 18px;
+  }
+
+  .gamingStackMain .gamingStoreProductCardImage {
+    aspect-ratio: 1 / .86;
+  }
+
+  .gamingStackMain .gamingStoreProductCardBody {
+    padding: 12px 13px 14px;
+  }
+
+  .gamingStackCard {
+    width: 46%;
+    max-width: 190px;
+    border-radius: 14px;
+  }
+
+  .gamingStackCard .gamingStoreProductCardBody {
+    padding: 8px 10px 10px;
+  }
+
+  .gamingStackCard .gamingProductName {
+    font-size: 11px;
+  }
+
+  .gamingStackCardOne {
+    top: 3%;
+    right: 0;
+  }
+
+  .gamingStackCardTwo {
+    bottom: 1%;
+    left: 0;
+  }
+
+  .gamingProductFeaturedBadge {
+    top: 6px;
+    right: 6px;
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+
+  /* Product Grid Mobile */
+
+  .gamingStoreMode_product-grid .gamingStoreVisual {
+    min-height: auto;
+  }
+
+  .gamingStoreMode_product-grid .gamingStoreStage {
+    min-height: auto;
+  }
+
+  .gamingStoreProductGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .gamingStoreProductGrid .gamingStoreProductCard {
+    border-radius: 14px;
+  }
+
+  .gamingStoreProductGrid .gamingStoreProductCardImage {
+    aspect-ratio: 1.15 / 1;
+  }
+
+  .gamingStoreProductGrid .gamingStoreProductCardBody {
+    gap: 4px;
+    padding: 9px 10px 11px;
+  }
+
+  .gamingStoreProductGrid .gamingProductName {
+    font-size: 12px;
+  }
+
+  .gamingStoreProductGrid .gamingProductPrice {
+    font-size: 12px;
+  }
+
+  /* Product Carousel Mobile */
+
+  .gamingStoreMode_product-carousel .gamingStoreVisual {
+    min-height: auto;
+  }
+
+  .gamingStoreMode_product-carousel .gamingStoreStage {
+    min-height: auto;
+  }
+
+  .gamingStoreCarousel {
+    max-width: none;
+    padding-inline: 1px;
+  }
+
+  .gamingStoreCarouselTrack {
+    gap: 12px;
+    padding: 9px 2px 19px;
+  }
+
+  .gamingStoreCarouselItem {
+    flex-basis: min(76%, 250px);
+  }
+
+  .gamingStoreCarouselItem .gamingStoreProductCard {
+    border-radius: 16px;
+  }
+
+  .gamingStoreCarouselItem .gamingStoreProductCardImage {
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .gamingStoreCarouselNav {
+    top: 38%;
+    width: 34px;
+    height: 34px;
+  }
+
+  .gamingStoreCarouselPrevious {
+    left: 3px;
+  }
+
+  .gamingStoreCarouselNext {
+    right: 3px;
+  }
+
+  /* Fallback Mobile */
+
+  .gamingStoreFallback {
+    padding: 0;
+  }
+
+  .gamingStoreFallbackImage {
+    height: auto;
+    aspect-ratio: 1.2 / 1;
+    border-radius: 18px;
+  }
+
+  /* ======================================
+     FULL IMAGE CAROUSEL MOBILE
+     ====================================== */
+
+  .fullImageCarousel {
+    min-height: auto;
+    display: block;
+  }
+
+  .fullImageCarouselBackground {
+    position: absolute;
+    inset: 0;
+  }
+
+  .fullImageCarouselBackgroundImage {
+    object-position: center;
+  }
+
+  .fullImageCarouselOverlay {
+    background:
+      linear-gradient(
+        180deg,
+        rgb(7 14 19 / 78%) 0%,
+        rgb(7 14 19 / 68%) 50%,
+        rgb(7 14 19 / 82%) 100%
+      );
+  }
+
+  .fullImageCarouselContent {
+    width: calc(100% - 36px);
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+    padding-block: 62px 88px;
+  }
+
+  .fullImageCarouselCopy {
+    width: 100%;
+  }
+
+  .fullImageCarousel .copy {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .fullImageCarousel .title {
+    font-size: var(
+      --section-title-size,
+      clamp(34px, 9vw, 45px)
+    );
+  }
+
+  .fullImageCarouselVisual {
+    width: 100%;
+    padding: 0 12px;
+  }
+
+  .fullImageCarouselHeroImage {
+    width: min(100%, 390px);
+    height: auto;
+    aspect-ratio: 1.2 / 1;
+    border-radius: 20px;
+  }
+
+  .fullImageCarouselHeroImage.imagePlaceholder {
+    min-height: 220px;
+  }
+
+  .fullImageCarouselNavigation {
+    inset: auto 10px 50% 10px;
+    transform: translateY(50%);
+  }
+
+  .fullImageCarouselNav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .fullImageCarouselPagination {
+    bottom: 22px;
+    gap: 8px;
+    padding: 8px 11px;
+  }
+
+  .fullImageCarouselDot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .fullImageCarouselDotActive {
+    width: 20px;
+  }
+
+  /* Offer Cards */
+
+  .offerCardsContainer {
+    padding-block: 58px;
+  }
+
+  .offerCardsIntro {
+    margin-bottom: 30px;
+  }
+
+  .offerCardsGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .offerCard {
+    border-radius: 18px;
+  }
+
+  .offerCardImage {
+    aspect-ratio: 16 / 9;
+  }
+
+  .offerCardContent {
+    padding: 19px;
+  }
+
+  .offerTitle {
+    font-size: 21px;
+  }
+
+  .offerPrice {
+    font-size: 19px;
+  }
+
+  /* Header Overlay */
 
   :global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
   .container {
@@ -1418,6 +2941,21 @@
     padding-top: 122px;
   }
 
+  :global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
+  .gamingStoreContainer {
+    padding-top: 122px;
+  }
+
+  :global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
+  .fullImageCarouselContent {
+    padding-top: 122px;
+  }
+
+  :global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
+  .offerCardsContainer {
+    padding-top: 122px;
+  }
+
   .fullImageContent {
     padding-top: 82px;
   }
@@ -1433,7 +2971,9 @@
   .minimalContainer,
   .productContainer,
   .layeredContainer,
-  .gamingContainer {
+  .gamingContainer,
+  .gamingStoreContainer,
+  .offerCardsContainer {
     width: calc(100% - 28px);
   }
 
@@ -1466,6 +3006,136 @@
     height: 230px;
   }
 
+  /* Gaming Store */
+
+  .gamingStoreContainer {
+    width: calc(100% - 28px);
+    padding-block: 45px 38px;
+  }
+
+  .gamingStoreHero .title {
+    font-size: var(
+      --section-title-size,
+      clamp(32px, 9vw, 38px)
+    );
+  }
+
+  .gamingStoreVisual {
+    min-height: 285px;
+  }
+
+  .gamingStoreMode_floating-stack .gamingStoreVisual {
+    min-height: 295px;
+  }
+
+  .gamingStoreMode_floating-stack .gamingStoreStage {
+    min-height: 285px;
+  }
+
+  .gamingStoreProductStack {
+    height: 285px;
+  }
+
+  .gamingStackMain {
+    width: 67%;
+  }
+
+  .gamingStackCard {
+    width: 46%;
+  }
+
+  .gamingStackCard .gamingStoreProductCardBody {
+    padding: 7px 8px 9px;
+  }
+
+  .gamingStackCard .gamingProductName {
+    font-size: 10px;
+  }
+
+  .gamingProductPrice {
+    font-size: 12px;
+  }
+
+  .gamingStoreProductGrid {
+    gap: 8px;
+  }
+
+  .gamingStoreProductGrid .gamingStoreProductCardBody {
+    padding: 8px;
+  }
+
+  .gamingStoreProductGrid .gamingProductName {
+    font-size: 11px;
+  }
+
+  .gamingStoreProductGrid .gamingProductPrice {
+    font-size: 11px;
+  }
+
+  .gamingStoreCarouselItem {
+    flex-basis: 80%;
+  }
+
+  .gamingStoreCarouselNav {
+    width: 31px;
+    height: 31px;
+  }
+
+  .gamingStoreFallbackImage {
+    border-radius: 15px;
+  }
+
+  /* Full Image Carousel */
+
+  .fullImageCarouselContent {
+    width: calc(100% - 28px);
+    gap: 24px;
+    padding-block: 48px 80px;
+  }
+
+  .fullImageCarousel .title {
+    font-size: var(
+      --section-title-size,
+      clamp(31px, 9vw, 38px)
+    );
+  }
+
+  .fullImageCarouselVisual {
+    padding-inline: 8px;
+  }
+
+  .fullImageCarouselHeroImage {
+    aspect-ratio: 1.15 / 1;
+    border-radius: 16px;
+  }
+
+  .fullImageCarouselNavigation {
+    inset-inline: 7px;
+  }
+
+  .fullImageCarouselNav {
+    width: 32px;
+    height: 32px;
+  }
+
+  .fullImageCarouselPagination {
+    bottom: 17px;
+  }
+
+  /* Offer Cards */
+
+  .offerCardsContainer {
+    width: calc(100% - 28px);
+  }
+
+  .offerCardsGrid {
+    gap: 15px;
+  }
+
+  .offerCardContent {
+    padding: 16px;
+  }
+
   :global([data-section-type='header'][data-section-variant='overlay'] + [data-section-type='hero'])
   .container {
     padding-top: 116px;
@@ -1477,7 +3147,11 @@
    ========================================== */
 
 .primaryButton:focus-visible,
-.secondaryButton:focus-visible {
+.secondaryButton:focus-visible,
+.offerButton:focus-visible,
+.gamingStoreCarouselNav:focus-visible,
+.fullImageCarouselNav:focus-visible,
+.fullImageCarouselDot:focus-visible {
   outline: 3px solid var(
     --section-accent-color,
     var(--website-accent, #2879c7)
@@ -1491,12 +3165,171 @@
 
 @media (prefers-reduced-motion: reduce) {
   .primaryButton,
-  .secondaryButton {
+  .secondaryButton,
+  .offerButton,
+  .offerCard,
+  .offerCardImage img,
+  .offerCardImage .image,
+  .gamingStoreProductCard,
+  .gamingStoreCarouselNav,
+  .fullImageCarouselNav,
+  .fullImageCarouselDot,
+  .fullImageCarouselBackgroundImage {
     transition: none;
+    animation: none;
+    scroll-behavior: auto;
   }
 
   .primaryButton:hover,
-  .secondaryButton:hover {
+  .secondaryButton:hover,
+  .offerButton:hover,
+  .offerCard:hover,
+  .offerCard:hover .offerCardImage img,
+  .offerCard:hover .offerCardImage .image,
+  .gamingStoreProductCard:hover,
+  .gamingStoreCarouselNav:hover,
+  .fullImageCarouselNav:hover {
     transform: none;
+  }
+}
+/* ==========================================
+   FULL IMAGE CAROUSEL - SLIDE TRANSITION
+========================================== */
+
+.fullImageCarouselBackground {
+  overflow: hidden;
+}
+
+.fullImageCarouselTrack {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  will-change: transform;
+  touch-action: pan-y;
+}
+
+.fullImageCarouselSlide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.fullImageCarouselTrackImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Hormati pengaturan pengurangan animasi perangkat. */
+
+@media (prefers-reduced-motion: reduce) {
+  .fullImageCarouselTrack {
+    transition: none !important;
+  }
+}
+/* ==========================================
+   TRANSPARENT HERO IMAGE
+========================================== */
+
+/* GAMING STORE VARIANTS */
+
+.gamingStoreTransparentHeroImage {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: clamp(12px, 4vw, 64px);
+
+  width: min(40%, 500px);
+  height: 88%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transform: translateY(-50%);
+
+  pointer-events: none;
+  overflow: visible;
+  background: transparent;
+}
+
+.gamingStoreTransparentHeroImage img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: center;
+
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* FULL IMAGE CAROUSEL */
+
+.fullImageCarouselTransparentHeroImage {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: center;
+
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+
+  pointer-events: none;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  .gamingStoreTransparentHeroImage {
+    right: 1%;
+    width: 42%;
+    height: 75%;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 640px) {
+  .gamingStoreTransparentHeroImage {
+    top: auto;
+    right: 0;
+    bottom: 0;
+
+    width: 48%;
+    height: 48%;
+
+    transform: none;
+  }
+
+  .fullImageCarouselTransparentHeroImage {
+    max-height: 100%;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .gamingStoreTransparentHeroImage {
+    width: 44%;
+    height: 40%;
   }
 }

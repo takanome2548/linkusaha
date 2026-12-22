@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -80,22 +79,6 @@ function isSupportedSectionType(type) {
 // COLOR HELPERS
 // ==========================================
 
-/**
- * Memeriksa nilai warna sebelum diterapkan
- * sebagai CSS custom property.
- *
- * Mendukung format warna CSS seperti:
- * - Hex
- * - RGB / RGBA
- * - HSL / HSLA
- * - HWB
- * - OKLCH
- * - Named color
- * - CSS color function lainnya
- *
- * Tidak mengizinkan deklarasi CSS maupun karakter
- * yang berpotensi mengubah struktur style.
- */
 function normalizeColor(value, fallback) {
   if (typeof value !== 'string') {
     return fallback;
@@ -120,10 +103,6 @@ function normalizeColor(value, fallback) {
 // TYPOGRAPHY HELPERS
 // ==========================================
 
-/**
- * Font family dibatasi pada pilihan font yang
- * disediakan editor agar tidak menerima deklarasi CSS bebas.
- */
 const ALLOWED_FONT_FAMILIES = new Set([
   'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   'Arial, Helvetica, sans-serif',
@@ -143,10 +122,6 @@ function normalizeFontFamily(value) {
   return value.trim();
 }
 
-/**
- * Memastikan ukuran font menggunakan satuan px
- * dan berada dalam batas yang wajar.
- */
 function normalizeFontSize(value) {
   if (typeof value !== 'string') {
     return null;
@@ -173,9 +148,6 @@ function normalizeFontSize(value) {
   return `${size}px`;
 }
 
-/**
- * Berat font hanya menerima nilai yang umum digunakan.
- */
 function normalizeFontWeight(value) {
   const allowedWeights = [
     '300',
@@ -194,9 +166,6 @@ function normalizeFontWeight(value) {
     : null;
 }
 
-/**
- * Line height hanya menerima angka dalam rentang 1 sampai 2.
- */
 function normalizeLineHeight(value) {
   const normalized = String(value ?? '').trim();
 
@@ -217,10 +186,6 @@ function normalizeLineHeight(value) {
   return String(number);
 }
 
-/**
- * Letter spacing hanya menerima nilai px dengan
- * rentang terbatas.
- */
 function normalizeLetterSpacing(value) {
   if (typeof value !== 'string') {
     return null;
@@ -247,9 +212,6 @@ function normalizeLetterSpacing(value) {
   return `${number}px`;
 }
 
-/**
- * Perataan teks dibatasi pada nilai CSS yang diizinkan.
- */
 function normalizeTextAlign(value) {
   const allowed = [
     'left',
@@ -266,18 +228,6 @@ function normalizeTextAlign(value) {
 // THEME VARIABLES
 // ==========================================
 
-/**
- * Mengubah konfigurasi warna theme menjadi
- * CSS variables yang digunakan seluruh section.
- *
- * Struktur yang didukung:
- *
- * designConfig.theme.colors
- *
- * dan struktur legacy:
- *
- * designConfig.theme
- */
 function getThemeVariables(designConfig = {}) {
   const theme = isPlainObject(designConfig.theme)
     ? designConfig.theme
@@ -351,41 +301,6 @@ function getThemeVariables(designConfig = {}) {
 // SECTION STYLE VARIABLES
 // ==========================================
 
-/**
- * Mengubah style khusus section menjadi CSS variables.
- *
- * Konfigurasi sumber:
- *
- * designConfig.sections[].style
- *
- * Contoh struktur:
- *
- * {
- *   background: '#ffffff',
- *   surface: '#f7faf8',
- *   title: '#17211d',
- *   text: '#34483a',
- *   muted: '#68746d',
- *   accent: '#16845b',
- *   buttonBackground: '#16845b',
- *   buttonText: '#ffffff',
- *   border: '#e7ece8',
- *   fontFamily: 'Arial, Helvetica, sans-serif',
- *   titleSize: '40px',
- *   bodySize: '15px',
- *   titleWeight: '700',
- *   bodyWeight: '400',
- *   lineHeight: '1.6',
- *   letterSpacing: '0px',
- *   textAlign: 'left'
- * }
- *
- * Hanya properti yang benar-benar diatur pengguna
- * yang menghasilkan CSS custom property.
- *
- * Dengan demikian, nilai default dari preset tetap
- * digunakan saat suatu properti belum dikonfigurasi.
- */
 function getSectionStyleVariables(sectionStyle = {}) {
   if (!isPlainObject(sectionStyle)) {
     return {};
@@ -580,15 +495,6 @@ function getSectionStyleVariables(sectionStyle = {}) {
 // SECTION TYPE HELPERS
 // ==========================================
 
-/**
- * Membaca jenis section dari struktur V2
- * maupun beberapa struktur legacy.
- *
- * Urutan:
- * 1. type
- * 2. sectionType
- * 3. id jika cocok dengan renderer
- */
 function getSectionType(section) {
   if (!isPlainObject(section)) {
     return null;
@@ -613,18 +519,6 @@ function getSectionType(section) {
 // SECTION IDENTITY HELPERS
 // ==========================================
 
-/**
- * Mengambil identitas unik section.
- *
- * Mendukung:
- * - instanceId
- * - instance_id
- * - sectionInstanceId
- * - id legacy apabila bukan nama jenis section.
- *
- * Tidak menggunakan nama type sebagai identitas instance,
- * karena beberapa section dapat memiliki type yang sama.
- */
 function getSectionIdentity(section) {
   if (!isPlainObject(section)) {
     return null;
@@ -662,10 +556,6 @@ function getSectionIdentity(section) {
 // SECTION VARIANT HELPERS
 // ==========================================
 
-/**
- * Membaca variant dari seluruh alias yang didukung
- * oleh preset-engine.js.
- */
 function getSectionVariantId(section) {
   if (!isPlainObject(section)) {
     return null;
@@ -684,11 +574,6 @@ function getSectionVariantId(section) {
   );
 }
 
-/**
- * Mengambil variant default berdasarkan katalog.
- *
- * Digunakan hanya ketika section belum mempunyai variant.
- */
 function getDefaultVariantId(definition) {
   return (
     definition?.presets?.[0]?.id ||
@@ -701,13 +586,6 @@ function getDefaultVariantId(definition) {
 // SECTION NORMALIZATION
 // ==========================================
 
-/**
- * Menyiapkan objek section agar seluruh komponen
- * menerima struktur identitas, variant, dan style
- * yang konsisten.
- *
- * Data konfigurasi asli tidak dimutasi.
- */
 function normalizeSectionForRender(section) {
   if (!isPlainObject(section)) {
     return null;
@@ -742,15 +620,13 @@ function normalizeSectionForRender(section) {
 
     variantId,
 
-    // Menjaga kompatibilitas komponen lama.
+    // Kompatibilitas komponen lama.
     presetId: variantId,
 
-    // Pastikan style merupakan objek yang aman.
     style: isPlainObject(section.style)
       ? section.style
       : {},
 
-    // Pastikan settings tersedia untuk semua section.
     settings: isPlainObject(section.settings)
       ? section.settings
       : {},
@@ -761,14 +637,6 @@ function normalizeSectionForRender(section) {
 // GET VISIBLE SECTIONS
 // ==========================================
 
-/**
- * Mengambil section yang boleh ditampilkan berdasarkan:
- * - Urutan pada preset-engine.
- * - Status visible.
- * - Jenis section yang mempunyai renderer.
- * - Instance ID yang valid dan unik.
- * - Variant yang dapat digunakan.
- */
 function getVisibleSections(designConfig = {}) {
   if (!isPlainObject(designConfig)) {
     return [];
@@ -793,7 +661,6 @@ function getVisibleSections(designConfig = {}) {
       continue;
     }
 
-    // Section yang sengaja disembunyikan tidak dirender.
     if (section.visible === false) {
       continue;
     }
@@ -813,7 +680,6 @@ function getVisibleSections(designConfig = {}) {
       continue;
     }
 
-    // Mencegah instance ID duplikat.
     if (usedInstanceIds.has(instanceId)) {
       continue;
     }
@@ -826,13 +692,124 @@ function getVisibleSections(designConfig = {}) {
 }
 
 // ==========================================
-// CLICK HELPERS
+// GALLERY SOURCE HELPERS
 // ==========================================
 
 /**
- * Mencegah pemilihan section ketika pengguna
- * sedang berinteraksi dengan elemen di dalamnya.
+ * Membuat daftar sumber Galeri yang dapat digunakan
+ * oleh Gaming Store Hero.
+ *
+ * Sumber data:
+ * designConfig.sections[]
+ * contentConfig.sections[galleryInstanceId]
+ *
+ * Setiap sumber mempertahankan:
+ * - instanceId
+ * - title
+ * - eyebrow
+ * - images
+ *
+ * Galeri yang disembunyikan tetap dapat digunakan
+ * sebagai sumber carousel, selama kontennya masih ada.
+ *
+ * Tidak melakukan query database dan tidak menggandakan
+ * file gambar ke dalam content Hero.
  */
+function getGallerySources(
+  designConfig = {},
+  contentConfig = {}
+) {
+  if (!isPlainObject(designConfig)) {
+    return [];
+  }
+
+  const orderedSections = getOrderedSections(
+    designConfig,
+    {
+      includeHidden: true,
+    }
+  );
+
+  if (!Array.isArray(orderedSections)) {
+    return [];
+  }
+
+  const gallerySources = [];
+  const usedInstanceIds = new Set();
+
+  for (const rawSection of orderedSections) {
+    if (!isPlainObject(rawSection)) {
+      continue;
+    }
+
+    const section = normalizeSectionForRender(
+      rawSection
+    );
+
+    if (!section || section.type !== 'gallery') {
+      continue;
+    }
+
+    const instanceId = getSectionIdentity(section);
+
+    if (
+      !instanceId ||
+      usedInstanceIds.has(instanceId)
+    ) {
+      continue;
+    }
+
+    usedInstanceIds.add(instanceId);
+
+    const galleryContent = getSectionContent(
+      contentConfig,
+      instanceId,
+      'gallery'
+    );
+
+    const images = Array.isArray(galleryContent.images)
+      ? galleryContent.images
+      : (
+          Array.isArray(galleryContent.items)
+            ? galleryContent.items
+            : []
+        );
+
+    const title =
+      typeof galleryContent.title === 'string'
+        ? galleryContent.title.trim()
+        : '';
+
+    const eyebrow =
+      typeof galleryContent.eyebrow === 'string'
+        ? galleryContent.eyebrow.trim()
+        : '';
+
+    gallerySources.push({
+      instanceId,
+
+      // Label digunakan oleh editor untuk memilih Galeri.
+      label:
+        title ||
+        eyebrow ||
+        `Galeri ${gallerySources.length + 1}`,
+
+      title,
+      eyebrow,
+
+      // Tetap berupa data referensi gambar.
+      // URL storage akan diolah oleh HeroSection.
+      images,
+    });
+  }
+
+  return gallerySources;
+}
+
+// ==========================================
+// CLICK HELPERS
+// ==========================================
+
 function shouldIgnoreSectionClick(target) {
   if (
     !target ||
@@ -870,6 +847,7 @@ function SectionItem({
   products,
   productCategories,
   businessBanners,
+  gallerySources,
   cartEnabled,
   previewMode,
   onAddToCart,
@@ -915,29 +893,6 @@ function SectionItem({
   // SECTION SETTINGS
   // ========================================
 
-  /**
-   * Pengaturan teknis section.
-   *
-   * Untuk Promo Banner, settings dapat berisi:
-   * - width
-   * - height
-   * - desktopHeight
-   * - mobileHeight
-   * - imageFit
-   * - imagePosition
-   * - borderRadius
-   * - autoplay
-   * - interval
-   * - transition
-   * - showNavigation
-   * - showPagination
-   * - loop
-   * - slidesPerView
-   * - gap
-   *
-   * Validasi khusus akan dilakukan oleh komponen
-   * PromoBannerSection sebelum menerapkan nilai CSS.
-   */
   const sectionSettings = isPlainObject(section.settings)
     ? section.settings
     : {};
@@ -946,12 +901,6 @@ function SectionItem({
   // SECTION STYLE
   // ========================================
 
-  /**
-   * Ambil style khusus dari section yang sedang dirender.
-   *
-   * CSS variables diwariskan ke komponen section dan
-   * elemen di dalamnya.
-   */
   const sectionStyle = isPlainObject(section.style)
     ? section.style
     : {};
@@ -963,16 +912,6 @@ function SectionItem({
   // SECTION CONTENT
   // ========================================
 
-  /**
-   * Konten diambil berdasarkan instanceId.
-   *
-   * Struktur Content Config V2:
-   *
-   * contentConfig.sections[instanceId]
-   *
-   * Dengan demikian, beberapa section dengan type sama
-   * tetap mempunyai konten yang berbeda.
-   */
   const content = getSectionContent(
     contentConfig,
     sectionIdentity,
@@ -983,19 +922,23 @@ function SectionItem({
   // BUSINESS BANNER DATA
   // ========================================
 
-  /**
-   * Data banner bisnis berasal dari server page.
-   *
-   * Renderer tidak melakukan query Supabase sendiri.
-   *
-   * PromoBannerSection akan mencocokkan content.bannerIds
-   * dengan businessBanners yang diterima.
-   *
-   * Data yang tidak tersedia tidak boleh dibuat-buat.
-   */
   const sectionBusinessBanners =
     sectionType === 'promo-banner'
       ? businessBanners
+      : [];
+
+  // ========================================
+  // GALLERY SOURCE DATA
+  // ========================================
+
+  /**
+   * Daftar Galeri hanya diteruskan kepada Hero.
+   *
+   * Section lain tetap menggunakan content masing-masing.
+   */
+  const sectionGallerySources =
+    sectionType === 'hero'
+      ? gallerySources
       : [];
 
   // ========================================
@@ -1031,7 +974,6 @@ function SectionItem({
   // ========================================
 
   const sectionProps = {
-    // Object section telah dinormalisasi.
     section: {
       ...section,
 
@@ -1069,10 +1011,8 @@ function SectionItem({
     // Style khusus section.
     sectionStyle,
 
-    // Alias untuk mempermudah kompatibilitas.
     sectionStyles: sectionStyle,
 
-    // CSS variables khusus section.
     sectionStyleVariables,
 
     // Pengaturan teknis section.
@@ -1082,6 +1022,10 @@ function SectionItem({
     // Materi banner milik bisnis.
     businessBanners: sectionBusinessBanners,
 
+    // Sumber Galeri untuk Hero Carousel.
+    gallerySources: sectionGallerySources,
+
+    // Produk dan kategori.
     products,
     productCategories,
 
@@ -1089,7 +1033,7 @@ function SectionItem({
 
     previewMode,
 
-    // Seluruh callback tetap diteruskan.
+    // Callback.
     onAddToCart,
     onOrderProduct,
     onOrderDenomination,
@@ -1139,8 +1083,6 @@ export default function WebsiteRenderer({
   products = [],
   productCategories = [],
 
-  // Data banner bisnis yang diambil oleh server page.
-  // Opsional agar pemanggilan renderer lama tetap kompatibel.
   businessBanners = [],
 
   cartEnabled = false,
@@ -1188,6 +1130,22 @@ export default function WebsiteRenderer({
 
   const sections = getVisibleSections(
     safeDesignConfig
+  );
+
+  // ========================================
+  // GALLERY SOURCES
+  // ========================================
+
+  /**
+   * Menyiapkan seluruh sumber Galeri satu kali
+   * untuk digunakan oleh semua instance Hero.
+   *
+   * Gallery tidak harus terlihat di halaman.
+   * Kontennya tetap dapat menjadi sumber carousel.
+   */
+  const gallerySources = getGallerySources(
+    safeDesignConfig,
+    safeContentConfig
   );
 
   // ========================================
@@ -1239,6 +1197,7 @@ export default function WebsiteRenderer({
             products={safeProducts}
             productCategories={safeProductCategories}
             businessBanners={safeBusinessBanners}
+            gallerySources={gallerySources}
             cartEnabled={cartEnabled}
             previewMode={previewMode}
             onAddToCart={onAddToCart}

@@ -402,6 +402,8 @@ const FIELD_LABELS = {
   rating: 'Rating',
   label: 'Label',
   badge: 'Badge / Label tambahan',
+  price: 'Harga penawaran',
+  originalPrice: 'Harga sebelum diskon',
   url: 'URL / Link',
   href: 'URL / Link',
   platform: 'Platform',
@@ -1291,7 +1293,124 @@ function VariantThumbnail({
   let preview;
 
   if (sectionType === 'hero') {
-    if (id.includes('center') || id.includes('minimal')) {
+    if (id.includes('offer-cards')) {
+      preview = (
+        <div
+          style={{
+            ...base,
+            background: 'linear-gradient(145deg, #f4faf6, #e6f2e9)',
+            justifyContent: 'center',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            {line('25%', 3, primary)}
+            {line('55%', 7, dark)}
+            {line('38%', 3)}
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: 5,
+              flex: 1,
+              minHeight: 0,
+            }}
+          >
+            {Array.from({ length: 3 }).map((_, index) => (
+              <span
+                key={index}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 3,
+                  minWidth: 0,
+                  padding: 4,
+                  border: '1px solid #dce9df',
+                  borderRadius: 6,
+                  background: '#fff',
+                }}
+              >
+                {image('100%', 22)}
+                {line('75%', 3, dark)}
+                {line('55%', 3, primary)}
+              </span>
+            ))}
+          </div>
+        </div>
+      );
+    } else if (id.includes('gaming-store-hero')) {
+      preview = (
+        <div
+          style={{
+            ...base,
+            position: 'relative',
+            justifyContent: 'center',
+            background: 'linear-gradient(135deg, #111827, #1b2940)',
+          }}
+        >
+          <div
+            style={{
+              position: 'absolute',
+              top: 8,
+              right: 10,
+              width: 42,
+              height: 42,
+              borderRadius: 12,
+              background: 'linear-gradient(135deg, #294e43, #132b28)',
+              border: '1px solid rgba(74,222,128,.35)',
+              transform: 'rotate(8deg)',
+            }}
+          />
+
+          <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span
+              style={{
+                width: 30,
+                height: 4,
+                borderRadius: 5,
+                background: '#4ade80',
+              }}
+            />
+
+            <span
+              style={{
+                width: '60%',
+                height: 8,
+                borderRadius: 5,
+                background: '#ffffff',
+              }}
+            />
+
+            <span
+              style={{
+                width: '48%',
+                height: 4,
+                borderRadius: 5,
+                background: '#879aab',
+              }}
+            />
+
+            <span
+              style={{
+                width: 34,
+                height: 9,
+                marginTop: 2,
+                borderRadius: 4,
+                background: '#22c55e',
+              }}
+            />
+          </div>
+        </div>
+      );
+    } else if (id.includes('center') || id.includes('minimal')) {
       preview = (
         <div style={{ ...base, alignItems: 'center', justifyContent: 'center' }}>
           {line('25%', 3, primary)}
@@ -2464,6 +2583,167 @@ export default function DesainWebsitePage() {
     ];
 
     handleContentChange('items', currentItems);
+  };
+
+  /* -------------------------------------------------------
+     HERO OFFER ITEM HANDLERS
+  ------------------------------------------------------- */
+
+  /**
+   * Memindahkan kartu penawaran Hero ke atas atau ke bawah.
+   *
+   * Urutan disimpan langsung pada array offers milik
+   * instance Hero yang sedang dipilih.
+   */
+  const handleMoveHeroOffer = (itemId, direction) => {
+    if (
+      !selectedSection ||
+      selectedSection.type !== 'hero'
+    ) {
+      return;
+    }
+
+    const currentItems = Array.isArray(selectedContent.offers)
+      ? [...selectedContent.offers]
+      : [];
+
+    const currentIndex = currentItems.findIndex(
+      (item) => String(item?.id) === String(itemId)
+    );
+
+    if (currentIndex < 0) return;
+
+    const nextIndex = currentIndex + direction;
+
+    if (
+      nextIndex < 0 ||
+      nextIndex >= currentItems.length
+    ) {
+      return;
+    }
+
+    [
+      currentItems[currentIndex],
+      currentItems[nextIndex],
+    ] = [
+      currentItems[nextIndex],
+      currentItems[currentIndex],
+    ];
+
+    handleContentChange('offers', currentItems);
+  };
+
+  /**
+   * Mengunggah gambar untuk satu kartu penawaran Hero.
+   *
+   * Path gambar disimpan pada offers[].image.
+   * Preview URL disimpan sementara pada state editor.
+   */
+  const uploadHeroOfferImage = async (
+    itemId,
+    file
+  ) => {
+    if (
+      !selectedSection ||
+      selectedSection.type !== 'hero' ||
+      !itemId ||
+      !file
+    ) {
+      return;
+    }
+
+    const sectionId = selectedSection.instanceId;
+
+    const key = getImageKey(
+      sectionId,
+      'hero-offers',
+      itemId
+    );
+
+    const validationError = validateImageFile(file);
+
+    if (validationError) {
+      setImageError(key, validationError);
+      return;
+    }
+
+    if (typeof uploadSectionImage !== 'function') {
+      setImageError(
+        key,
+        'Fungsi upload gambar belum tersedia pada useWebsiteDraft.'
+      );
+
+      return;
+    }
+
+    if (isImageUploading(key)) return;
+
+    setImageError(key, '');
+    setImageUploading(key, true);
+
+    try {
+      const result = await uploadSectionImage(
+        file,
+        sectionId,
+        `hero-offer-${itemId}-image`
+      );
+
+      if (!result?.path) {
+        throw new Error(
+          'Path gambar penawaran tidak ditemukan dari hasil upload.'
+        );
+      }
+
+      setContentConfig((current) =>
+        updateSectionItem(
+          current,
+          sectionId,
+          'offers',
+          itemId,
+          { image: result.path },
+          'hero'
+        )
+      );
+
+      if (result.publicUrl) {
+        setUploadedImageUrls((current) => ({
+          ...current,
+          [key]: result.publicUrl,
+        }));
+      } else {
+        removeImagePreview(key);
+      }
+    } catch (error) {
+      console.error(
+        'Upload hero offer image error:',
+        error
+      );
+
+      setImageError(
+        key,
+        error?.message || 'Gagal mengunggah gambar penawaran.'
+      );
+    } finally {
+      setImageUploading(key, false);
+    }
+  };
+
+  const handleRemoveHeroOfferImage = (itemId) => {
+    if (!selectedSection) return;
+
+    handleArrayItemChange(
+      'offers',
+      itemId,
+      { image: '' }
+    );
+
+    removeImagePreview(
+      getImageKey(
+        selectedSection.instanceId,
+        'hero-offers',
+        itemId
+      )
+    );
   };
 
   /* -------------------------------------------------------
@@ -3843,6 +4123,442 @@ export default function DesainWebsitePage() {
             />
           );
         })}
+      </div>
+    );
+  };
+
+  /* -------------------------------------------------------
+     HERO OFFER CARDS EDITOR
+  ------------------------------------------------------- */
+
+  const renderHeroOffersEditor = () => {
+    if (
+      selectedSection?.type !== 'hero' ||
+      getVariantId(selectedSection) !== 'offer-cards'
+    ) {
+      return null;
+    }
+
+    const offers = Array.isArray(selectedContent.offers)
+      ? selectedContent.offers
+      : [];
+
+    const handleAddOffer = () => {
+      handleArrayItemAdd('offers', {
+        id: createEditorId('hero-offer'),
+        badge: '',
+        title: '',
+        description: '',
+        image: '',
+        imageAlt: '',
+        price: '',
+        originalPrice: '',
+        buttonText: '',
+        buttonUrl: '',
+      });
+    };
+
+    return (
+      <div className={styles.propertyGroup}>
+        <div
+          style={{
+            padding: 12,
+            marginBottom: 13,
+            border: '1px solid #dcebe1',
+            borderRadius: 10,
+            background: '#f6faf7',
+          }}
+        >
+          <strong
+            style={{
+              display: 'block',
+              color: '#34483a',
+              fontSize: 12,
+              marginBottom: 5,
+            }}
+          >
+            Kelola kartu penawaran
+          </strong>
+
+          <p
+            style={{
+              margin: 0,
+              color: '#718078',
+              fontSize: 11,
+              lineHeight: 1.6,
+            }}
+          >
+            Tambahkan kartu untuk menonjolkan promo, paket layanan, produk unggulan, atau penawaran khusus. Setiap kartu dapat memiliki gambar, harga, label, dan tombol tujuan sendiri.
+          </p>
+        </div>
+
+        <div className={styles.subPanelHeading}>
+          <strong>Daftar penawaran</strong>
+          <span>{offers.length} kartu</span>
+        </div>
+
+        <button
+          type="button"
+          className={styles.secondaryButton}
+          onClick={handleAddOffer}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
+            marginBottom: 12,
+          }}
+        >
+          <Plus size={15} />
+          Tambah kartu penawaran
+        </button>
+
+        {offers.length === 0 && (
+          <div
+            style={{
+              padding: 16,
+              marginBottom: 12,
+              border: '1px dashed #d8e4dc',
+              borderRadius: 10,
+              background: '#f8fbf9',
+              color: '#78877e',
+              fontSize: 11,
+              lineHeight: 1.7,
+              textAlign: 'center',
+            }}
+          >
+            <strong
+              style={{
+                display: 'block',
+                color: '#46584c',
+                fontSize: 12,
+                marginBottom: 5,
+              }}
+            >
+              Belum ada kartu penawaran
+            </strong>
+
+            Tambahkan minimal satu kartu untuk mulai menyusun tampilan Offer Cards.
+          </div>
+        )}
+
+        {offers.map((item, index) => {
+          const itemId = getItemId(item, index);
+
+          const imageKey = getImageKey(
+            selectedSection.instanceId,
+            'hero-offers',
+            itemId
+          );
+
+          return (
+            <div
+              key={itemId}
+              style={{
+                padding: 12,
+                marginBottom: 12,
+                border: '1px solid #e5ece7',
+                borderRadius: 10,
+                background: '#fff',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  marginBottom: 12,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    minWidth: 0,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 28,
+                      height: 28,
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                      borderRadius: 7,
+                      background: '#eaf5ee',
+                      color: '#16845b',
+                      fontSize: 11,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {index + 1}
+                  </span>
+
+                  <div style={{ minWidth: 0 }}>
+                    <strong
+                      style={{
+                        display: 'block',
+                        color: '#34483a',
+                        fontSize: 12,
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {item?.title?.trim()
+                        ? item.title
+                        : `Penawaran ${index + 1}`}
+                    </strong>
+
+                    <span
+                      style={{
+                        display: 'block',
+                        color: '#89968e',
+                        fontSize: 10,
+                        marginTop: 2,
+                      }}
+                    >
+                      Kartu penawaran
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    flexShrink: 0,
+                  }}
+                >
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() =>
+                      handleMoveHeroOffer(itemId, -1)
+                    }
+                    aria-label={`Pindahkan penawaran ${index + 1} ke atas`}
+                    title="Pindahkan ke atas"
+                    style={{
+                      width: 27,
+                      height: 27,
+                      border: '1px solid #dce5df',
+                      borderRadius: 6,
+                      background: '#fff',
+                      color: index === 0 ? '#c3ccc6' : '#52675a',
+                      cursor: index === 0 ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    ↑
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={index === offers.length - 1}
+                    onClick={() =>
+                      handleMoveHeroOffer(itemId, 1)
+                    }
+                    aria-label={`Pindahkan penawaran ${index + 1} ke bawah`}
+                    title="Pindahkan ke bawah"
+                    style={{
+                      width: 27,
+                      height: 27,
+                      border: '1px solid #dce5df',
+                      borderRadius: 6,
+                      background: '#fff',
+                      color:
+                        index === offers.length - 1
+                          ? '#c3ccc6'
+                          : '#52675a',
+                      cursor:
+                        index === offers.length - 1
+                          ? 'not-allowed'
+                          : 'pointer',
+                    }}
+                  >
+                    ↓
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.panelToggleButton}
+                    style={{ color: '#d34b4b' }}
+                    onClick={() => {
+                      handleArrayItemRemove('offers', itemId);
+                      removeImagePreview(imageKey);
+                    }}
+                    aria-label={`Hapus penawaran ${index + 1}`}
+                    title="Hapus penawaran"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+
+              <ImageUploadField
+                label="Gambar penawaran"
+                previewUrl={getImagePreview(
+                  imageKey,
+                  item?.image || ''
+                )}
+                uploading={isImageUploading(imageKey)}
+                error={getImageError(imageKey)}
+                onUpload={(files) =>
+                  uploadHeroOfferImage(itemId, files[0])
+                }
+                onRemove={() =>
+                  handleRemoveHeroOfferImage(itemId)
+                }
+              />
+
+              <FieldEditor
+                field="imageAlt"
+                value={item?.imageAlt || ''}
+                placeholder="Jelaskan gambar secara singkat untuk aksesibilitas."
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'offers',
+                    itemId,
+                    { imageAlt: value }
+                  )
+                }
+              />
+
+              <FieldEditor
+                field="badge"
+                value={item?.badge || ''}
+                placeholder="Contoh: PROMO, TERBATAS, BEST SELLER"
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'offers',
+                    itemId,
+                    { badge: value }
+                  )
+                }
+              />
+
+              <FieldEditor
+                field="title"
+                value={item?.title || ''}
+                placeholder="Contoh: Paket Spesial Akhir Tahun"
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'offers',
+                    itemId,
+                    { title: value }
+                  )
+                }
+              />
+
+              <FieldEditor
+                field="description"
+                value={item?.description || ''}
+                placeholder="Jelaskan isi penawaran secara singkat."
+                onChange={(value) =>
+                  handleArrayItemChange(
+                    'offers',
+                    itemId,
+                    { description: value }
+                  )
+                }
+              />
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: 9,
+                  marginTop: 2,
+                }}
+              >
+                <FieldEditor
+                  field="price"
+                  value={item?.price || ''}
+                  placeholder="Contoh: Rp50.000"
+                  onChange={(value) =>
+                    handleArrayItemChange(
+                      'offers',
+                      itemId,
+                      { price: value }
+                    )
+                  }
+                />
+
+                <FieldEditor
+                  field="originalPrice"
+                  value={item?.originalPrice || ''}
+                  placeholder="Opsional"
+                  onChange={(value) =>
+                    handleArrayItemChange(
+                      'offers',
+                      itemId,
+                      { originalPrice: value }
+                    )
+                  }
+                />
+              </div>
+
+              <div
+                style={{
+                  marginTop: 7,
+                  paddingTop: 11,
+                  borderTop: '1px solid #edf1ee',
+                }}
+              >
+                <strong
+                  style={{
+                    display: 'block',
+                    color: '#405348',
+                    fontSize: 11,
+                    marginBottom: 9,
+                  }}
+                >
+                  Tombol penawaran
+                </strong>
+
+                <FieldEditor
+                  field="buttonText"
+                  value={item?.buttonText || ''}
+                  placeholder="Contoh: Lihat Promo"
+                  onChange={(value) =>
+                    handleArrayItemChange(
+                      'offers',
+                      itemId,
+                      { buttonText: value }
+                    )
+                  }
+                />
+
+                <FieldEditor
+                  field="buttonUrl"
+                  value={item?.buttonUrl || ''}
+                  placeholder="https://... atau tautan tujuan lainnya"
+                  onChange={(value) =>
+                    handleArrayItemChange(
+                      'offers',
+                      itemId,
+                      { buttonUrl: value }
+                    )
+                  }
+                />
+              </div>
+            </div>
+          );
+        })}
+
+        <div
+          style={{
+            marginTop: 12,
+            padding: 11,
+            borderRadius: 9,
+            background: '#f8faf9',
+            color: '#7b8980',
+            fontSize: 10,
+            lineHeight: 1.6,
+          }}
+        >
+          Data kartu disimpan per instance Hero. Kartu tanpa judul dapat disimpan sebagai draft, tetapi renderer publik nantinya hanya menampilkan kartu yang memenuhi persyaratan kontennya. Tombol yang tidak memiliki URL tidak boleh menghasilkan tautan kosong.
+        </div>
       </div>
     );
   };
@@ -7054,7 +7770,391 @@ export default function DesainWebsitePage() {
       </div>
     );
   };
+/* -------------------------------------------------------
+   GAMING STORE HERO SETTINGS
+------------------------------------------------------- */
 
+const renderGamingStoreSettings = () => {
+  const variantId = getVariantId(selectedSection);
+
+  const isLegacyGamingHero =
+    variantId === 'gaming-store-hero';
+
+  const presetModes = [
+    'floating-stack',
+    'product-grid',
+    'product-carousel',
+    'full-image-carousel',
+  ];
+
+  const isGamingHeroPreset = [
+    'gaming-store-hero',
+    ...presetModes,
+  ].includes(variantId);
+
+  if (
+    selectedSection?.type !== 'hero' ||
+    !isGamingHeroPreset
+  ) {
+    return null;
+  }
+
+  const settings = selectedSectionSettings || {};
+
+  const modes = [
+    ['floating-stack', 'Floating Stack'],
+    ['product-grid', 'Product Grid'],
+    ['product-carousel', 'Product Carousel'],
+    ['full-image-carousel', 'Full Image Carousel'],
+  ];
+
+  // Preset baru menggunakan mode sesuai ID preset.
+  // Gaming Store Hero lama tetap memakai mode tersimpan.
+  const savedMode = String(
+    settings.gamingStoreMode || 'floating-stack'
+  );
+
+  const mode = isLegacyGamingHero
+    ? (
+        presetModes.includes(savedMode)
+          ? savedMode
+          : 'floating-stack'
+      )
+    : variantId;
+
+  const presetNames = {
+    'floating-stack': 'Floating Stack',
+    'product-grid': 'Product Grid',
+    'product-carousel': 'Product Carousel',
+    'full-image-carousel': 'Full Image Carousel',
+  };
+
+  const showProductSettings =
+    mode !== 'full-image-carousel';
+
+  const showProductLimit = [
+    'product-grid',
+    'product-carousel',
+  ].includes(mode);
+
+  const showGallerySettings =
+    mode === 'full-image-carousel';
+
+  const gallerySections = sections.filter(
+    (section) => section.type === 'gallery'
+  );
+
+  const galleryId = String(
+    settings.galleryInstanceId || ''
+  );
+
+  const update = handleSectionSettingsChange;
+
+  const checkbox = (
+    field,
+    label,
+    defaultValue = true
+  ) => (
+    <label
+      key={field}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        padding: '8px 0',
+        fontSize: 11,
+        color: '#52675a',
+      }}
+    >
+      <input
+        type="checkbox"
+        checked={
+          settings[field] === undefined
+            ? defaultValue
+            : Boolean(settings[field])
+        }
+        onChange={(event) =>
+          update(field, event.target.checked)
+        }
+        style={{ accentColor: '#16845b' }}
+      />
+
+      {label}
+    </label>
+  );
+
+  return (
+    <div className={styles.propertyGroup}>
+      {/* HEADER */}
+
+      <div
+        style={{
+          padding: 12,
+          marginBottom: 13,
+          border: '1px solid #dcebe1',
+          borderRadius: 10,
+          background: '#f6faf7',
+        }}
+      >
+        <strong
+          style={{
+            fontSize: 12,
+            color: '#34483a',
+          }}
+        >
+          {isLegacyGamingHero
+            ? 'Pengaturan Gaming Store Hero'
+            : `Pengaturan ${presetNames[variantId]}`}
+        </strong>
+
+        <p
+          style={{
+            margin: '5px 0 0',
+            fontSize: 11,
+            lineHeight: 1.6,
+            color: '#718078',
+          }}
+        >
+          {isLegacyGamingHero
+            ? 'Atur mode tampilan produk dan gambar. Pengaturan berlaku khusus untuk Hero ini.'
+            : 'Atur tampilan dan konten sesuai variasi Hero yang dipilih.'}
+        </p>
+      </div>
+
+      {/* MODE TAMPILAN LAMA */}
+
+      {isLegacyGamingHero && (
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>
+            Mode tampilan
+          </span>
+
+          <select
+            className={styles.input}
+            value={mode}
+            onChange={(event) =>
+              update(
+                'gamingStoreMode',
+                event.target.value
+              )
+            }
+          >
+            {modes.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {/* PENGATURAN PRODUK */}
+
+      {showProductSettings && (
+        <>
+          {showProductLimit && (
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>
+                Maksimal produk
+              </span>
+
+              <select
+                className={styles.input}
+                value={settings.productLimit ?? 8}
+                onChange={(event) =>
+                  update(
+                    'productLimit',
+                    Number(event.target.value)
+                  )
+                }
+              >
+                {[2, 3, 4, 5, 6, 8, 10, 12].map(
+                  (value) => (
+                    <option
+                      key={value}
+                      value={value}
+                    >
+                      {value} produk
+                    </option>
+                  )
+                )}
+              </select>
+            </label>
+          )}
+
+          {checkbox(
+            'showProductPrice',
+            'Tampilkan harga produk',
+            true
+          )}
+
+          {checkbox(
+            'showProductDescription',
+            'Tampilkan deskripsi produk',
+            false
+          )}
+        </>
+      )}
+
+      {/* PENGATURAN FULL IMAGE CAROUSEL */}
+
+      {showGallerySettings && (
+        <>
+          <div
+            style={{
+              marginTop: 12,
+              paddingTop: 12,
+              borderTop: '1px solid #e8eee9',
+            }}
+          >
+            <strong
+              style={{
+                display: 'block',
+                fontSize: 12,
+                color: '#34483a',
+                marginBottom: 8,
+              }}
+            >
+              Sumber gambar Gallery
+            </strong>
+
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>
+                Pilih Gallery
+              </span>
+
+              <select
+                className={styles.input}
+                value={galleryId}
+                onChange={(event) =>
+                  update(
+                    'galleryInstanceId',
+                    event.target.value
+                  )
+                }
+              >
+                <option value="">
+                  Otomatis - Gallery pertama
+                </option>
+
+                {gallerySections.map(
+                  (gallery, index) => {
+                    const id =
+                      getSectionIdentity(gallery);
+
+                    const galleryContent =
+                      contentConfig?.sections?.[id] || {};
+
+                    return (
+                      <option
+                        key={id}
+                        value={id}
+                      >
+                        {galleryContent.title ||
+                          `Gallery ${index + 1}`}
+                      </option>
+                    );
+                  }
+                )}
+              </select>
+            </label>
+
+            {gallerySections.length === 0 && (
+              <p
+                style={{
+                  fontSize: 10,
+                  color: '#b47727',
+                  lineHeight: 1.6,
+                }}
+              >
+                Tambahkan section Gallery terlebih dahulu.
+              </p>
+            )}
+          </div>
+
+          <div
+            style={{
+              marginTop: 12,
+              paddingTop: 12,
+              borderTop: '1px solid #e8eee9',
+            }}
+          >
+            <strong
+              style={{
+                display: 'block',
+                fontSize: 12,
+                color: '#34483a',
+                marginBottom: 8,
+              }}
+            >
+              Pergantian gambar
+            </strong>
+
+            {checkbox(
+              'galleryAutoplay',
+              'Aktifkan autoplay',
+              true
+            )}
+
+            {settings.galleryAutoplay !== false && (
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  Interval pergantian
+                </span>
+
+                <select
+                  className={styles.input}
+                  value={settings.galleryInterval ?? 5000}
+                  onChange={(event) =>
+                    update(
+                      'galleryInterval',
+                      Number(event.target.value)
+                    )
+                  }
+                >
+                  {[
+                    2500,
+                    3000,
+                    4000,
+                    5000,
+                    7000,
+                    10000,
+                    15000,
+                  ].map((value) => (
+                    <option
+                      key={value}
+                      value={value}
+                    >
+                      {value / 1000} detik
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            {checkbox(
+              'galleryShowNavigation',
+              'Tampilkan tombol navigasi',
+              true
+            )}
+
+            {checkbox(
+              'galleryShowPagination',
+              'Tampilkan indikator gambar',
+              true
+            )}
+
+            {checkbox(
+              'galleryLoop',
+              'Ulangi dari gambar pertama',
+              true
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
   /* -------------------------------------------------------
      SECTION COLLECTION EDITORS
   ------------------------------------------------------- */
@@ -7570,6 +8670,26 @@ export default function DesainWebsitePage() {
                 <h4>Konten section</h4>
                 {renderTextFields()}
               </div>
+              {/* GAMING STORE HERO SETTINGS */}
+
+{selectedSection.type === 'hero' &&
+  getVariantId(selectedSection) === 'gaming-store-hero' && (
+    <>
+      <div
+        aria-hidden="true"
+        style={{
+          height: 1,
+          margin: '17px 0',
+          background: '#e8eee9',
+        }}
+      />
+
+      <div className={styles.propertyGroup}>
+        <h4>Gaming Store Hero</h4>
+        {renderGamingStoreSettings()}
+      </div>
+    </>
+  )}
 
               {/* Pengaturan khusus ukuran kartu Products */}
               {selectedSection.type === 'products' && (
@@ -7625,6 +8745,26 @@ export default function DesainWebsitePage() {
                   </div>
                 </>
               )}
+
+              {/* Kartu penawaran hanya tersedia pada variant Offer Cards */}
+              {selectedSection.type === 'hero' &&
+                getVariantId(selectedSection) === 'offer-cards' && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        height: 1,
+                        margin: '17px 0',
+                        background: '#e8eee9',
+                      }}
+                    />
+
+                    <div className={styles.propertyGroup}>
+                      <h4>Offer Cards</h4>
+                      {renderHeroOffersEditor()}
+                    </div>
+                  </>
+                )}
 
               {selectedSection.type === 'promo-banner' && (
                 <>
