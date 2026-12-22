@@ -77,8 +77,7 @@ SEO Description: ${input.meta_description || '-'}
 
   if (input.task === 'full') {
     return `
-Kamu adalah editor profesional untuk Blog LinkUsaha,
-platform website untuk UMKM Indonesia.
+Kamu adalah editor profesional untuk Blog dengan Berbagai Bidang Profesional.
 
 Buat satu artikel blog lengkap berdasarkan informasi berikut.
 
@@ -92,7 +91,7 @@ ${length}
 
 Ketentuan:
 - Gunakan bahasa Indonesia yang natural dan profesional.
-- Artikel harus informatif, orisinal, dan bermanfaat untuk pelaku UMKM.
+- Artikel harus informatif, orisinal, dan bermanfaat.
 - Buat pembukaan yang menarik dan relevan.
 - Gunakan Markdown dengan struktur H2 dan H3.
 - Berikan contoh praktis yang masuk akal.
@@ -137,7 +136,7 @@ Jangan menambahkan informasi yang tidak ada di isi artikel.
     content: `
 Buat atau kembangkan isi artikel berdasarkan judul, topik, dan konteks.
 Gunakan Markdown, struktur H2 dan H3, bahasa Indonesia natural,
-dan contoh yang relevan untuk UMKM.
+dan contoh yang relevan.
 Jangan mengarang statistik atau sumber.
 Panjang: ${length}
 Gaya: ${style}
@@ -172,7 +171,7 @@ Ketentuan:
   };
 
   return `
-Kamu adalah asisten editor profesional Blog LinkUsaha.
+Kamu adalah asisten editor profesional.
 
 Konteks artikel:
 ${context}
